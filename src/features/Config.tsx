@@ -19,7 +19,7 @@ import Button from "../layout/Button";
 import { Select } from "../layout/Select";
 import Slider from "../layout/Slider";
 import Switch from "../layout/Switch";
-import { TooltipLabel } from "../layout/Tooltip";
+import Tooltip, { TooltipLabel } from "../layout/Tooltip";
 import ThemePicker from "./ThemePicker";
 import ToyConnection from "./ToyConnection";
 
@@ -132,7 +132,7 @@ function useOscQueryStatus(enabled: boolean) {
       clearInterval(timer);
     };
   }, [enabled]);
-  return status;
+  return [status, setStatus] as const;
 }
 
 function ModeButton({
@@ -166,9 +166,13 @@ function ModeButton({
 /** What automatic mode is doing: VibeCheck's port, and whether VRChat was found */
 function OscQueryPanel({
   status,
+  onStatus,
+  disabled,
   port,
 }: {
   status: FeOscQueryStatus | null;
+  onStatus: (status: FeOscQueryStatus) => void;
+  disabled: boolean;
   port: number | null;
 }) {
   const listening = status?.error
@@ -181,6 +185,28 @@ function OscQueryPanel({
   const vrchat = status?.vrchat
     ? `Found. Battery levels go to ${status.vrchat}`
     : "Not found yet. Is VRChat running with OSC on?";
+  const [changingPort, setChangingPort] = useState(false);
+
+  async function letGo(value: boolean) {
+    setChangingPort(true);
+    try {
+      const next = await invoke<FeOscQueryStatus>(
+        INVOKE.SET_DEFAULT_PORT_LET_GO,
+        { letGo: value },
+      );
+      onStatus(next);
+      if (!value && !next.holding_default_port) {
+        toast.info(
+          "Another app is using port 9001\nVibeCheck will hold it once it's free",
+        );
+      }
+    } catch (e) {
+      toast.error(`Could not change port 9001!\n${errorText(e)}`);
+    } finally {
+      setChangingPort(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-[minmax(8rem,1fr)_minmax(8rem,2fr)] items-center gap-x-4 gap-y-2">
@@ -191,13 +217,37 @@ function OscQueryPanel({
           {listening}
         </span>
         <span className="text-theme-text">Port 9001</span>
-        <span className="text-theme-muted">
-          {!status?.advertising
-            ? "…"
-            : status.holding_default_port
-              ? "Held by VibeCheck, so VRChat's default sends don't fail"
-              : "In use by another app"}
-        </span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-theme-muted">
+            {!status?.advertising
+              ? "…"
+              : status.holding_default_port
+                ? "Held by VibeCheck, so VRChat's default sends don't fail"
+                : status.default_port_let_go
+                  ? "Let go for other apps until VibeCheck restarts"
+                  : "In use by another app"}
+          </span>
+          {status?.advertising != null &&
+            (status.holding_default_port || status.default_port_let_go) && (
+              <Tooltip
+                text={
+                  status.default_port_let_go
+                    ? "Hold port 9001 again, so VRChat's sends there don't fail."
+                    : "Lets another app use port 9001, until VibeCheck restarts. Start that app soon: while nothing uses the port, VRChat's sends there fail, and on Linux (Proton) VRChat can stop sending OSC until it restarts."
+                }
+              >
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={disabled || changingPort}
+                  onClick={() => letGo(!status.default_port_let_go)}
+                  className="m-0 shrink-0 whitespace-nowrap px-3 py-0.5 text-sm"
+                >
+                  {status.default_port_let_go ? "Hold again" : "Let go"}
+                </Button>
+              </Tooltip>
+            )}
+        </div>
         <span className="text-theme-text">VRChat</span>
         <span
           className={status?.vrchat ? "text-theme-success" : "text-theme-muted"}
@@ -406,7 +456,9 @@ export default function Config({
   ];
 
   const mode = config.networking.mode;
-  const oscQueryStatus = useOscQueryStatus(mode === "OscQuery");
+  const [oscQueryStatus, setOscQueryStatus] = useOscQueryStatus(
+    mode === "OscQuery",
+  );
 
   // Switching mode applies straight away, like changing the addresses does.
   // If VibeCheck is on, it reconnects.
@@ -617,6 +669,8 @@ export default function Config({
             {mode === "OscQuery" ? (
               <OscQueryPanel
                 status={oscQueryStatus}
+                onStatus={setOscQueryStatus}
+                disabled={isReconnecting}
                 port={config.networking.oscquery_port}
               />
             ) : (

@@ -23,6 +23,11 @@ error: string | null,
  */
 holding_default_port: boolean, 
 /**
+ * The user let go of the default port, so VibeCheck won't hold it until
+ * told to, or restarted.
+ */
+default_port_let_go: boolean, 
+/**
  * Whether VRChat's OSC data reaches VibeCheck (in either mode).
  */
 data: FeOscData, };
