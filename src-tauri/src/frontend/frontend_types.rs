@@ -82,7 +82,7 @@ pub enum FeOscData {
     Off,
     /// Nothing has arrived yet, and that may be normal.
     Waiting,
-    /// Data has arrived since VibeCheck was turned on.
+    /// Data arrives (or has, and VRChat is still running).
     Receiving,
     /// VRChat is running and has data to send, but nothing has arrived.
     NotArriving,

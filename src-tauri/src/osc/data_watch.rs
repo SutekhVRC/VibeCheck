@@ -3,8 +3,9 @@
  *
  * OSCQuery can look fine (VRChat finds VibeCheck, VibeCheck finds VRChat)
  * while nothing arrives on VibeCheck's port, e.g. because VRChat only sends
- * to its default port. Each listening session starts a watch, which runs
- * until the first OSC message arrives.
+ * to its default port. Each listening session starts a watch. Once a message
+ * arrives, the state is Receiving until VRChat goes away; a VRChat that was
+ * never found over OSCQuery can't be seen going away.
  *
  * VRChat only sends a parameter when it changes, so silence alone proves
  * nothing: someone standing still may have nothing to send. Once VRChat has
@@ -100,8 +101,9 @@ impl Received {
         self.0.store(true, Ordering::Relaxed);
     }
 
-    fn get(&self) -> bool {
-        self.0.load(Ordering::Relaxed)
+    /// Whether any arrived since the last call.
+    fn take(&self) -> bool {
+        self.0.swap(false, Ordering::Relaxed)
     }
 }
 
@@ -110,8 +112,7 @@ impl OscDataWatch {
         self.state.lock().data
     }
 
-    /// A session started: watches until its first message arrives
-    /// (`received`).
+    /// A session started: watches its messages (`received`) until it ends.
     pub async fn run(
         &self,
         received: Received,
@@ -140,8 +141,7 @@ impl OscDataWatch {
             let now = Instant::now();
 
             let mut sign = false;
-            if !received.get() && check.looking(now) && now.duration_since(last_sign) >= SIGN_EVERY
-            {
+            if check.looking(now) && now.duration_since(last_sign) >= SIGN_EVERY {
                 last_sign = now;
                 sign = oscquery.default_port_data_within(SIGN_EVERY);
                 match catalog.vrchat() {
@@ -155,7 +155,7 @@ impl OscDataWatch {
             }
 
             let found = *presence.borrow();
-            let data = check.step(now, received.get(), found, sign);
+            let data = check.step(now, received.take(), found, sign);
             if self.set(session, data, &app_handle) {
                 match data {
                     FeOscData::NotArriving => {
@@ -165,9 +165,6 @@ impl OscDataWatch {
                     FeOscData::Receiving => info!("OSC data is arriving"),
                     _ => {}
                 }
-            }
-            if data == FeOscData::Receiving {
-                return;
             }
         }
     }
@@ -203,27 +200,32 @@ struct Check {
     /// Since when VRChat has been found, while it is.
     found_since: Option<Instant>,
     signs: u8,
+    /// Whether anything arrived since VRChat was found (or at all, while
+    /// it's never been found).
+    receiving: bool,
 }
 
 impl Check {
     /// Whether to look for signs that VRChat has data to send.
     fn looking(&self, now: Instant) -> bool {
-        self.signs < SIGNS_NEEDED
+        !self.receiving
+            && self.signs < SIGNS_NEEDED
             && self
                 .found_since
                 .is_some_and(|since| now.duration_since(since) >= GRACE)
     }
 
     fn step(&mut self, now: Instant, received: bool, found: bool, sign: bool) -> FeOscData {
-        if received {
-            return FeOscData::Receiving;
-        }
-        if !found {
+        if found {
+            self.found_since.get_or_insert(now);
+        } else if self.found_since.is_some() {
+            // VRChat went away: start over
             *self = Self::default();
             return FeOscData::Waiting;
         }
-        if self.found_since.is_none() {
-            self.found_since = Some(now);
+        self.receiving |= received;
+        if self.receiving {
+            return FeOscData::Receiving;
         }
         if sign && self.looking(now) {
             self.signs += 1;
@@ -319,6 +321,28 @@ mod tests {
         assert_eq!(check.step(now, false, false, false), FeOscData::Waiting);
         assert_eq!(check.step(now, false, true, true), FeOscData::Waiting);
         assert!(!check.looking(now));
+    }
+
+    #[test]
+    fn receiving_lasts_until_vrchat_goes_away() {
+        let (mut check, now) = after_grace();
+        assert_eq!(check.step(now, true, true, false), FeOscData::Receiving);
+        // Nothing to send for a while
+        assert_eq!(check.step(now, false, true, true), FeOscData::Receiving);
+        assert!(!check.looking(now));
+        assert_eq!(check.step(now, true, false, false), FeOscData::Waiting);
+        // Data can arrive before VRChat is found again
+        assert_eq!(check.step(now, true, false, false), FeOscData::Receiving);
+        assert_eq!(check.step(now, false, true, false), FeOscData::Receiving);
+    }
+
+    #[test]
+    fn receiving_works_without_finding_vrchat() {
+        let now = Instant::now();
+        let mut check = Check::default();
+        assert_eq!(check.step(now, false, false, false), FeOscData::Waiting);
+        assert_eq!(check.step(now, true, false, false), FeOscData::Receiving);
+        assert_eq!(check.step(now, false, false, false), FeOscData::Receiving);
     }
 
     #[test]
