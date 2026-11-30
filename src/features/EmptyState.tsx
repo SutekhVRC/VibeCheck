@@ -20,6 +20,7 @@ import { toast } from "sonner";
 export default function EmptyState() {
   const {
     isEnabled,
+    isReconnecting,
     isScanning,
     toggleIsEnabled,
     toggleScan,
@@ -54,6 +55,7 @@ export default function EmptyState() {
             <Switch
               theme="red-green"
               checked={isEnabled}
+              disabled={isReconnecting}
               onCheckedChange={toggleIsEnabled}
               aria-label={
                 isEnabled ? "Turn VibeCheck off" : "Turn VibeCheck on"

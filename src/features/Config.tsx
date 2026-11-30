@@ -8,6 +8,7 @@ import { Settings } from "lucide-react";
 import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
 import EditableNumber from "../components/EditableNumber";
+import Loading from "../components/Loading";
 import PageHeader from "../components/PageHeader";
 import UpdateButton from "../components/UpdateButton";
 import { useCoreEventContext } from "../context/CoreEvents";
@@ -136,10 +137,12 @@ function useOscQueryStatus(enabled: boolean) {
 
 function ModeButton({
   active,
+  disabled,
   onClick,
   children,
 }: {
   active: boolean;
+  disabled: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -147,6 +150,7 @@ function ModeButton({
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       aria-pressed={active}
       className={
         active
@@ -222,11 +226,24 @@ const OSC_DATA: Record<FeOscData, { text: string; className: string }> = {
 };
 
 /** Whether VRChat's OSC data reaches VibeCheck, in either mode */
-function OscDataRow({ data }: { data: FeOscData }) {
+function OscDataRow({
+  data,
+  reconnecting,
+}: {
+  data: FeOscData;
+  reconnecting: boolean;
+}) {
   return (
     <div className="mt-2 grid grid-cols-[minmax(8rem,1fr)_minmax(8rem,2fr)] items-center gap-x-4 border-t border-theme-border/60 pt-2">
       <span className="text-theme-text">OSC data</span>
-      <span className={OSC_DATA[data].className}>{OSC_DATA[data].text}</span>
+      {reconnecting ? (
+        <span role="status" className="flex items-center text-theme-secondary">
+          Reconnecting…
+          <Loading />
+        </span>
+      ) : (
+        <span className={OSC_DATA[data].className}>{OSC_DATA[data].text}</span>
+      )}
     </div>
   );
 }
@@ -295,8 +312,14 @@ export default function Config({
   appName: string;
   disableOnPortChange: () => Promise<void>;
 }) {
-  const { autoEnableOnScan, setAutoEnableOnScan, oscData } =
-    useCoreEventContext();
+  const {
+    isEnabled,
+    isReconnecting,
+    changeConnection,
+    autoEnableOnScan,
+    setAutoEnableOnScan,
+    oscData,
+  } = useCoreEventContext();
 
   // Toggles save instantly; kept locally so the switch flips immediately
   const [general, setGeneral] = useState(() => pickGeneral(config));
@@ -385,24 +408,25 @@ export default function Config({
   const mode = config.networking.mode;
   const oscQueryStatus = useOscQueryStatus(mode === "OscQuery");
 
-  // Switching mode applies straight away (it turns VibeCheck off, like
-  // changing the addresses does)
+  // Switching mode applies straight away, like changing the addresses does.
+  // If VibeCheck is on, it reconnects.
   async function switchMode(next: FeOscMode) {
     if (next === mode) return;
     try {
-      await disableOnPortChange();
-      await invoke(INVOKE.SET_CONFIG, {
-        feVcConfig: {
-          ...config,
-          ...general,
-          networking: { ...config.networking, mode: next },
-        },
+      const on = await changeConnection(async () => {
+        await invoke(INVOKE.SET_CONFIG, {
+          feVcConfig: {
+            ...config,
+            ...general,
+            networking: { ...config.networking, mode: next },
+          },
+        });
+        await refreshConfig();
       });
-      await refreshConfig();
       toast.info(
-        next === "OscQuery"
-          ? "Switched to automatic (OSCQuery). Turn VibeCheck back on."
-          : "Switched to manual addresses. Turn VibeCheck back on.",
+        (next === "OscQuery"
+          ? "Switched to automatic (OSCQuery)"
+          : "Switched to manual addresses") + (on ? " and reconnected" : ""),
       );
     } catch (e) {
       toast.error(`Could not switch connection mode!\n${errorText(e)}`);
@@ -412,17 +436,22 @@ export default function Config({
   async function applyConnection(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     try {
-      await disableOnPortChange();
-      await invoke(INVOKE.SET_CONFIG, {
-        feVcConfig: {
-          ...config,
-          ...general,
-          // Spread keeps fields we don't edit here (mode, oscquery_port)
-          networking: { ...config.networking, ...draft },
-        },
+      const on = await changeConnection(async () => {
+        await invoke(INVOKE.SET_CONFIG, {
+          feVcConfig: {
+            ...config,
+            ...general,
+            // Spread keeps fields we don't edit here (mode, oscquery_port)
+            networking: { ...config.networking, ...draft },
+          },
+        });
+        await refreshConfig();
       });
-      await refreshConfig();
-      toast.info("Connection settings applied");
+      toast.info(
+        on
+          ? "Connection settings applied and reconnected"
+          : "Connection settings applied",
+      );
     } catch (e) {
       toast.error(`Could not save connection settings!\n${errorText(e)}`);
     }
@@ -571,12 +600,14 @@ export default function Config({
               <div className="ml-auto flex gap-1 rounded-full border border-theme-border bg-theme-surface p-0.5">
                 <ModeButton
                   active={mode === "OscQuery"}
+                  disabled={isReconnecting}
                   onClick={() => switchMode("OscQuery")}
                 >
                   Automatic (OSCQuery)
                 </ModeButton>
                 <ModeButton
                   active={mode === "Manual"}
+                  disabled={isReconnecting}
                   onClick={() => switchMode("Manual")}
                 >
                   Manual
@@ -610,12 +641,14 @@ export default function Config({
                 {connectionDirty && (
                   <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
                     <span className="mr-auto text-xs text-theme-muted">
-                      Applying turns VibeCheck off. Turn it back on afterwards.
+                      {isEnabled &&
+                        "VibeCheck reconnects when you apply. Toys stop briefly."}
                     </span>
                     <Button
                       type="button"
                       variant="secondary"
                       className="m-0"
+                      disabled={isReconnecting}
                       onClick={() =>
                         setDraft({
                           bind: config.networking.bind,
@@ -625,14 +658,18 @@ export default function Config({
                     >
                       Revert
                     </Button>
-                    <Button type="submit" className="m-0">
+                    <Button
+                      type="submit"
+                      className="m-0"
+                      disabled={isReconnecting}
+                    >
                       Apply
                     </Button>
                   </div>
                 )}
               </form>
             )}
-            <OscDataRow data={oscData} />
+            <OscDataRow data={oscData} reconnecting={isReconnecting} />
           </Section>
 
           {(appExtensions.settingsSections ?? []).map(
@@ -683,7 +720,12 @@ export default function Config({
                   VibeCheck off. Your toys&apos; settings are kept.
                 </div>
               </div>
-              <Button variant="danger" className="m-0" onClick={resetSettings}>
+              <Button
+                variant="danger"
+                className="m-0"
+                disabled={isReconnecting}
+                onClick={resetSettings}
+              >
                 {confirmSettingsReset ? "Click again to confirm" : "Reset"}
               </Button>
             </div>

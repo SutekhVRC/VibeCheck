@@ -22,6 +22,7 @@ import type { FeVCToy } from "@bindings/FeVCToy";
 import type { ToyPower } from "@bindings/ToyPower";
 import {
   Activity,
+  LoaderCircle,
   Moon,
   OctagonX,
   PanelLeftClose,
@@ -332,24 +333,32 @@ export default function Sidebar({
 
 /** A: the app's on/off switch, labelled, with what VibeCheck is doing */
 function StatusCard({ collapsed }: { collapsed: boolean }) {
-  const { isEnabled, isScanning, toggleIsEnabled } = useCoreEventContext();
+  const { isEnabled, isReconnecting, isScanning, toggleIsEnabled } =
+    useCoreEventContext();
   const themeText = useTheme().theme.text;
 
-  const status = !isEnabled
-    ? "Turn on to connect to VRChat"
-    : isScanning
-      ? `${themeText.scanning} for toys…`
-      : "Listening to VRChat";
+  const busy = isReconnecting;
+  const status = busy
+    ? "Reconnecting…"
+    : !isEnabled
+      ? "Turn on to connect to VRChat"
+      : isScanning
+        ? `${themeText.scanning} for toys…`
+        : "Listening to VRChat";
 
   const dot = (
     <span className="relative flex h-2.5 w-2.5 shrink-0">
-      {isEnabled && (
+      {isEnabled && !busy && (
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-theme-success opacity-60" />
       )}
       <span
         className={cn(
           "relative inline-flex h-2.5 w-2.5 rounded-full",
-          isEnabled ? "bg-theme-success" : "bg-theme-danger",
+          busy
+            ? "animate-pulse bg-theme-warning"
+            : isEnabled
+              ? "bg-theme-success"
+              : "bg-theme-danger",
         )}
       />
     </span>
@@ -359,42 +368,58 @@ function StatusCard({ collapsed }: { collapsed: boolean }) {
     <Switch
       theme="red-green"
       checked={isEnabled}
+      disabled={busy}
       onCheckedChange={toggleIsEnabled}
       aria-label={isEnabled ? "Turn VibeCheck off" : "Turn VibeCheck on"}
     />
   );
 
   const cardClass = cn(
-    "flex shrink-0 cursor-pointer rounded-2xl border transition-colors duration-300",
-    isEnabled
-      ? "border-theme-success/50 bg-theme-success/10 shadow-theme-panel"
-      : "border-theme-border bg-theme-surface",
+    "flex shrink-0 rounded-2xl border transition-colors duration-300",
+    busy ? "cursor-progress" : "cursor-pointer",
+    busy
+      ? "border-theme-warning/50 bg-theme-warning/10"
+      : isEnabled
+        ? "border-theme-success/50 bg-theme-success/10 shadow-theme-panel"
+        : "border-theme-border bg-theme-surface",
   );
 
   if (collapsed) {
     // A square power button instead of a switch, so it matches the column
     return (
       <Tooltip
-        text={`${isEnabled ? "On" : "Off"}: ${status}. Click to turn ${
-          isEnabled ? "off" : "on"
-        }.`}
+        text={
+          busy
+            ? status
+            : `${isEnabled ? "On" : "Off"}: ${status}. Click to turn ${
+                isEnabled ? "off" : "on"
+              }.`
+        }
         side="right"
       >
         <button
           type="button"
           onClick={toggleIsEnabled}
+          disabled={busy}
+          aria-busy={busy}
           aria-pressed={isEnabled}
           aria-label={isEnabled ? "Turn VibeCheck off" : "Turn VibeCheck on"}
           className={cn(
             ICON_SQUARE,
             "relative ring-1",
-            isEnabled
-              ? "bg-theme-success/15 text-theme-success shadow-theme-panel ring-theme-success/50"
-              : "bg-theme-danger/10 text-theme-danger ring-theme-danger/40 hover:bg-theme-danger/15",
+            busy
+              ? "cursor-progress bg-theme-warning/15 text-theme-warning ring-theme-warning/50"
+              : isEnabled
+                ? "bg-theme-success/15 text-theme-success shadow-theme-panel ring-theme-success/50"
+                : "bg-theme-danger/10 text-theme-danger ring-theme-danger/40 hover:bg-theme-danger/15",
           )}
         >
-          <Power className="h-5 w-5" strokeWidth={2.5} />
-          {isEnabled && (
+          {busy ? (
+            <LoaderCircle className="h-5 w-5 animate-spin" strokeWidth={2.5} />
+          ) : (
+            <Power className="h-5 w-5" strokeWidth={2.5} />
+          )}
+          {isEnabled && !busy && (
             <span className="absolute right-1.5 top-1.5 flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-theme-success opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-theme-success" />
@@ -407,6 +432,7 @@ function StatusCard({ collapsed }: { collapsed: boolean }) {
 
   return (
     <label
+      aria-busy={busy}
       className={cn(
         cardClass,
         "items-center justify-between gap-2 px-3 py-2.5 text-left",
@@ -416,9 +442,15 @@ function StatusCard({ collapsed }: { collapsed: boolean }) {
         <div className="flex items-center gap-2 font-semibold">
           {dot}
           <span
-            className={isEnabled ? "text-theme-success" : "text-theme-text"}
+            className={
+              busy
+                ? "text-theme-warning"
+                : isEnabled
+                  ? "text-theme-success"
+                  : "text-theme-text"
+            }
           >
-            {isEnabled ? "On" : "Off"}
+            {busy ? "Busy" : isEnabled ? "On" : "Off"}
           </span>
         </div>
         <div className="truncate text-xs text-theme-muted">{status}</div>
