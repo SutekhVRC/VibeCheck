@@ -16,6 +16,7 @@
     - The graph runner ticks every toy's graph (built from its config, and
       including its SPS/TPS input processors) at a fixed rate and fills each
       toy's command slots.
+    - The OSC data watch notices when none of VRChat's data arrives.
     - The diagnostics task sends live values to the diagnostics view while
       it's open.
     - One task per toy applies config changes to its output; its emitter task
@@ -42,7 +43,13 @@ use vibecheck_core::{
 
 use crate::{
     extensions::{SessionContext, SessionExtension},
-    osc::{avatar_catalog::AvatarCatalog, avatar_query::AvatarQuery, OSCNetworking},
+    osc::{
+        avatar_catalog::AvatarCatalog,
+        avatar_query::AvatarQuery,
+        data_watch::{OscDataWatch, Received},
+        oscquery::OscQuery,
+        OSCNetworking,
+    },
     toy_handling::{
         runtime::{
             diagnostics::diagnostics_task,
@@ -319,11 +326,20 @@ fn start_toy(session: &Session, toy: VCToy) -> RunningToy {
     }
 }
 
-/// Starts OscInput and the OSC router for a session.
+/// What the OSC data watch needs.
+#[derive(Clone)]
+struct OscWatch {
+    data: OscDataWatch,
+    oscquery: OscQuery,
+    catalog: AvatarCatalog,
+}
+
+/// Starts OscInput, the OSC router and the OSC data watch for a session.
 fn start_osc(
     session: &Session,
     vc_config: &OSCNetworking,
     tme_send: &UnboundedSender<ToyManagementEvent>,
+    watch: OscWatch,
     app_handle: &AppHandle,
 ) {
     let (tap_tx, tap_rx) = unbounded_channel();
@@ -336,6 +352,10 @@ fn start_osc(
     let bind = SocketAddr::V4(vc_config.listen_addr());
     let tme_send = tme_send.clone();
     let avatar_query = session.avatar_query.clone();
+    let received = Received::default();
+    let router_received = received.clone();
+    let diagnostics = session.diagnostics.clone();
+    let watch_app = app_handle.clone();
 
     let rt_lock = session.async_rt.lock();
     let rt = rt_lock.as_ref().expect(SESSION_RUNNING);
@@ -349,6 +369,18 @@ fn start_osc(
                 // The avatar may have loaded before VibeCheck was listening:
                 // fill in parameters VRChat won't send again
                 tokio::spawn(async move { avatar_query.fill_now().await });
+                tokio::spawn(async move {
+                    watch
+                        .data
+                        .run(
+                            received,
+                            watch.oscquery,
+                            watch.catalog,
+                            diagnostics,
+                            watch_app,
+                        )
+                        .await
+                });
                 let mut input = input.with_tap(tap_tx);
                 if let Err(e) = input.run(ctx).await {
                     logerr!("OSC input stopped with an error: {}", e);
@@ -361,7 +393,7 @@ fn start_osc(
             }
         }
     });
-    rt.spawn(osc_router(tap_rx, app_handle.clone()));
+    rt.spawn(osc_router(tap_rx, router_received, app_handle.clone()));
 }
 
 /// Stops the apps' session extensions, every toy task and the session's
@@ -371,7 +403,10 @@ async fn stop_listening(
     running_toys: &mut HashMap<u32, RunningToy>,
     session: &Session,
     extensions: &mut [Box<dyn SessionExtension>],
+    osc_data: &OscDataWatch,
+    app_handle: &AppHandle,
 ) {
+    osc_data.stop(app_handle);
     // First, while the session's tasks still run
     for extension in extensions.iter_mut() {
         extension.stop();
@@ -400,10 +435,17 @@ pub async fn toy_management_handler(
     safety: SafetyLayer,
     diagnostics: Diagnostics,
     avatar_catalog: AvatarCatalog,
+    oscquery: OscQuery,
+    osc_data: OscDataWatch,
     mut session_extensions: Vec<Box<dyn SessionExtension>>,
     app_handle: AppHandle,
 ) {
     let mut listening = false;
+    let osc_watch = OscWatch {
+        data: osc_data,
+        oscquery,
+        catalog: avatar_catalog.clone(),
+    };
 
     // Management loop
     loop {
@@ -463,7 +505,13 @@ pub async fn toy_management_handler(
         }
 
         // Create OSC listener
-        start_osc(&session, &vc_config, &tme_send, &app_handle);
+        start_osc(
+            &session,
+            &vc_config,
+            &tme_send,
+            osc_watch.clone(),
+            &app_handle,
+        );
 
         // Apps' own graphs and outputs (see extensions.rs)
         let context = session.context(&app_handle);
@@ -526,14 +574,28 @@ pub async fn toy_management_handler(
                         // Already listening
                     }
                     TmSig::StopListening => {
-                        stop_listening(&mut running_toys, &session, &mut session_extensions).await;
+                        stop_listening(
+                            &mut running_toys,
+                            &session,
+                            &mut session_extensions,
+                            &osc_watch.data,
+                            &app_handle,
+                        )
+                        .await;
                         listening = false;
                         info!("Toys: {}", core_toy_manager.online_toys.len());
                         break; //Stop Listening
                     }
                     TmSig::TMHReset => {
                         info!("TMHReset");
-                        stop_listening(&mut running_toys, &session, &mut session_extensions).await;
+                        stop_listening(
+                            &mut running_toys,
+                            &session,
+                            &mut session_extensions,
+                            &osc_watch.data,
+                            &app_handle,
+                        )
+                        .await;
                         listening = false;
                         info!("Toys: {}", core_toy_manager.online_toys.len());
                         break; //Stop Listening

@@ -1,4 +1,5 @@
 import { errorCode, errorText } from "@/lib/errors";
+import type { FeOscData } from "@bindings/FeOscData";
 import type { FeOscMode } from "@bindings/FeOscMode";
 import type { FeOscQueryStatus } from "@bindings/FeOscQueryStatus";
 import type { FeVibeCheckConfig } from "@bindings/FeVibeCheckConfig";
@@ -210,6 +211,26 @@ function OscQueryPanel({
   );
 }
 
+const OSC_DATA: Record<FeOscData, { text: string; className: string }> = {
+  Off: { text: "VibeCheck is off", className: "text-theme-muted" },
+  Waiting: { text: "Nothing received yet", className: "text-theme-muted" },
+  Receiving: { text: "Receiving", className: "text-theme-success" },
+  NotArriving: {
+    text: "VRChat is running, but nothing is arriving",
+    className: "text-theme-warning",
+  },
+};
+
+/** Whether VRChat's OSC data reaches VibeCheck, in either mode */
+function OscDataRow({ data }: { data: FeOscData }) {
+  return (
+    <div className="mt-2 grid grid-cols-[minmax(8rem,1fr)_minmax(8rem,2fr)] items-center gap-x-4 border-t border-theme-border/60 pt-2">
+      <span className="text-theme-text">OSC data</span>
+      <span className={OSC_DATA[data].className}>{OSC_DATA[data].text}</span>
+    </div>
+  );
+}
+
 function Section({
   title,
   hint,
@@ -274,7 +295,8 @@ export default function Config({
   appName: string;
   disableOnPortChange: () => Promise<void>;
 }) {
-  const { autoEnableOnScan, setAutoEnableOnScan } = useCoreEventContext();
+  const { autoEnableOnScan, setAutoEnableOnScan, oscData } =
+    useCoreEventContext();
 
   // Toggles save instantly; kept locally so the switch flips immediately
   const [general, setGeneral] = useState(() => pickGeneral(config));
@@ -610,6 +632,7 @@ export default function Config({
                 )}
               </form>
             )}
+            <OscDataRow data={oscData} />
           </Section>
 
           {(appExtensions.settingsSections ?? []).map(

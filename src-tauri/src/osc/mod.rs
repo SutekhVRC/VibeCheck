@@ -10,6 +10,7 @@ use crate::util::net::{find_available_udp_port, udp_port_available};
 
 pub mod avatar_catalog;
 pub mod avatar_query;
+pub mod data_watch;
 pub mod logic;
 pub mod oscquery;
 pub mod sps_switch;

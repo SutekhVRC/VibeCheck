@@ -171,12 +171,16 @@ pub async fn native_vibecheck_enable(
 
 /// What OSCQuery mode is doing, for Settings > Connection.
 pub fn native_get_oscquery_status(vc_state: tauri::State<'_, VCStateMutex>) -> FeOscQueryStatus {
-    let status = vc_state.0.lock().oscquery.status();
+    let (status, data) = {
+        let vc_lock = vc_state.0.lock();
+        (vc_lock.oscquery.status(), vc_lock.osc_data.data())
+    };
     FeOscQueryStatus {
         advertising: status.advertising,
         vrchat: status.vrchat.map(|addr| addr.to_string()),
         error: status.error,
         holding_default_port: status.holding_default_port,
+        data,
     }
 }
 

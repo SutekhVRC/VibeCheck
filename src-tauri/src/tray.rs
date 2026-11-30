@@ -17,7 +17,11 @@
  * on or off and scanning go through the frontend, as the OSC commands do
  * (FeStateEvent), so the app's own state stays in step.
  *
- * The changing lines are refreshed after every tray action, and checked once
+ * The icon gets a green dot while a toy is connected and VRChat's OSC data
+ * arrives (osc/data_watch.rs), and loses it while all toys are stopped. The
+ * dot doesn't move: every change replaces the whole icon.
+ *
+ * The changing lines and the dot are refreshed after every tray action, and checked once
  * a second for changes made anywhere else (sidebar, OSC, toys connecting).
  * The check never waits for the state lock: if it's busy, it tries again on
  * the next pass.
@@ -30,12 +34,12 @@ use parking_lot::Mutex;
 use tauri::{
     image::Image,
     menu::{Menu, MenuItem, PredefinedMenuItem},
-    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent},
     AppHandle, Manager, Wry,
 };
 
 use crate::{
-    frontend::frontend_types::{FeCoreEvent, FeStateEvent},
+    frontend::frontend_types::{FeCoreEvent, FeOscData, FeStateEvent},
     vcore::{
         ipc::emit_plane::emit_core_event,
         panic,
@@ -51,7 +55,23 @@ struct Status {
     running: bool,
     panicked: bool,
     toys: usize,
+    receiving: bool,
     window_visible: bool,
+}
+
+impl Status {
+    /// Whether the icon has the green dot
+    fn dot(self) -> bool {
+        self.running && !self.panicked && self.toys > 0 && self.receiving
+    }
+}
+
+/// The tray icon, without and with the green dot
+struct TrayDot {
+    tray: TrayIcon<Wry>,
+    plain: Image<'static>,
+    dotted: Image<'static>,
+    shown: Mutex<bool>,
 }
 
 /// The menu items whose text changes
@@ -109,12 +129,15 @@ pub fn build(app: &tauri::App, icon: Option<Image<'static>>) -> tauri::Result<()
         shown: Mutex::new(None),
     });
 
-    TrayIconBuilder::new()
+    // A simpler version of the app icon that stays readable at tray size
+    // (icons/source/app-icon-small.svg), unless the app brings its own
+    let plain = icon.unwrap_or_else(|| tauri::include_image!("icons/tray.png"));
+    let dotted = with_dot(&plain);
+
+    let tray = TrayIconBuilder::new()
         .menu(&menu)
         .tooltip(&name)
-        // A simpler version of the app icon that stays readable at tray size
-        // (icons/source/app-icon-small.svg), unless the app brings its own
-        .icon(icon.unwrap_or_else(|| tauri::include_image!("icons/tray.png")))
+        .icon(plain.clone())
         // Windows: left click opens the window, right click the menu. Linux
         // trays always open the menu.
         .show_menu_on_left_click(false)
@@ -168,6 +191,13 @@ pub fn build(app: &tauri::App, icon: Option<Image<'static>>) -> tauri::Result<()
         })
         .build(app)?;
 
+    app.manage(TrayDot {
+        tray,
+        plain,
+        dotted,
+        shown: Mutex::new(false),
+    });
+
     let app_handle = app.handle().clone();
     std::thread::spawn(move || loop {
         std::thread::sleep(REFRESH_EVERY);
@@ -176,6 +206,33 @@ pub fn build(app: &tauri::App, icon: Option<Image<'static>>) -> tauri::Result<()
 
     refresh(app.handle());
     Ok(())
+}
+
+const DOT_COLOR: [u8; 3] = [34, 197, 94];
+
+/// `icon` with a green dot in its bottom right corner, set apart from the
+/// icon by a clear ring.
+fn with_dot(icon: &Image<'_>) -> Image<'static> {
+    let (width, height) = (icon.width(), icon.height());
+    let mut rgba = icon.rgba().to_vec();
+    let size = width.min(height) as f32;
+    let radius = size * 0.2;
+    let ring = radius + size * 0.06;
+    let (cx, cy) = (width as f32 - radius, height as f32 - radius);
+    for (i, pixel) in rgba.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+        let x = (i as u32 % width) as f32 + 0.5;
+        let y = (i as u32 / width) as f32 + 0.5;
+        let distance = (x - cx).hypot(y - cy);
+        // How much of the pixel the circle covers
+        let covered = |r: f32| (r - distance + 0.5).clamp(0.0, 1.0);
+        pixel[3] = (pixel[3] as f32 * (1.0 - covered(ring))).round() as u8;
+        let dot = covered(radius);
+        if dot > 0.0 {
+            pixel[..3].copy_from_slice(&DOT_COLOR);
+            pixel[3] = (dot * 255.0).round() as u8;
+        }
+    }
+    Image::new_owned(rgba, width, height)
 }
 
 fn show_window(app: &AppHandle) {
@@ -211,6 +268,7 @@ fn refresh(app: &AppHandle) {
                 .core_toy_manager
                 .as_ref()
                 .map_or(0, |m| m.online_toys.len()),
+            receiving: vc_lock.osc_data.data() == FeOscData::Receiving,
             window_visible: app
                 .get_webview_window("main")
                 .and_then(|w| w.is_visible().ok())
@@ -224,6 +282,8 @@ fn refresh(app: &AppHandle) {
     }
     *shown = Some(status);
     drop(shown);
+
+    set_dot(app, status.dot());
 
     let set = |item: &MenuItem<Wry>, text: &str| {
         if let Err(e) = item.set_text(text) {
@@ -257,6 +317,20 @@ fn refresh(app: &AppHandle) {
     );
 }
 
+/// Puts the green dot on the icon or takes it off, if that changes anything.
+fn set_dot(app: &AppHandle, dot: bool) {
+    let Some(icon) = app.try_state::<TrayDot>() else {
+        return;
+    };
+    if std::mem::replace(&mut *icon.shown.lock(), dot) == dot {
+        return;
+    }
+    let image = if dot { &icon.dotted } else { &icon.plain };
+    if let Err(e) = icon.tray.set_icon(Some(image.clone())) {
+        warn!("Couldn't update the tray icon: {}", e);
+    }
+}
+
 fn status_line(status: Status) -> String {
     if status.panicked {
         return "All toys stopped".to_owned();
@@ -281,6 +355,7 @@ mod tests {
             running,
             panicked,
             toys,
+            receiving: false,
             window_visible: true,
         };
         assert_eq!(status_line(status(false, false, 0)), "Off");
@@ -297,5 +372,46 @@ mod tests {
             "On \u{b7} 3 toys connected"
         );
         assert_eq!(status_line(status(true, true, 3)), "All toys stopped");
+    }
+
+    #[test]
+    fn the_dot_needs_a_toy_and_osc_data() {
+        let on = Status {
+            running: true,
+            panicked: false,
+            toys: 1,
+            receiving: true,
+            window_visible: false,
+        };
+        assert!(on.dot());
+        assert!(!Status { toys: 0, ..on }.dot());
+        assert!(!Status {
+            receiving: false,
+            ..on
+        }
+        .dot());
+        assert!(!Status {
+            running: false,
+            ..on
+        }
+        .dot());
+        assert!(!Status {
+            panicked: true,
+            ..on
+        }
+        .dot());
+    }
+
+    #[test]
+    fn the_dot_only_changes_its_corner() {
+        let plain = Image::new_owned([10, 20, 30, 255].repeat(64 * 64), 64, 64);
+        let dotted = with_dot(&plain);
+        assert_eq!((dotted.width(), dotted.height()), (64, 64));
+        let pixel = |x: usize, y: usize| &dotted.rgba()[(y * 64 + x) * 4..][..4];
+        assert_eq!(pixel(0, 0), [10, 20, 30, 255]);
+        assert_eq!(pixel(51, 51)[..3], DOT_COLOR);
+        assert_eq!(pixel(51, 51)[3], 255);
+        // The clear ring
+        assert_eq!(pixel(36, 51)[3], 0);
     }
 }

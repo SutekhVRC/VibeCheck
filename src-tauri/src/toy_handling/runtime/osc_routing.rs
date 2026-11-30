@@ -17,7 +17,7 @@ use vibecheck_core::{
 };
 
 use crate::{
-    osc::{avatar_catalog::AvatarCatalog, avatar_query::AvatarQuery},
+    osc::{avatar_catalog::AvatarCatalog, avatar_query::AvatarQuery, data_watch::Received},
     osc_api::handle_api_message,
     toy_handling::runtime::{
         graph_runner::GraphControl, presence::VRCHAT_MODULE, toy_graph::OSC_MODULE,
@@ -34,9 +34,14 @@ const API_PREFIX: &str = "/avatar/parameters/vibecheck/api/";
 pub const EVENTS_LOG_MODULE: &str = "events";
 
 /// Reads OscInput's tap until it closes and handles OSC API messages, in
-/// the order they arrived.
-pub async fn osc_router(mut rx: UnboundedReceiver<OscMessage>, app_handle: AppHandle) {
+/// the order they arrived. `received` is told about every message.
+pub async fn osc_router(
+    mut rx: UnboundedReceiver<OscMessage>,
+    received: Received,
+    app_handle: AppHandle,
+) {
     while let Some(msg) = rx.recv().await {
+        received.note();
         if msg.addr.starts_with(API_PREFIX) {
             // The API handler locks the global state and may save config, so
             // keep it off the async workers while staying in message order.

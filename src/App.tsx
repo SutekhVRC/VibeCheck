@@ -2,6 +2,7 @@ import PanelEars from "@/theme/PanelEars";
 import { FeVCToy } from "@bindings/FeVCToy";
 import { useState } from "react";
 import "./App.css";
+import OscDataBanner from "./components/OscDataBanner";
 import { useCoreEventContext } from "./context/CoreEvents";
 import { appExtensions } from "./extensions";
 import Config from "./features/Config";
@@ -169,7 +170,14 @@ export default function App() {
         />
         <div className="theme-panel theme-ears mt-3 min-h-0 min-w-0">
           <PanelEars />
-          <div className="flex h-full p-4">{mainPanel}</div>
+          <div className="flex h-full flex-col gap-3 p-4">
+            <OscDataBanner
+              onOpenSettings={
+                selection?.type == "Config" ? undefined : setConfig
+              }
+            />
+            <div className="flex min-h-0 flex-1">{mainPanel}</div>
+          </div>
         </div>
       </div>
     </div>

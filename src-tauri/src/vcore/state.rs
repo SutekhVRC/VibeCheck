@@ -11,6 +11,7 @@ use tokio::task::JoinHandle;
 use crate::error_signal_handler::reporter::{notice_handler, ErrorReporter, Notice};
 use crate::error_signal_handler::{ErrorSource, VibeCheckError};
 use crate::osc::avatar_catalog::AvatarCatalog;
+use crate::osc::data_watch::OscDataWatch;
 use crate::osc::logic::{toy_refresh, vc_disabled_osc_command_listen};
 use crate::osc::oscquery::OscQuery;
 use crate::osc::OscMode;
@@ -42,6 +43,8 @@ pub struct VibeCheckState {
     pub diagnostics: Diagnostics,
     /// OSCQuery mode's advertising and VRChat lookup (see osc/oscquery.rs).
     pub oscquery: OscQuery,
+    /// Whether VRChat's OSC data reaches VibeCheck (see osc/data_watch.rs).
+    pub osc_data: OscDataWatch,
     /// The current avatar's parameters from VRChat's OSCQuery, for setup
     /// help (see osc/avatar_catalog.rs). Runs for the life of the app.
     pub avatar_catalog: AvatarCatalog,
@@ -123,6 +126,7 @@ impl VibeCheckState {
             safety,
             diagnostics: Diagnostics::default(),
             oscquery: OscQuery::default(),
+            osc_data: OscDataWatch::default(),
             avatar_catalog: AvatarCatalog::default(),
             //connection_modes,
             bp_client: None,
@@ -261,6 +265,8 @@ impl VibeCheckState {
                 self.safety.clone(),
                 self.diagnostics.clone(),
                 self.avatar_catalog.clone(),
+                self.oscquery.clone(),
+                self.osc_data.clone(),
                 session_extensions,
                 self.app_handle.clone().expect("checked above"),
             )),
