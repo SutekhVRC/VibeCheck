@@ -70,6 +70,22 @@ pub struct FeOscQueryStatus {
     /// Whether VibeCheck holds VRChat's default port (9001) so VRChat's sends
     /// there don't fail. False while another app has it.
     pub holding_default_port: bool,
+    /// Whether VRChat's OSC data reaches VibeCheck (in either mode).
+    pub data: FeOscData,
+}
+
+/// Whether VRChat's OSC data reaches VibeCheck (see osc/data_watch.rs).
+#[derive(Serialize, Debug, Clone, Copy, PartialEq, Eq, TS)]
+#[ts(export)]
+pub enum FeOscData {
+    /// VibeCheck is off.
+    Off,
+    /// Nothing has arrived yet, and that may be normal.
+    Waiting,
+    /// Data has arrived since VibeCheck was turned on.
+    Receiving,
+    /// VRChat is running and has data to send, but nothing has arrived.
+    NotArriving,
 }
 
 #[derive(Serialize, Clone, TS, Display)]
@@ -113,6 +129,7 @@ pub enum FeCoreEvent {
     State(FeStateEvent),
     Safety(FeSafetyEvent),
     Config(FeConfigEvent),
+    OscData(FeOscData),
 }
 
 #[derive(Serialize, Clone, TS)]

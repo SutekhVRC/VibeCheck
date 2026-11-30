@@ -1,6 +1,8 @@
 import { errorText } from "@/lib/errors";
 import type { FeConfigEvent } from "@bindings/FeConfigEvent";
 import type { FeCoreEvent } from "@bindings/FeCoreEvent";
+import type { FeOscData } from "@bindings/FeOscData";
+import type { FeOscQueryStatus } from "@bindings/FeOscQueryStatus";
 import type { FeSafetyEvent } from "@bindings/FeSafetyEvent";
 import { FeStateEvent } from "@bindings/FeStateEvent";
 import type { FeVibeCheckConfig } from "@bindings/FeVibeCheckConfig";
@@ -33,6 +35,8 @@ type CoreEventContextProps = {
   isPanicked: boolean;
   panicStop: () => Promise<void>;
   resumeFromPanic: () => Promise<void>;
+  /** Whether VRChat's OSC data reaches VibeCheck */
+  oscData: FeOscData;
 };
 
 const CoreEventContext = createContext<CoreEventContextProps>({
@@ -49,6 +53,7 @@ const CoreEventContext = createContext<CoreEventContextProps>({
   isPanicked: false,
   panicStop: () => new Promise(() => null),
   resumeFromPanic: () => new Promise(() => null),
+  oscData: "Off",
 });
 
 export function useCoreEventContext() {
@@ -65,6 +70,7 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
   // Also changed by the hotkey and OSC API, so the backend's events are the
   // source of truth; the invokes below don't set it themselves
   const [isPanicked, setIsPanicked] = useState(false);
+  const [oscData, setOscData] = useState<FeOscData>("Off");
   const [config, setConfigState] = useState<FeVibeCheckConfig | undefined>(
     undefined,
   );
@@ -242,6 +248,9 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
       case "Config":
         handleConfigEvent(payload.data);
         break;
+      case "OscData":
+        setOscData(payload.data);
+        break;
       default:
         assertExhaustive(payload);
     }
@@ -311,6 +320,13 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
       .catch(() => null);
   }, []);
 
+  // OSC may have been arriving (or not) before this window loaded
+  useEffect(() => {
+    invoke<FeOscQueryStatus>(INVOKE.GET_OSCQUERY_STATUS)
+      .then((status) => setOscData(status.data))
+      .catch(() => null);
+  }, []);
+
   return (
     <CoreEventContext.Provider
       value={{
@@ -327,6 +343,7 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
         isPanicked,
         panicStop,
         resumeFromPanic,
+        oscData: isEnabled ? oscData : "Off",
       }}
     >
       {children}
