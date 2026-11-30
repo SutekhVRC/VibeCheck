@@ -477,6 +477,17 @@ pub fn get_oscquery_status(vc_state: tauri::State<'_, state::VCStateMutex>) -> F
 }
 
 /*
+ * Lets go of VRChat's default port (9001) for other apps, or holds it again
+ */
+#[tauri::command(async)]
+pub async fn set_default_port_let_go(
+    vc_state: tauri::State<'_, state::VCStateMutex>,
+    let_go: bool,
+) -> Result<FeOscQueryStatus, ()> {
+    Ok(call_plane::native_set_default_port_let_go(vc_state, let_go).await)
+}
+
+/*
  * The current avatar's parameters, for the parameter picker
  */
 #[tauri::command(async)]

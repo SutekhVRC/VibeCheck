@@ -70,6 +70,9 @@ pub struct FeOscQueryStatus {
     /// Whether VibeCheck holds VRChat's default port (9001) so VRChat's sends
     /// there don't fail. False while another app has it.
     pub holding_default_port: bool,
+    /// The user let go of the default port, so VibeCheck won't hold it until
+    /// told to, or restarted.
+    pub default_port_let_go: bool,
     /// Whether VRChat's OSC data reaches VibeCheck (in either mode).
     pub data: FeOscData,
 }

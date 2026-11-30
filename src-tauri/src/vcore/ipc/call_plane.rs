@@ -171,17 +171,30 @@ pub async fn native_vibecheck_enable(
 
 /// What OSCQuery mode is doing, for Settings > Connection.
 pub fn native_get_oscquery_status(vc_state: tauri::State<'_, VCStateMutex>) -> FeOscQueryStatus {
-    let (status, data) = {
+    let (oscquery, data) = {
         let vc_lock = vc_state.0.lock();
-        (vc_lock.oscquery.status(), vc_lock.osc_data.data())
+        (vc_lock.oscquery.clone(), vc_lock.osc_data.data())
     };
+    let status = oscquery.status();
     FeOscQueryStatus {
         advertising: status.advertising,
         vrchat: status.vrchat.map(|addr| addr.to_string()),
         error: status.error,
         holding_default_port: status.holding_default_port,
+        default_port_let_go: oscquery.default_port_let_go(),
         data,
     }
+}
+
+/// Lets go of VRChat's default port, or holds it again, and returns how it
+/// stands then. The state isn't locked meanwhile.
+pub async fn native_set_default_port_let_go(
+    vc_state: tauri::State<'_, VCStateMutex>,
+    let_go: bool,
+) -> FeOscQueryStatus {
+    let oscquery = vc_state.0.lock().oscquery.clone();
+    oscquery.set_default_port_let_go(let_go).await;
+    native_get_oscquery_status(vc_state)
 }
 
 pub async fn native_vibecheck_start_bt_scan(

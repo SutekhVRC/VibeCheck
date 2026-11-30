@@ -157,6 +157,7 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
             frontend_native::sync_offline_toys,
             frontend_native::remove_offline_toy,
             frontend_native::get_oscquery_status,
+            frontend_native::set_default_port_let_go,
             frontend_native::panic_stop,
             frontend_native::panic_resume,
             frontend_native::get_panic_state,

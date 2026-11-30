@@ -30,6 +30,7 @@ export const INVOKE = {
   GET_PANIC_STATE: "get_panic_state",
   SET_DIAGNOSTICS_ENABLED: "set_diagnostics_enabled",
   GET_OSCQUERY_STATUS: "get_oscquery_status",
+  SET_DEFAULT_PORT_LET_GO: "set_default_port_let_go",
   OPEN_LOG_FOLDER: "open_log_folder",
   GET_AVATAR_CATALOG: "get_avatar_catalog",
   REFRESH_AVATAR_CATALOG: "refresh_avatar_catalog",
