@@ -8,7 +8,7 @@ use rosc::{self, OscMessage, OscPacket};
 use tauri::AppHandle;
 use tokio::net::UdpSocket as tUdpSocket;
 
-use std::net::Ipv4Addr;
+use std::net::{Ipv4Addr, SocketAddrV4};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -24,9 +24,39 @@ use crate::vcore::state::VibeCheckState;
 use super::OSCNetworking;
 
 /// How often, and how many times, the off-state listener retries binding
-/// while the port is still held (about 5 seconds in all).
+/// while the port is still held (about 5 seconds in all). After that another
+/// app has it, and the listener retries every `BIND_RETRY_SLOW`.
 const BIND_RETRY_EVERY: Duration = Duration::from_millis(100);
 const BIND_RETRIES: u32 = 50;
+const BIND_RETRY_SLOW: Duration = Duration::from_secs(10);
+
+/// Binds `addr`, waiting for it to be free: retries `quick` times, `every`
+/// apart, then keeps retrying `slow` apart.
+async fn bind_when_free(
+    addr: SocketAddrV4,
+    quick: u32,
+    every: Duration,
+    slow: Duration,
+) -> tUdpSocket {
+    let mut tries = 0u32;
+    loop {
+        match tUdpSocket::bind(addr).await {
+            Ok(sock) => return sock,
+            // Once, so a port that stays taken doesn't fill the log
+            Err(e) if tries == quick => {
+                warn!(
+                    "Couldn't bind {} for listening while disabled: {}. Retrying every {} s",
+                    addr,
+                    e,
+                    slow.as_secs()
+                );
+            }
+            Err(_) => (),
+        }
+        Delay::new(if tries < quick { every } else { slow }).await;
+        tries = tries.saturating_add(1);
+    }
+}
 
 pub async fn vc_disabled_osc_command_listen(app_handle: AppHandle, vc_config: OSCNetworking) {
     info!("Listening for OSC commands while disabled");
@@ -34,31 +64,11 @@ pub async fn vc_disabled_osc_command_listen(app_handle: AppHandle, vc_config: OS
     // fail, and through Proton enough failures make VRChat stop sending OSC
     // for the session. If the session's OSC input is still letting go of the
     // port, retry quickly so the gap stays short.
-    let mut retries = BIND_RETRIES;
-    let sock;
-    loop {
-        // The same address the session listens on (all interfaces in
-        // OSCQuery mode), so the port stays held while VibeCheck is off
-        match tUdpSocket::bind(vc_config.listen_addr()).await {
-            Ok(s) => {
-                info!("Listening while disabled on {}", vc_config.listen_addr());
-                sock = s;
-                break;
-            }
-            Err(e) => {
-                if retries == 0 {
-                    logerr!(
-                        "Couldn't bind {} for listening while disabled: {}",
-                        vc_config.listen_addr(),
-                        e
-                    );
-                    return;
-                }
-                retries -= 1;
-                Delay::new(BIND_RETRY_EVERY).await;
-            }
-        };
-    }
+    // The same address the session listens on (all interfaces in OSCQuery
+    // mode), so the port stays held while VibeCheck is off.
+    let addr = vc_config.listen_addr();
+    let sock = bind_when_free(addr, BIND_RETRIES, BIND_RETRY_EVERY, BIND_RETRY_SLOW).await;
+    info!("Listening while disabled on {}", addr);
 
     loop {
         let mut buf = [0u8; rosc::decoder::MTU];
@@ -213,4 +223,48 @@ async fn battery_socket(remote: std::net::SocketAddrV4) -> std::io::Result<tUdpS
         info!("Bound toy_refresh sender sock to {}", local);
     }
     Ok(sock)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::net::SocketAddr;
+
+    /// A bound socket and its address
+    async fn taken() -> (tUdpSocket, SocketAddrV4) {
+        let socket = tUdpSocket::bind("127.0.0.1:0").await.unwrap();
+        let SocketAddr::V4(addr) = socket.local_addr().unwrap() else {
+            panic!("bound an IPv4 address");
+        };
+        (socket, addr)
+    }
+
+    #[tokio::test]
+    async fn a_free_port_is_bound_straight_away() {
+        let (socket, addr) = taken().await;
+        drop(socket);
+        let hour = Duration::from_secs(3600);
+        let bound =
+            tokio::time::timeout(Duration::from_secs(5), bind_when_free(addr, 0, hour, hour))
+                .await
+                .expect("no waiting");
+        assert_eq!(bound.local_addr().unwrap(), SocketAddr::V4(addr));
+    }
+
+    #[tokio::test]
+    async fn a_taken_port_is_bound_once_its_free_even_after_the_quick_retries() {
+        let (other_app, addr) = taken().await;
+        let ms = Duration::from_millis(1);
+        let mut bind = Box::pin(bind_when_free(addr, 3, ms, 10 * ms));
+        assert!(
+            tokio::time::timeout(Duration::from_millis(200), &mut bind)
+                .await
+                .is_err(),
+            "still waiting"
+        );
+        drop(other_app);
+        tokio::time::timeout(Duration::from_secs(5), bind)
+            .await
+            .expect("bound once free");
+    }
 }
