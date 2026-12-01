@@ -83,12 +83,6 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
     // From here on, panics are shown in the app instead of silently ending a task
     error_signal_handler::panic_hook::install(vibecheck_state_pointer.lock().reporter.clone());
 
-    // Before any window opens: start the webview fresh after an update
-    util::webview_data::reset_on_version_change(
-        &context.config().identifier,
-        &context.package_info().version.to_string(),
-    );
-
     // Only apps that configure the updater get it (it needs a key and an
     // endpoint)
     let has_updater = context.config().plugins.0.contains_key("updater");
@@ -120,6 +114,9 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
                 .expect("Failed to get window main");
             window.show().expect("Failed to show window");
         }))
+        // After the line above, so only the running app does it, and before
+        // any window opens: clears the webview's data one last time
+        .plugin(util::webview_data::plugin())
         .setup(move |app| {
             tray::build(app, tray_icon)?;
             Ok(())
