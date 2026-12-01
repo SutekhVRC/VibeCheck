@@ -456,15 +456,19 @@ impl VibeCheckState {
         self.config.networking.remote_addr(self.oscquery.vrchat())
     }
 
-    /// Restarts the off-state listener (if it's running) so it listens on
-    /// the current address, e.g. after the connection settings changed. The
-    /// new listener retries binding while the old one lets go of the port.
+    /// Starts the off-state listener again (or for the first time), unless
+    /// VibeCheck is on: on the current address, e.g. after the connection
+    /// settings changed or turning on failed. The new listener retries
+    /// binding while the old one, or another app, has the port.
     pub fn restart_disabled_listener(&mut self) {
+        if let RunningState::Running = self.running {
+            return;
+        }
         if let Some(listener) = self.disabled_osc_listener_h_thread.take() {
             listener.abort();
-            if let Err(e) = self.start_disabled_listener() {
-                logerr!("Couldn't restart the off-state OSC listener: {:?}", e);
-            }
+        }
+        if let Err(e) = self.start_disabled_listener() {
+            logerr!("Couldn't restart the off-state OSC listener: {:?}", e);
         }
     }
 }

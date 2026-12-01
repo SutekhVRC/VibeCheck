@@ -24,7 +24,7 @@ use crate::{
         },
         ipc::emit_plane::emit_toy_event,
         scan,
-        state::{RunningState, VCStateMutex},
+        state::{RunningState, VCStateMutex, VibeCheckState},
     },
 };
 
@@ -124,6 +124,18 @@ pub async fn native_vibecheck_enable(
     info!("Stopping DOL");
     vc_lock.stop_disabled_listener().await;
 
+    let result = start_session(&mut vc_lock).await;
+    if result.is_err() {
+        // Still off: listen for the avatar turning VibeCheck on, and keep
+        // the port held
+        info!("Couldn't turn on: starting the DOL again");
+        vc_lock.restart_disabled_listener();
+    }
+    result
+}
+
+/// Starts listening for OSC, which turns VibeCheck on.
+async fn start_session(vc_lock: &mut VibeCheckState) -> Result<(), VCFeError> {
     if vc_lock
         .tme_send_tx
         .send(ToyManagementEvent::Sig(TmSig::StartListening(
