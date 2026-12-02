@@ -256,24 +256,34 @@ fn refresh(app: &AppHandle) {
     let Some(tray) = app.try_state::<TrayMenu>() else {
         return;
     };
-    let status = {
+    let (running, panicked, toys, receiving) = {
         let state = app.state::<VCStateMutex>();
         let Some(vc_lock) = state.0.try_lock() else {
             return;
         };
-        Status {
-            running: matches!(vc_lock.running, RunningState::Running),
-            panicked: vc_lock.safety.is_panicked(),
-            toys: vc_lock
+        (
+            matches!(vc_lock.running, RunningState::Running),
+            vc_lock.safety.is_panicked(),
+            vc_lock
                 .core_toy_manager
                 .as_ref()
                 .map_or(0, |m| m.online_toys.len()),
-            receiving: vc_lock.osc_data.data() == FeOscData::Receiving,
-            window_visible: app
-                .get_webview_window("main")
-                .and_then(|w| w.is_visible().ok())
-                .unwrap_or(false),
-        }
+            vc_lock.osc_data.data() == FeOscData::Receiving,
+        )
+    };
+    // Asked after letting go of the state: off the main thread, this waits
+    // for the main thread, which may itself be waiting for the state (when
+    // the window is closed), and holding it here would freeze both
+    let window_visible = app
+        .get_webview_window("main")
+        .and_then(|w| w.is_visible().ok())
+        .unwrap_or(false);
+    let status = Status {
+        running,
+        panicked,
+        toys,
+        receiving,
+        window_visible,
     };
 
     let mut shown = tray.shown.lock();
