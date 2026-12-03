@@ -197,3 +197,219 @@ html[data-corners="sharp"] .scrollbar::-webkit-scrollbar-thumb {
     animation: none;
   }
 }
+
+/*
+ * The main controls band in the sidebar (src/features/Sidebar.tsx): power
+ * and stop as two halves of one band carved into the sidebar, in its own
+ * colour, carved by its edges only. Each half lights from inside. Stacked
+ * when the sidebar is collapsed.
+ */
+.control-band {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 56px;
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 2px 3px rgb(0 0 0 / 0.45),
+    inset 0 -1px 0 rgb(var(--theme-text) / 0.07);
+}
+.control-band.is-stacked {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+  height: 104px;
+}
+.band-half {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition: background-color 0.25s;
+}
+.band-half + .band-half {
+  box-shadow:
+    inset 1px 0 0 rgb(0 0 0 / 0.45),
+    inset 2px 0 0 rgb(var(--theme-text) / 0.05);
+}
+.control-band.is-stacked .band-half + .band-half {
+  box-shadow:
+    inset 0 1px 0 rgb(0 0 0 / 0.45),
+    inset 0 2px 0 rgb(var(--theme-text) / 0.05);
+}
+.band-half:hover:not(:disabled) {
+  background-color: rgb(var(--theme-text) / 0.03);
+}
+.band-half svg {
+  position: relative;
+  z-index: 1;
+  width: 26px;
+  height: 26px;
+}
+/* A lit line along the foot of each half */
+.band-half::after {
+  content: "";
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  transition:
+    background-color 0.4s,
+    box-shadow 0.4s;
+}
+
+/* Power: a power icon in a ring; on, the ring is whole and glows green */
+.band-power .ring {
+  fill: none;
+  stroke: rgb(var(--theme-border));
+  stroke-width: 2;
+}
+.band-power .arc {
+  fill: none;
+  stroke: rgb(var(--theme-success));
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 69.1;
+  stroke-dashoffset: 69.1;
+  transform: rotate(-90deg);
+  transform-origin: 12px 12px;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.6, 0, 0.3, 1);
+}
+.band-power .glyph {
+  fill: none;
+  stroke: rgb(var(--theme-muted));
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 0.3s;
+}
+.band-power::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    60% 90% at 50% 115%,
+    rgb(var(--theme-success) / 0.2),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.band-power::after {
+  background-color: rgb(var(--theme-border));
+}
+.band-power.is-on .arc {
+  stroke-dashoffset: 0;
+}
+.band-power.is-on .glyph {
+  stroke: rgb(var(--theme-success));
+}
+.band-power.is-on::before {
+  opacity: 1;
+  animation: band-breathe 3s ease-in-out infinite;
+}
+.band-power.is-on::after {
+  background-color: rgb(var(--theme-success));
+  box-shadow: 0 0 8px rgb(var(--theme-success));
+}
+/* Busy (reconnecting): part of the ring turns, amber */
+.band-power.is-busy {
+  cursor: progress;
+}
+.band-power.is-busy .arc {
+  stroke: rgb(var(--theme-warning));
+  stroke-dashoffset: 48;
+  animation: band-spin 1.1s linear infinite;
+}
+.band-power.is-busy .glyph {
+  stroke: rgb(var(--theme-warning));
+}
+.band-power.is-locked {
+  opacity: 0.3;
+}
+
+/* Stop: a square in a red ring; stopped, it glows red with ▶ */
+.band-stop .ring {
+  fill: none;
+  stroke: rgb(var(--theme-danger) / 0.55);
+  stroke-width: 2;
+  transition: stroke 0.3s;
+}
+.band-stop .square {
+  fill: rgb(var(--theme-danger));
+  transition: opacity 0.2s;
+}
+.band-stop .resume {
+  fill: #fff;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.band-stop::after {
+  background-color: rgb(var(--theme-danger) / 0.35);
+}
+.band-stop.is-stopped {
+  background: radial-gradient(
+    70% 100% at 50% 105%,
+    rgb(var(--theme-danger) / 0.5),
+    rgb(var(--theme-danger) / 0.14) 80%
+  );
+  animation: band-alarm 1.6s ease-in-out infinite;
+}
+.band-stop.is-stopped .square {
+  opacity: 0;
+}
+.band-stop.is-stopped .resume {
+  opacity: 1;
+}
+.band-stop.is-stopped .ring {
+  stroke: #fff;
+}
+.band-stop.is-stopped::after {
+  background-color: rgb(var(--theme-danger));
+  box-shadow: 0 0 10px rgb(var(--theme-danger));
+}
+/* Pressed: a ripple */
+.band-stop .ripple {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--theme-danger));
+  opacity: 0;
+}
+.band-stop.is-pressed .ripple {
+  animation: band-ripple 0.6s ease-out;
+}
+@keyframes band-breathe {
+  50% {
+    opacity: 0.7;
+  }
+}
+@keyframes band-spin {
+  to {
+    transform: rotate(270deg);
+  }
+}
+@keyframes band-alarm {
+  50% {
+    filter: brightness(1.25);
+  }
+}
+@keyframes band-ripple {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(4.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-half,
+  .band-half *,
+  .band-half::before,
+  .band-half::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
