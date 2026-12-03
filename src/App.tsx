@@ -2,6 +2,7 @@ import PanelEars from "@/theme/PanelEars";
 import { FeVCToy } from "@bindings/FeVCToy";
 import { useState } from "react";
 import "./App.css";
+import HoverTips from "./components/HoverTips";
 import OscDataBanner from "./components/OscDataBanner";
 import { useCoreEventContext } from "./context/CoreEvents";
 import { appExtensions } from "./extensions";
@@ -141,6 +142,8 @@ export default function App() {
       className="flex h-screen w-full flex-col p-4"
       onContextMenu={(e) => e.preventDefault()}
     >
+      {/* Themed hover tips for every data-tip in the window */}
+      <HoverTips />
       {/* The grid fills the window height; its single row is capped to that
           height so tall content scrolls inside the panels instead of
           stretching past the bottom of the window */}
