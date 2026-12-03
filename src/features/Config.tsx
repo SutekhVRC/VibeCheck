@@ -1,4 +1,5 @@
 import { errorCode, errorText } from "@/lib/errors";
+import { trackSave } from "@/lib/saveStatus";
 import type { FeOscData } from "@bindings/FeOscData";
 import type { FeOscMode } from "@bindings/FeOscMode";
 import type { FeOscQueryStatus } from "@bindings/FeOscQueryStatus";
@@ -412,7 +413,9 @@ export default function Config({
     setGeneral(next);
     try {
       // Always send the *saved* addresses, never a half-typed draft
-      await invoke(INVOKE.SET_CONFIG, { feVcConfig: { ...config, ...next } });
+      await trackSave(
+        invoke(INVOKE.SET_CONFIG, { feVcConfig: { ...config, ...next } }),
+      );
       await refreshConfig();
     } catch (e) {
       setGeneral((g) => ({ ...g, [key]: !value }));
@@ -424,9 +427,11 @@ export default function Config({
     const previous = config.master_intensity;
     setIntensity(value);
     try {
-      await invoke(INVOKE.SET_CONFIG, {
-        feVcConfig: { ...config, ...general, master_intensity: value },
-      });
+      await trackSave(
+        invoke(INVOKE.SET_CONFIG, {
+          feVcConfig: { ...config, ...general, master_intensity: value },
+        }),
+      );
       await refreshConfig();
     } catch (e) {
       setIntensity(previous);
@@ -438,9 +443,11 @@ export default function Config({
     const seconds = SCAN_LENGTHS.find(([, l]) => l === label)?.[0];
     if (seconds === undefined) return;
     try {
-      await invoke(INVOKE.SET_CONFIG, {
-        feVcConfig: { ...config, ...general, scan_length: seconds },
-      });
+      await trackSave(
+        invoke(INVOKE.SET_CONFIG, {
+          feVcConfig: { ...config, ...general, scan_length: seconds },
+        }),
+      );
       await refreshConfig();
     } catch (e) {
       toast.error(`Could not save scan length!\n${errorText(e)}`);
@@ -466,13 +473,15 @@ export default function Config({
     if (next === mode) return;
     try {
       const on = await changeConnection(async () => {
-        await invoke(INVOKE.SET_CONFIG, {
-          feVcConfig: {
-            ...config,
-            ...general,
-            networking: { ...config.networking, mode: next },
-          },
-        });
+        await trackSave(
+          invoke(INVOKE.SET_CONFIG, {
+            feVcConfig: {
+              ...config,
+              ...general,
+              networking: { ...config.networking, mode: next },
+            },
+          }),
+        );
         await refreshConfig();
       });
       toast.info(
@@ -489,14 +498,16 @@ export default function Config({
     e.preventDefault();
     try {
       const on = await changeConnection(async () => {
-        await invoke(INVOKE.SET_CONFIG, {
-          feVcConfig: {
-            ...config,
-            ...general,
-            // Spread keeps fields we don't edit here (mode, oscquery_port)
-            networking: { ...config.networking, ...draft },
-          },
-        });
+        await trackSave(
+          invoke(INVOKE.SET_CONFIG, {
+            feVcConfig: {
+              ...config,
+              ...general,
+              // Spread keeps fields we don't edit here (mode, oscquery_port)
+              networking: { ...config.networking, ...draft },
+            },
+          }),
+        );
         await refreshConfig();
       });
       toast.info(
@@ -552,7 +563,7 @@ export default function Config({
     setConfirmSettingsReset(false);
     try {
       await disableOnPortChange();
-      await invoke(INVOKE.RESET_CONFIG);
+      await trackSave(invoke(INVOKE.RESET_CONFIG));
       const fresh = await invoke<FeVibeCheckConfig>(INVOKE.GET_CONFIG);
       // The page keeps its own copies of these, so bring them back in line
       setGeneral(pickGeneral(fresh));

@@ -149,3 +149,51 @@ html[data-corners="sharp"] .scrollbar::-webkit-scrollbar-thumb {
     right: 34px;
   }
 }
+
+/*
+ * The status bar (src/features/StatusBar.tsx): a tick that draws itself
+ * and pulses on each save, and green lights that breathe while live.
+ */
+.status-saved-tick {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+}
+.status-saved .status-saved-tick {
+  animation: status-tick-draw 420ms ease-out;
+}
+.status-saved {
+  animation: status-tick-pulse 900ms ease-out;
+}
+@keyframes status-tick-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+@keyframes status-tick-pulse {
+  0% {
+    filter: drop-shadow(0 0 0 rgb(var(--theme-success) / 0));
+  }
+  35% {
+    filter: drop-shadow(0 0 5px rgb(var(--theme-success) / 0.9));
+  }
+  100% {
+    filter: drop-shadow(0 0 0 rgb(var(--theme-success) / 0));
+  }
+}
+.status-light-live {
+  animation: status-light-breathe 2.4s ease-in-out infinite;
+}
+@keyframes status-light-breathe {
+  50% {
+    box-shadow:
+      0 0 0 2px rgb(var(--theme-background)),
+      0 0 6px 1px rgb(var(--theme-success) / 0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-saved,
+  .status-saved .status-saved-tick,
+  .status-light-live {
+    animation: none;
+  }
+}

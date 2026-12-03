@@ -1,3 +1,4 @@
+import { trackSave } from "@/lib/saveStatus";
 import type { FeToyEvent } from "@bindings/FeToyEvent";
 import type { FeVCToy } from "@bindings/FeVCToy";
 import { FeVCToyFeature } from "@bindings/FeVCToyFeature";
@@ -18,13 +19,17 @@ export async function handleToyAlter(newToy: FeVCToy) {
   const safeToy = { ...newToy, bt_update_rate: Number(newToy.bt_update_rate) };
   try {
     if (newToy.toy_connected) {
-      await invoke(INVOKE.ALTER_TOY, {
-        mutate: { Connected: safeToy },
-      });
+      await trackSave(
+        invoke(INVOKE.ALTER_TOY, {
+          mutate: { Connected: safeToy },
+        }),
+      );
     } else {
-      await invoke(INVOKE.ALTER_TOY, {
-        mutate: { Disconnected: safeToy },
-      });
+      await trackSave(
+        invoke(INVOKE.ALTER_TOY, {
+          mutate: { Disconnected: safeToy },
+        }),
+      );
     }
   } catch (e) {
     toast.error(`Could not alter toy!\n${errorText(e)}`);

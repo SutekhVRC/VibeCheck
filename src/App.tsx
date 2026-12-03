@@ -10,6 +10,7 @@ import Config from "./features/Config";
 import Diagnostics from "./features/Diagnostics";
 import EmptyState from "./features/EmptyState";
 import Sidebar from "./features/Sidebar";
+import StatusBar from "./features/StatusBar";
 import Toy from "./features/Toy";
 import { toyKey, useToys } from "./hooks/useToys";
 import { useUpdate } from "./hooks/useUpdate";
@@ -183,6 +184,17 @@ export default function App() {
           </div>
         </div>
       </div>
+      <StatusBar
+        toys={toysList}
+        version={version}
+        appName={appName}
+        canUpdate={canUpdate}
+        nav={{
+          openPage: (id, item = null) =>
+            setSelection({ type: "Extension", id, item }),
+          openSettings: () => setSelection({ type: "Config" }),
+        }}
+      />
     </div>
   );
 }

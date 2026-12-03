@@ -126,8 +126,49 @@ export type ToySlotProps = {
   toy: FeVCToy;
 };
 
+/**
+ * A light in the status bar: green when all's well, amber when partly
+ * (something offline, still connecting), red for a problem, grey when off
+ */
+export type StatusLight = "ok" | "partial" | "problem" | "off";
+
+/** Where a status bar item's panel can send the user */
+export type StatusBarNav = {
+  /** Opens an app page (an ExtensionPage's id, and optionally an item) */
+  openPage: (id: string, item?: string | null) => void;
+  openSettings: () => void;
+};
+
+/** What a status bar item shows now */
+export type StatusBarItemState = {
+  Icon: ComponentType<{ className?: string }>;
+  light: StatusLight;
+  /** Its hover tip: what the light means, in a few words */
+  tip: string;
+  /** Its panel's heading */
+  title: string;
+  /** Its panel's lines */
+  rows?: { label: string; value: string }[];
+  /** A small number on the icon, e.g. how many are connected */
+  count?: number;
+  /** A link at the foot of its panel */
+  link?: { label: string; onClick: () => void };
+};
+
+/**
+ * An icon in the status bar along the bottom of the window, after the
+ * app's own (saved, VRChat, toys). `useItem` is a React hook, called in
+ * the bar; null hides the item.
+ */
+export type StatusBarItem = {
+  id: string;
+  useItem: (nav: StatusBarNav) => StatusBarItemState | null;
+};
+
 export type AppExtensions = {
   pages?: ExtensionPage[];
+  /** More icons in the status bar */
+  statusItems?: StatusBarItem[];
   settingsSections?: ExtensionSettingsSection[];
   /** More lines in Settings > About, under the name and version */
   About?: ComponentType;
