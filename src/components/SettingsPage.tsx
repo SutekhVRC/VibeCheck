@@ -23,7 +23,8 @@ import { toast } from "sonner";
  * is narrow), and the sections one after another, each an icon tile and a
  * name with a line above it, no card around it.
  *
- * Rows are `SettingsRow`s: an icon tile, the label (its explanation in a
+ * Rows are `SettingsRow`s: a small quiet icon (a tinted tile on every row
+ * is too much; sections keep theirs), the label (its explanation in a
  * hover tip), a few muted words at most, and the control on the right.
  * Finding a setting hides the rows that don't match (and the sections
  * left empty); a section whose name matches keeps all its rows.
@@ -281,8 +282,8 @@ export function SettingsSection({
 export type SettingTip = string | { text: string; link?: string };
 
 /**
- * One setting: icon tile, label (tip on hover), a few muted words, and the
- * control on the right. Under the pointer the row lights up with a line on
+ * One setting: a small quiet icon, label (tip on hover), a few muted words,
+ * and the control on the right. Under the pointer the row lights up with a line on
  * its left. `light` puts a status light on the icon tile.
  */
 export function SettingsRow({
@@ -330,7 +331,7 @@ export function SettingsRow({
     >
       <div className="flex min-h-8 items-center gap-3">
         <span
-          className="relative grid h-[30px] w-[30px] shrink-0 place-items-center rounded-md bg-theme-secondary/15 text-theme-secondary"
+          className="relative grid h-[18px] w-[18px] shrink-0 place-items-center text-theme-muted transition-colors group-hover/row:text-theme-secondary"
           {...(light && lightTip ? tipAttrs(lightTip) : {})}
         >
           <RowIcon className="h-4 w-4" />
@@ -373,7 +374,7 @@ export function SettingsRow({
           <div className="flex shrink-0 items-center gap-2">{children}</div>
         )}
       </div>
-      {below && <div className="pl-[42px]">{below}</div>}
+      {below && <div className="pl-[30px]">{below}</div>}
     </div>
   );
 }
