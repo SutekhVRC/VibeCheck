@@ -79,7 +79,11 @@ export type ExtensionPage = {
    * (e.g. "Smart lights"), with the number of items beside it
    */
   group?: string;
-  /** For "devices" pages: each item's icon (default: the page's Icon) */
+  /**
+   * No longer shown: device rows have a light instead of an icon, as toy
+   * rows do (their note's tone colours it).
+   * @deprecated
+   */
   ItemIcon?: ComponentType<{ className?: string }>;
 };
 

@@ -529,6 +529,24 @@ const NOTE_TONE: Record<NoteTone, string> = {
   danger: "text-theme-danger",
 };
 
+const LIGHT_TONE: Record<NoteTone, string> = {
+  success: "bg-theme-success status-light-live",
+  warning: "bg-theme-warning",
+  danger: "bg-theme-danger",
+};
+
+/** A device row's light, as a toy row's: its note's colour, grey without */
+function NoteLight({ tone }: { tone?: NoteTone }) {
+  return (
+    <span
+      className={cn(
+        "h-[7px] w-[7px] shrink-0 rounded-full",
+        tone ? LIGHT_TONE[tone] : "bg-theme-border",
+      )}
+    />
+  );
+}
+
 /** A row's note at its end, coloured by its tone */
 function RowNote({ note, tone }: { note?: string; tone?: NoteTone }) {
   if (!note) return null;
@@ -564,7 +582,6 @@ function DevicePageGroup({
   const useStatus = page.useStatus ?? useNoStatus;
   const items = useItems();
   const status = useStatus();
-  const ItemIcon = page.ItemIcon ?? page.Icon;
 
   if (collapsed) {
     return (
@@ -596,7 +613,7 @@ function DevicePageGroup({
         aria-pressed={selectedItem === null}
         className={rowClass(selectedItem === null, false)}
       >
-        <page.Icon className="h-4 w-4 shrink-0 text-theme-primary" />
+        <NoteLight tone={status.noteTone} />
         <span className="min-w-0 flex-1 truncate">
           {page.group ? (page.shortLabel ?? page.label) : page.label}
         </span>
@@ -609,7 +626,7 @@ function DevicePageGroup({
           aria-pressed={selectedItem === item.id}
           className={cn(rowClass(selectedItem === item.id, false), "pl-7")}
         >
-          <ItemIcon className="h-3.5 w-3.5 shrink-0 text-theme-secondary" />
+          <NoteLight tone={item.noteTone} />
           <span className="min-w-0 flex-1 truncate">{item.label}</span>
           <RowNote note={item.note} tone={item.noteTone} />
         </button>
