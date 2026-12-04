@@ -385,7 +385,7 @@ function FeatureTab({
 }: {
   feature: FeVCToyFeature;
   label: string;
-  /** What it was last sent, 0 to 1, while VibeCheck runs */
+  /** What the motor was really sent, 0 to 1, while VibeCheck runs */
   level: number | undefined;
   selected: boolean;
   onClick: () => void;

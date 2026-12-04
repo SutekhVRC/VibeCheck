@@ -10,16 +10,19 @@ import { INVOKE, LISTEN } from "../data/constants";
  * Live values for the toy page, from the diagnostics feed (the backend
  * sends it about 10 times a second while something asks for it and
  * VibeCheck is on): what VRChat last sent for each parameter, and the
- * level each motor was last sent (before master intensity).
+ * level each motor was really sent: after master intensity, and 0 while
+ * stopped (src-tauri toy_emitter_thread.rs SentLevels).
  */
 
 /** The OSC input's module id (src-tauri toy_graph.rs OSC_MODULE) */
 const OSC_MODULE = "osc";
+/** Toys' module ids start with this; their ports are their motors */
+const TOY_MODULE_PREFIX = "toy:";
 
 export type LiveValues = {
   /** By OSC address, e.g. /avatar/parameters/Boop */
   params: Map<string, number>;
-  /** By motor, see `motorId` */
+  /** What each motor was really sent, by motor (see `motorId`) */
   motors: Map<string, number>;
 };
 
@@ -39,24 +42,20 @@ export function useLiveValues(): LiveValues {
 
   useEffect(() => {
     let params = new Map<string, number>();
+    let motors = new Map<string, number>();
     const unlisten = listen<FeDiagnostics>(LISTEN.DIAGNOSTICS, (e) => {
       const batch = e.payload;
-      if (batch.reset) params = new Map();
+      if (batch.reset) {
+        params = new Map();
+        motors = new Map();
+      }
+      // Only values that changed come in each batch: keep the rest
       for (const s of batch.signals) {
         if (s.module === OSC_MODULE) params.set(s.port, s.value);
+        else if (s.module.startsWith(TOY_MODULE_PREFIX))
+          motors.set(`${s.module}/${s.port}`, s.value);
       }
-      // A motor's level: the strongest of what its chains last sent
-      const motors = new Map<string, number>();
-      for (const toy of batch.toys) {
-        for (const sent of toy.sent) {
-          if (sent.value == null) continue;
-          motors.set(
-            sent.motor,
-            Math.max(motors.get(sent.motor) ?? 0, sent.value),
-          );
-        }
-      }
-      setValues({ params: new Map(params), motors });
+      setValues({ params: new Map(params), motors: new Map(motors) });
     });
     invoke(INVOKE.SET_DIAGNOSTICS_ENABLED, { enabled: true }).catch(() => {});
     return () => {
