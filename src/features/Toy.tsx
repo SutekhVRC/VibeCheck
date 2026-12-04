@@ -1,25 +1,55 @@
-import PageHeader from "@/components/PageHeader";
-import BatteryIcon from "@/components/ui/BatteryIcon";
+import { tipAttrs } from "@/components/HoverTips";
+import { LIGHT, SettingsSection } from "@/components/SettingsPage";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { useCoreEventContext } from "@/context/CoreEvents";
-import Button from "@/layout/Button";
+import { motorId, useLiveValues } from "@/hooks/useLiveValues";
+import { copyText } from "@/lib/clipboard";
+import { errorText } from "@/lib/errors";
+import { mix } from "@/theme/color";
 import ThemeIcon from "@/theme/ThemeIcon";
+import { useTheme } from "@/theme/ThemeProvider";
 import type { FeToyEvent } from "@bindings/FeToyEvent";
 import { FeVCToy } from "@bindings/FeVCToy";
 import { FeVCToyFeature } from "@bindings/FeVCToyFeature";
 import { ToyPower } from "@bindings/ToyPower";
 import { listen } from "@tauri-apps/api/event";
-import { Settings2, Trash2 } from "lucide-react";
+import {
+  BatteryFull,
+  BatteryLow,
+  BatteryMedium,
+  BatteryWarning,
+  Copy,
+  Hourglass,
+  MoreHorizontal,
+  Plug,
+  Settings2,
+  Trash2,
+  WifiOff,
+} from "lucide-react";
 import { useEffect, useState } from "react";
-import lovenseLogo from "../assets/Lovense.png";
-import { LISTEN } from "../data/constants";
+import { toast } from "sonner";
+import { LISTEN, OSC } from "../data/constants";
 import { appExtensions } from "../extensions";
-import Tooltip from "../layout/Tooltip";
 import { cn } from "../lib/utils";
 import FeatureForm from "./FeatureForm";
 import { featureIcons, featureLabel } from "./featureMeta";
+import FeatureTest from "./FeatureTest";
 import ToySettings from "./ToySettings";
 
-/** How long the remove button waits for the confirming second click */
+/*
+ * A toy's page. The title bar: the toy's icon with its connection light,
+ * its name, battery and (in apps built on VibeCheck) which settings it
+ * uses; on the right, Test, Toy settings, and the rare actions behind ⋯.
+ * Under it the motors as tabs, each with its on/off light, its parameter
+ * count and a line showing its level live. Then the selected motor's
+ * settings as rows, like Settings.
+ */
+
+/** How long Delete waits for the confirming second click */
 const CONFIRM_TIMEOUT_MS = 4000;
 
 export default function Toy({
@@ -30,8 +60,8 @@ export default function Toy({
   onRemove: (toy: FeVCToy) => Promise<void>;
 }) {
   const [selectedFeatureIndex, setSelectedFeatureIndex] = useState(0);
-  const nameInfo = NameInfo(toy);
   const ToyHeaderSlot = appExtensions.ToyHeader;
+  const live = useLiveValues();
   // The forms keep their own copy of the settings while open: when the
   // backend loads them again (e.g. after an avatar change), start the forms
   // over with the new ones
@@ -46,7 +76,7 @@ export default function Toy({
   }, []);
 
   const { config } = useCoreEventContext();
-  // The Config "advanced" switches now decide what starts open
+  // The Settings "advanced" switches decide what starts open
   const [toySettingsOpen, setToySettingsOpen] = useState(
     () => config?.show_toy_advanced ?? false,
   );
@@ -60,7 +90,7 @@ export default function Toy({
       : Math.min(selectedFeatureIndex, toy.features.length - 1);
 
   useEffect(() => {
-    // update from external - because toy could go online/offline and be 'different'
+    // The toy can go offline and come back different
     if (selectedFeatureIndex >= toy.features.length) setSelectedFeatureIndex(0);
   }, [toy, selectedFeatureIndex]);
 
@@ -68,90 +98,190 @@ export default function Toy({
     return `${t.toy_name} ${t.sub_id} ${f.feature_type} ${f.feature_index}`;
   }
 
+  const shortName = toy.toy_name.replace(/^Lovense /, "");
+  const selected = toy.features[clampedIndex];
+
   return (
-    <div className="flex h-full w-full min-w-0 flex-col">
-      <PageHeader
-        className="px-2 pb-2"
-        icon={<ThemeIcon className="h-5 w-5" />}
-        title={nameInfo.shortName}
-        subtitle={`${toy.toy_connected ? "Connected" : "Offline"} · ${
-          toy.features.length
-        } ${toy.features.length === 1 ? "feature" : "features"}`}
-        actions={
-          <div className="flex items-center gap-4">
-            {ToyHeaderSlot && <ToyHeaderSlot toy={toy} />}
-            <Button
-              variant="secondary"
-              onClick={() => setToySettingsOpen((o) => !o)}
-              aria-expanded={toySettingsOpen}
-              className={cn(
-                "m-0 flex items-center gap-1.5 px-3 py-0.5 text-sm",
-                toySettingsOpen &&
-                  "border-theme-primary bg-theme-primary/15 text-theme-primary",
-              )}
-            >
-              <Settings2 className="h-4 w-4" />
-              Toy settings
-            </Button>
-            {!toy.toy_connected && (
-              <RemoveToyButton
-                key={toy.toy_name}
-                toy={toy}
-                onRemove={onRemove}
-              />
+    <div className="flex h-full w-full min-w-0 flex-col text-left text-sm">
+      <div className="flex shrink-0 items-center gap-3 pb-3">
+        <div
+          className="relative grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-theme-primary/15 text-theme-primary"
+          {...tipAttrs(toy.toy_connected ? "Connected" : "Offline")}
+        >
+          <ThemeIcon className="h-5 w-5" />
+          <span
+            className={cn(
+              "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-theme-surface",
+              LIGHT[toy.toy_connected ? "ok" : "off"],
+              toy.toy_connected && "status-light-live",
             )}
-            <ToyInfo nameInfo={nameInfo} toyPower={toy.toy_power} />
-          </div>
-        }
-      />
-
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col px-2">
-        {toySettingsOpen && (
-          <div className="shrink-0">
-            <ToySettings toy={toy} key={reloads} />
-          </div>
-        )}
-
-        <div className="scrollbar flex w-full min-w-0 shrink-0 select-none gap-3 overflow-x-auto pb-2 pt-3">
-          {toy.features.map((feature, featureArrayIndex) => (
-            <FeatureChip
-              key={toyFeatureKey(toy, feature)}
-              feature={feature}
-              label={featureLabel(toy.features, featureArrayIndex)}
-              selected={featureArrayIndex == clampedIndex}
-              onClick={() => setSelectedFeatureIndex(featureArrayIndex)}
-            />
-          ))}
-        </div>
-
-        {toy.features.length > 0 ? (
-          <FeatureForm
-            toy={toy}
-            selectedIndex={clampedIndex}
-            label={featureLabel(toy.features, clampedIndex)}
-            advancedOpen={advancedOpen}
-            onAdvancedOpenChange={setAdvancedOpen}
-            key={`${toyFeatureKey(toy, toy.features[clampedIndex])} ${reloads}`}
           />
-        ) : (
-          <div className="mt-4 text-sm text-theme-muted">
-            No features available for this toy.
-          </div>
-        )}
+        </div>
+        <h1
+          className="min-w-0 truncate text-xl font-bold text-theme-text"
+          {...(shortName !== toy.toy_name ? tipAttrs(toy.toy_name) : {})}
+        >
+          {shortName}
+        </h1>
+        <Battery power={toy.toy_power} />
+        {ToyHeaderSlot && <ToyHeaderSlot toy={toy} />}
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          {selected && (
+            <FeatureTest
+              toy={toy}
+              feature={selected}
+              label={featureLabel(toy.features, clampedIndex)}
+            />
+          )}
+          <IconButton
+            tip="Toy settings"
+            hint="OSC data, anatomy, update rate"
+            pressed={toySettingsOpen}
+            onClick={() => setToySettingsOpen((o) => !o)}
+          >
+            <Settings2 className="h-4 w-4" />
+          </IconButton>
+          <MoreMenu key={toy.toy_name} toy={toy} onRemove={onRemove} />
+        </div>
+      </div>
+
+      <div
+        role="tablist"
+        aria-label="Motors"
+        className="scrollbar flex shrink-0 select-none gap-1 overflow-x-auto border-b border-theme-border/60"
+      >
+        {toy.features.map((feature, i) => (
+          <FeatureTab
+            key={toyFeatureKey(toy, feature)}
+            feature={feature}
+            label={featureLabel(toy.features, i)}
+            level={live.motors.get(motorId(toy, feature))}
+            selected={i == clampedIndex}
+            onClick={() => setSelectedFeatureIndex(i)}
+          />
+        ))}
+      </div>
+
+      <div className="scrollbar min-h-0 flex-1 overflow-y-auto pr-4">
+        {/* Up a pixel: the scroller's top edge hides the first line */}
+        <div className="-mt-px pl-2.5">
+          {toySettingsOpen && (
+            <SettingsSection
+              id="toy"
+              title="Toy settings"
+              Icon={Settings2}
+              body={<ToySettings toy={toy} key={reloads} />}
+            />
+          )}
+          {selected ? (
+            <FeatureForm
+              toy={toy}
+              selectedIndex={clampedIndex}
+              live={live}
+              advancedOpen={advancedOpen}
+              onAdvancedOpenChange={setAdvancedOpen}
+              key={`${toyFeatureKey(toy, selected)} ${reloads}`}
+            />
+          ) : (
+            <div className="py-10 text-center text-theme-muted">
+              This toy has no motors VibeCheck can drive.
+            </div>
+          )}
+          <div className="h-6" />
+        </div>
       </div>
     </div>
   );
 }
 
-/** Forgets an offline toy. A trash icon that opens to "Delete Toy?" on the
- * first click; the second click deletes. */
-function RemoveToyButton({
+/** A square icon button for the title bar, with its tip */
+function IconButton({
+  tip,
+  hint,
+  pressed,
+  danger,
+  onClick,
+  children,
+}: {
+  tip: string;
+  hint?: string;
+  pressed?: boolean;
+  danger?: boolean;
+  onClick?: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={tip}
+      aria-pressed={pressed}
+      {...tipAttrs(tip, { hint })}
+      className={cn(
+        "grid h-8 w-8 place-items-center rounded-md border transition-colors",
+        pressed
+          ? "border-theme-primary/60 bg-theme-primary/15 text-theme-primary"
+          : danger
+            ? "border-transparent text-theme-danger hover:bg-theme-danger/10"
+            : "border-transparent text-theme-muted hover:border-theme-border hover:bg-theme-raised hover:text-theme-text",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** The battery as an icon, its colour going from green to red as it drains */
+function Battery({ power }: { power: ToyPower }) {
+  const { colors } = useTheme().theme;
+  let tip: string;
+  let Icon = Plug;
+  let color: string | undefined;
+  if (power === "NoBattery") {
+    tip = "No battery";
+  } else if (power === "Offline") {
+    tip = "Offline";
+    Icon = WifiOff;
+  } else if (power === "Pending") {
+    tip = "Reading the battery…";
+    Icon = Hourglass;
+  } else {
+    const b = power.Battery;
+    tip = `Battery ${Math.round(b * 100)}%`;
+    color = mix(colors.danger, colors.success, b);
+    Icon =
+      b <= 0.1
+        ? BatteryWarning
+        : b <= 0.4
+          ? BatteryLow
+          : b <= 0.7
+            ? BatteryMedium
+            : BatteryFull;
+  }
+  return (
+    <span
+      className="shrink-0 text-theme-muted"
+      style={color ? { color } : undefined}
+      aria-label={tip}
+      {...tipAttrs(tip)}
+    >
+      <Icon className="h-5 w-5" />
+    </span>
+  );
+}
+
+/**
+ * The rare actions: copy the toy's OSC battery address, and (while it's
+ * offline) delete it, with a second click to confirm.
+ */
+function MoreMenu({
   toy,
   onRemove,
 }: {
   toy: FeVCToy;
   onRemove: (toy: FeVCToy) => Promise<void>;
 }) {
+  const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState(false);
 
@@ -161,7 +291,19 @@ function RemoveToyButton({
     return () => clearTimeout(t);
   }, [confirming]);
 
-  async function handleClick() {
+  const address = `${OSC.DATA_PREFIX}${toy.toy_name.replaceAll(" ", "_").toLowerCase()}/${toy.sub_id}/battery`;
+
+  async function copy() {
+    setOpen(false);
+    try {
+      await copyText(address);
+      toast.info(`Copied to clipboard\n${address}`);
+    } catch (e) {
+      toast.error(`Could not copy to clipboard!\n${errorText(e)}`);
+    }
+  }
+
+  async function remove() {
     if (!confirming) {
       setConfirming(true);
       return;
@@ -170,122 +312,132 @@ function RemoveToyButton({
     setRemoving(true);
     await onRemove(toy);
     setRemoving(false);
+    setOpen(false);
   }
 
+  const item =
+    "flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50";
   return (
-    <Tooltip text="Forget this toy and delete its saved settings. It comes back with default settings if it connects again.">
-      <Button
-        variant="danger"
-        onClick={handleClick}
-        disabled={removing}
-        aria-label={confirming ? "Delete toy? Click to confirm" : "Delete toy"}
-        className={cn(
-          "m-0 flex items-center py-1 text-sm",
-          confirming ? "gap-1.5 px-3" : "px-1.5",
-        )}
-      >
-        <Trash2 className="h-4 w-4 shrink-0" />
-        {/* The label slides open on the first click */}
-        <span
+    <Popover
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (!o) setConfirming(false);
+      }}
+    >
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label="More"
+          {...(open ? {} : tipAttrs("More"))}
           className={cn(
-            "overflow-hidden whitespace-nowrap transition-[max-width] duration-200",
-            confirming ? "max-w-[7rem]" : "max-w-0",
+            "grid h-8 w-8 place-items-center rounded-md border border-transparent text-theme-muted transition-colors hover:border-theme-border hover:bg-theme-raised hover:text-theme-text",
+            open && "border-theme-border bg-theme-raised text-theme-text",
           )}
         >
-          Delete Toy?
-        </span>
-      </Button>
-    </Tooltip>
+          <MoreHorizontal className="h-4 w-4" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        sideOffset={6}
+        className="w-60 rounded-[10px] border-theme-border bg-theme-raised p-1 text-[13px] text-theme-text shadow-theme-pop"
+      >
+        <button
+          type="button"
+          onClick={copy}
+          className={cn(item, "hover:bg-theme-surface")}
+          {...tipAttrs(address)}
+        >
+          <Copy className="h-4 w-4 text-theme-muted" />
+          Copy its OSC battery address
+        </button>
+        <button
+          type="button"
+          onClick={remove}
+          disabled={toy.toy_connected || removing}
+          className={cn(
+            item,
+            "text-theme-danger hover:bg-theme-danger/10",
+            confirming && "bg-theme-danger/15",
+          )}
+          {...tipAttrs(
+            toy.toy_connected
+              ? "Only offline toys can be deleted"
+              : "Forget this toy and delete its saved settings. It comes back with default settings if it connects again.",
+          )}
+        >
+          <Trash2 className="h-4 w-4" />
+          {confirming ? "Click again to delete" : "Delete toy"}
+        </button>
+      </PopoverContent>
+    </Popover>
   );
 }
 
-/** Feature tab showing its type, on/off state and parameter count */
-function FeatureChip({
+/** A motor's tab: its icon with an on/off light, a count, and its level */
+function FeatureTab({
   feature,
   label,
+  level,
   selected,
   onClick,
 }: {
   feature: FeVCToyFeature;
   label: string;
+  /** What it was last sent, 0 to 1, while VibeCheck runs */
+  level: number | undefined;
   selected: boolean;
   onClick: () => void;
 }) {
   const Icon = featureIcons[feature.feature_type];
-  const paramCount = feature.osc_parameters.length;
+  const params = feature.osc_parameters.length;
+  const on = feature.feature_enabled;
   return (
     <button
+      type="button"
+      role="tab"
+      aria-selected={selected}
       onClick={onClick}
-      aria-pressed={selected}
+      {...tipAttrs(
+        `${on ? "On" : "Off"}, ${params} ${params === 1 ? "parameter" : "parameters"}${
+          level !== undefined ? `, at ${Math.round(level * 100)}%` : ""
+        }`,
+        { title: label },
+      )}
       className={cn(
-        "flex shrink-0 flex-col items-start gap-0.5 rounded-2xl border-2 px-3 py-1.5 text-left transition-all duration-200",
-        selected
-          ? "border-theme-primary bg-theme-primary/15"
-          : "border-transparent bg-theme-raised hover:border-theme-border",
+        "relative flex shrink-0 items-center gap-2 whitespace-nowrap px-3 pb-2.5 pt-2 text-[13px] transition-colors",
+        selected ? "text-theme-text" : "text-theme-muted hover:text-theme-text",
       )}
     >
-      <span
-        className={cn(
-          "flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold",
-          feature.feature_enabled ? "text-theme-text" : "text-theme-muted",
-        )}
-      >
-        <Icon className="h-4 w-4 text-theme-secondary" />
-        {label}
-      </span>
-      <span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-theme-muted">
+      <span className="relative">
+        <Icon
+          className={cn("h-4 w-4", selected && on && "text-theme-primary")}
+        />
         <span
           className={cn(
-            "h-2 w-2 rounded-full",
-            feature.feature_enabled ? "bg-theme-success" : "bg-theme-muted/50",
+            "absolute -bottom-0.5 -right-1 h-[7px] w-[7px] rounded-full ring-2 ring-theme-surface",
+            LIGHT[on ? "ok" : "off"],
           )}
         />
-        {feature.feature_enabled ? "On" : "Off"} · {paramCount}{" "}
-        {paramCount === 1 ? "param" : "params"}
       </span>
+      {label}
+      <span className="grid h-4 min-w-4 place-items-center rounded-full bg-theme-raised px-1 text-[10px] font-semibold tabular-nums text-theme-muted">
+        {params}
+      </span>
+      {/* Its level, live */}
+      <span className="absolute inset-x-3 bottom-[5px] h-[2px] overflow-hidden rounded-full bg-theme-border/40">
+        <span
+          className="block h-full rounded-full bg-gradient-to-r from-theme-secondary to-theme-primary transition-[width] duration-100"
+          style={{ width: `${(level ?? 0) * 100}%` }}
+        />
+      </span>
+      <span
+        className={cn(
+          "absolute inset-x-1 -bottom-px h-0.5 rounded-full bg-theme-primary transition-opacity",
+          selected ? "opacity-100" : "opacity-0",
+        )}
+      />
     </button>
-  );
-}
-
-type NameInfo = {
-  shortName: string;
-  fullName: string;
-  logo: string | undefined;
-};
-
-function NameInfo(toy: FeVCToy): NameInfo {
-  const name = toy.toy_name;
-
-  // Shorten everything else since we have the badge
-  if (name.startsWith("Lovense")) {
-    return {
-      fullName: name,
-      shortName: name.replace("Lovense ", ""),
-      logo: lovenseLogo,
-    };
-  }
-  return {
-    shortName: name,
-    fullName: name,
-    logo: undefined,
-  };
-}
-
-function ToyInfo({
-  nameInfo,
-  toyPower,
-}: {
-  nameInfo: NameInfo;
-  toyPower: ToyPower;
-}) {
-  return (
-    <div className="flex items-center gap-x-4">
-      {nameInfo.logo != undefined && (
-        <Tooltip text={nameInfo.fullName}>
-          <img className="max-h-6 cursor-help rounded-lg" src={nameInfo.logo} />
-        </Tooltip>
-      )}
-      <BatteryIcon toyPower={toyPower} />
-    </div>
   );
 }

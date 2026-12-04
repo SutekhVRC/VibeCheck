@@ -36,6 +36,8 @@ export type SettingsSectionDef = {
   title: string;
   Icon: Icon;
   body: ReactNode;
+  /** Beside the heading, on the right (e.g. a status) */
+  aside?: ReactNode;
 };
 
 /** The lights, as on the status bar */
@@ -241,7 +243,14 @@ export default function SettingsPage({
   );
 }
 
-function SettingsSection({ id, title, Icon, body }: SettingsSectionDef) {
+/** A section: an icon tile and a name with a line above, then its rows */
+export function SettingsSection({
+  id,
+  title,
+  Icon,
+  body,
+  aside,
+}: SettingsSectionDef) {
   const q = useContext(SearchContext);
   const titleMatch = q !== "" && matches(title, q);
   return (
@@ -257,6 +266,9 @@ function SettingsSection({ id, title, Icon, body }: SettingsSectionDef) {
           <Icon className="h-3.5 w-3.5" />
         </span>
         {title}
+        {aside && (
+          <span className="ml-auto min-w-0 text-xs font-normal">{aside}</span>
+        )}
       </h2>
       <SectionMatchContext.Provider value={titleMatch}>
         {body}
@@ -282,6 +294,8 @@ export function SettingsRow({
   light,
   lightTip,
   keywords,
+  extra,
+  below,
   children,
 }: {
   icon: Icon;
@@ -294,6 +308,10 @@ export function SettingsRow({
   lightTip?: string;
   /** More words Find a setting matches */
   keywords?: string;
+  /** Small things after the label, e.g. a marker icon */
+  extra?: ReactNode;
+  /** Under the row, lined up with the label: notes, warnings, a list */
+  below?: ReactNode;
   children?: ReactNode;
 }) {
   const q = useContext(SearchContext);
@@ -308,47 +326,54 @@ export function SettingsRow({
   return (
     <div
       hidden={hidden}
-      className="settings-row group/row -mx-2.5 flex min-h-11 items-center gap-3 rounded-md px-2.5 py-1.5"
+      className="settings-row group/row -mx-2.5 rounded-md px-2.5 py-1.5"
     >
-      <span
-        className="relative grid h-[30px] w-[30px] shrink-0 place-items-center rounded-md bg-theme-secondary/15 text-theme-secondary"
-        {...(light && lightTip ? tipAttrs(lightTip) : {})}
-      >
-        <RowIcon className="h-4 w-4" />
-        {light && (
-          <span
-            className={cn(
-              "absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-theme-surface",
-              LIGHT[light],
-              light === "ok" && "status-light-live",
-            )}
-          />
-        )}
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          <span
-            className={cn("truncate text-theme-text", tipText && "cursor-help")}
-            {...(tipText ? tipAttrs(tipText, { title: label }) : {})}
-          >
-            {label}
-          </span>
-          {link && <GuideButton label={label} link={link} />}
-        </div>
-        {sub && (
-          <div
-            className={cn(
-              "truncate text-xs",
-              subTone === "danger" ? "text-theme-danger" : "text-theme-muted",
-            )}
-          >
-            {sub}
+      <div className="flex min-h-8 items-center gap-3">
+        <span
+          className="relative grid h-[30px] w-[30px] shrink-0 place-items-center rounded-md bg-theme-secondary/15 text-theme-secondary"
+          {...(light && lightTip ? tipAttrs(lightTip) : {})}
+        >
+          <RowIcon className="h-4 w-4" />
+          {light && (
+            <span
+              className={cn(
+                "absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-theme-surface",
+                LIGHT[light],
+                light === "ok" && "status-light-live",
+              )}
+            />
+          )}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <span
+              className={cn(
+                "truncate text-theme-text",
+                tipText && "cursor-help",
+              )}
+              {...(tipText ? tipAttrs(tipText, { title: label }) : {})}
+            >
+              {label}
+            </span>
+            {extra}
+            {link && <GuideButton label={label} link={link} />}
           </div>
+          {sub && (
+            <div
+              className={cn(
+                "truncate text-xs",
+                subTone === "danger" ? "text-theme-danger" : "text-theme-muted",
+              )}
+            >
+              {sub}
+            </div>
+          )}
+        </div>
+        {children && (
+          <div className="flex shrink-0 items-center gap-2">{children}</div>
         )}
       </div>
-      {children && (
-        <div className="flex shrink-0 items-center gap-2">{children}</div>
-      )}
+      {below && <div className="pl-[42px]">{below}</div>}
     </div>
   );
 }

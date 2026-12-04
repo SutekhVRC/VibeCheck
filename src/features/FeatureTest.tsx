@@ -1,4 +1,5 @@
 import EditableNumber from "@/components/EditableNumber";
+import { tipAttrs } from "@/components/HoverTips";
 import {
   Popover,
   PopoverContent,
@@ -6,18 +7,18 @@ import {
 } from "@/components/ui/popover";
 import { TOOLTIP } from "@/data/constants";
 import useSimulate from "@/hooks/useSimulate";
-import Button from "@/layout/Button";
 import Slider from "@/layout/Slider";
 import Switch from "@/layout/Switch";
-import Tooltip from "@/layout/Tooltip";
 import type { FeVCToy } from "@bindings/FeVCToy";
 import type { FeVCToyFeature } from "@bindings/FeVCToyFeature";
 import { Play } from "lucide-react";
 
-const triggerClass = "m-0 flex items-center gap-1.5 px-3 py-0.5 text-sm";
+/** Tinted: the main action in the toy's title bar */
+const triggerClass =
+  "grid h-8 w-8 place-items-center rounded-md border border-theme-primary/60 bg-theme-primary/15 text-theme-primary transition-colors hover:bg-theme-primary/25 disabled:cursor-not-allowed disabled:border-theme-border disabled:bg-transparent disabled:text-theme-muted";
 
 /*
- * "Test" button for the feature header. Opens a small panel to run the
+ * Test, in the toy's title bar, for the selected motor. Opens a small panel to run the
  * feature at a chosen power. The panel uses the existing simulate logic,
  * which stops the motor when the panel closes (it unmounts).
  */
@@ -39,30 +40,38 @@ export default function FeatureTest({
 
   if (unavailableReason) {
     return (
-      <Tooltip text={unavailableReason}>
-        {/* span: disabled buttons don't send the hover events tooltips need */}
-        <span>
-          <Button variant="secondary" disabled className={triggerClass}>
-            <Play className="h-3.5 w-3.5" />
-            Test
-          </Button>
-        </span>
-      </Tooltip>
+      // span: disabled buttons don't get the hover a tip needs
+      <span {...tipAttrs(unavailableReason, { title: `Test ${label}` })}>
+        <button
+          type="button"
+          disabled
+          aria-label="Test"
+          className={triggerClass}
+        >
+          <Play className="h-4 w-4" />
+        </button>
+      </span>
     );
   }
 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="secondary" className={triggerClass}>
-          <Play className="h-3.5 w-3.5" />
-          Test
-        </Button>
+        <button
+          type="button"
+          aria-label={`Test ${label}`}
+          {...tipAttrs(`Test ${label}`, {
+            hint: "A short run at a power you choose",
+          })}
+          className={triggerClass}
+        >
+          <Play className="h-4 w-4" />
+        </button>
       </PopoverTrigger>
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-80 rounded-2xl border-theme-border text-sm shadow-theme-pop"
+        className="w-80 rounded-[10px] border-theme-border bg-theme-raised text-sm shadow-theme-pop"
       >
         <TestPanel toy={toy} feature={feature} label={label} />
       </PopoverContent>

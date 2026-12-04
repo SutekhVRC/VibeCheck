@@ -1,40 +1,57 @@
 import AvatarStatus from "@/components/AvatarStatus";
-import { SettingRow, SettingsGroup } from "@/components/SettingRow";
+import { NumberStepper, RangeSlider, Segments } from "@/components/Controls";
+import { tipAttrs } from "@/components/HoverTips";
+import { SettingsRow, SettingsSection } from "@/components/SettingsPage";
 import SetupWarning from "@/components/SetupWarning";
 import { FreeTextOptions } from "@/components/ui/FreeTextOptions";
 import { useAvatarCatalog, useFeatureCheck } from "@/context/AvatarCatalog";
 import { useCoreEventContext } from "@/context/CoreEvents";
-import { PenetrationSystems, ProcessingModes } from "@/data/stringArrayTypes";
-import Button from "@/layout/Button";
+import { ProcessingModes } from "@/data/stringArrayTypes";
+import type { LiveValues } from "@/hooks/useLiveValues";
 import { Select } from "@/layout/Select";
-import Tooltip from "@/layout/Tooltip";
+import Switch from "@/layout/Switch";
 import { cn } from "@/lib/utils";
 import type { FeFeatureCheck } from "@bindings/FeFeatureCheck";
 import { FeLevelTweaks } from "@bindings/FeLevelTweaks";
 import { FeProcessingMode } from "@bindings/FeProcessingMode";
-import { FeToyParameter } from "@bindings/FeToyParameter";
 import { FeVCToy } from "@bindings/FeVCToy";
 import type { FeVCToyFeature } from "@bindings/FeVCToyFeature";
-import { ScrollArea } from "@radix-ui/react-scroll-area";
 import { DebouncedFunc, debounce } from "lodash";
-import { Check, ChevronRight, Info, Plus, X } from "lucide-react";
+import {
+  Activity,
+  ArrowDownToLine,
+  ArrowRightLeft,
+  ArrowUpDown,
+  Check,
+  ChevronRight,
+  Equal,
+  Filter,
+  Gauge,
+  Info,
+  ListTree,
+  Moon,
+  MoveHorizontal,
+  MoveVertical,
+  Plus,
+  Power,
+  SlidersHorizontal,
+  Target,
+  TrendingDown,
+  Waves,
+  X,
+} from "lucide-react";
 import {
   Dispatch,
-  ReactNode,
   SetStateAction,
   createContext,
   useCallback,
   useContext,
   useState,
 } from "react";
-import EditableNumber from "../components/EditableNumber";
+import { toast } from "sonner";
 import { OSC, TOOLTIP } from "../data/constants";
 import { appExtensions, type FeatureSlotProps } from "../extensions";
 import { handleFeatureAlter as handleToyFeatureAlter } from "../hooks/useToys";
-import Slider from "../layout/Slider";
-import Switch from "../layout/Switch";
-import { featureIcons } from "./featureMeta";
-import FeatureTest from "./FeatureTest";
 import ParameterField, { isPlaceholder, parameterName } from "./ParameterField";
 
 type FeatureFormContextProps = {
@@ -47,6 +64,7 @@ type FeatureFormContextProps = {
   commitLevels: (levels: Partial<FeLevelTweaks>) => void;
   /** What the settings miss on the current avatar; null while unknown */
   check: FeFeatureCheck | null;
+  live: LiveValues;
 };
 
 const FeatureFormContext = createContext<FeatureFormContextProps>({
@@ -58,6 +76,7 @@ const FeatureFormContext = createContext<FeatureFormContextProps>({
   handleLevels: () => null,
   commitLevels: () => null,
   check: null,
+  live: { params: new Map(), motors: new Map() },
 });
 
 const useFeatureFormContext = () => {
@@ -71,9 +90,9 @@ const useFeatureFormContext = () => {
 type ToyFeatureFormProps = {
   toy: FeVCToy;
   selectedIndex: number;
-  /** Friendly feature name, e.g. "Vibrator 1" */
-  label: string;
-  /** Whether the Advanced section is expanded (kept by the toy page) */
+  /** Live parameter values and motor levels */
+  live: LiveValues;
+  /** Whether the advanced rows are shown (kept by the toy page) */
   advancedOpen: boolean;
   onAdvancedOpenChange: (open: boolean) => void;
 };
@@ -81,7 +100,7 @@ type ToyFeatureFormProps = {
 export default function FeatureForm({
   toy,
   selectedIndex,
-  label,
+  live,
   advancedOpen,
   onAdvancedOpenChange,
 }: ToyFeatureFormProps) {
@@ -137,7 +156,6 @@ export default function FeatureForm({
     new Set<string>([feature.penetration_system.pen_system_processing_mode]),
   );
 
-  const Icon = featureIcons[feature.feature_type];
   const check = useFeatureCheck(feature);
 
   return (
@@ -151,95 +169,86 @@ export default function FeatureForm({
         handleLevels,
         commitLevels,
         check,
+        live,
       }}
     >
-      <div className="mt-1 flex min-h-0 flex-1 flex-col rounded-2xl border border-theme-border/60 bg-theme-raised">
-        {/* Header: the two things you reach for most */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-theme-border/40 px-4 py-2.5">
-          <div className="flex items-center gap-2 text-base font-semibold">
-            <Icon className="h-5 w-5 text-theme-secondary" />
-            {label}
-          </div>
-          <div className="flex items-center gap-3">
-            <Tooltip text={TOOLTIP.Enabled.text}>
-              <label className="flex cursor-pointer items-center gap-2 text-sm">
-                <span
-                  className={
-                    feature.feature_enabled
-                      ? "text-theme-text"
-                      : "text-theme-muted"
-                  }
-                >
-                  {feature.feature_enabled ? "Enabled" : "Disabled"}
-                </span>
-                <Switch
-                  checked={feature.feature_enabled}
-                  onCheckedChange={(checked) =>
-                    handleBool(checked, "feature_enabled")
-                  }
-                />
-              </label>
-            </Tooltip>
-            <FeatureTest toy={toy} feature={feature} label={label} />
-          </div>
-        </div>
-
-        <FeatureScrollArea>
-          <div className="flex flex-col gap-4 px-4 pb-4 pt-2">
-            <SettingsGroup
-              title={
-                <div className="flex items-center justify-between gap-3">
-                  <span>Input</span>
-                  <AvatarStatus />
-                </div>
-              }
+      <SettingsSection
+        id="input"
+        title="Input"
+        Icon={ArrowDownToLine}
+        aside={<AvatarStatus />}
+        body={
+          <>
+            <SettingsRow icon={Power} label="On" tip={TOOLTIP.Enabled}>
+              <Switch
+                size="small"
+                aria-label="On"
+                checked={feature.feature_enabled}
+                onCheckedChange={(checked) =>
+                  handleBool(checked, "feature_enabled")
+                }
+              />
+            </SettingsRow>
+            <Parameters />
+            <InputProcessor />
+            <InputFilter />
+          </>
+        }
+      />
+      <SettingsSection
+        id="output"
+        title="Output"
+        Icon={Activity}
+        body={
+          <>
+            <Range />
+            {feature.feature_type == "Linear" && <Linear />}
+            <button
+              type="button"
+              onClick={() => onAdvancedOpenChange(!advancedOpen)}
+              aria-expanded={advancedOpen}
+              className="group -mx-2.5 flex w-[calc(100%+1.25rem)] items-center gap-2 rounded-md px-2.5 py-2 text-left text-[13px] text-theme-muted transition-colors hover:text-theme-text"
             >
-              <Parameters />
-              <InputProcessor />
-              <InputFilter />
-            </SettingsGroup>
-
-            <SettingsGroup title="Output">
-              <Range />
-            </SettingsGroup>
-
-            <div className="text-left text-sm">
-              <button
-                type="button"
-                onClick={() => onAdvancedOpenChange(!advancedOpen)}
-                aria-expanded={advancedOpen}
-                className="group flex w-full items-center gap-2 rounded-lg py-1 text-left"
-              >
-                <ChevronRight
-                  className={cn(
-                    "h-4 w-4 text-theme-muted transition-transform duration-200",
-                    advancedOpen && "rotate-90",
-                  )}
-                />
-                <span className="text-xs font-semibold uppercase tracking-wider text-theme-muted group-hover:text-theme-secondary">
-                  Advanced
-                </span>
-                {!advancedOpen && (
-                  <span className="truncate text-xs text-theme-muted/70">
-                    Idle speed, flip input, smoothing…
-                  </span>
+              <ChevronRight
+                className={cn(
+                  "h-4 w-4 transition-transform duration-200",
+                  advancedOpen && "rotate-90",
                 )}
-              </button>
-              {advancedOpen && (
-                <SettingsGroup>
-                  <Idle />
-                  <FlipInput />
-                  {feature.feature_type == "Linear" && <Linear />}
-                  {tweakSliders.has("Smooth") && <Smooth />}
-                  {tweakSliders.has("Rate") && <Rate />}
-                  {tweakSliders.has("Constant") && <Constant />}
-                </SettingsGroup>
+              />
+              More
+              {!advancedOpen && (
+                <span className="truncate text-xs text-theme-muted/70">
+                  idle speed, flip input, smoothing
+                </span>
               )}
-            </div>
-          </div>
-        </FeatureScrollArea>
-      </div>
+            </button>
+            {advancedOpen && (
+              <>
+                <Idle />
+                <FlipInput />
+                {tweakSliders.has("Smooth") && <Smooth />}
+                {tweakSliders.has("Rate") && <Rate />}
+                {tweakSliders.has("Constant") && <Constant />}
+              </>
+            )}
+          </>
+        }
+      />
     </FeatureFormContext.Provider>
+  );
+}
+
+/** Marks a level setting while the input is flipped */
+function FlippedMarker({ flipped }: { flipped: boolean }) {
+  if (!flipped) return null;
+  return (
+    <span
+      className="text-theme-muted"
+      {...tipAttrs("Input is flipped")}
+      aria-label="Input is flipped"
+    >
+      <ArrowRightLeft className="h-3.5 w-3.5" />
+    </span>
   );
 }
 
@@ -328,54 +337,77 @@ function InputProcessor() {
     });
   }
 
+  const system = feature.penetration_system.pen_system_type;
   return (
-    <SettingRow label="Processor" tooltip={TOOLTIP.InputProcessor}>
-      <div className="grid grid-cols-2 gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-theme-muted">System</span>
-          <Select
-            name="pen_system_type"
-            value={feature.penetration_system.pen_system_type}
-            onValueChange={(v) => handleInputProcessor("pen_system_type", v)}
-            options={PenetrationSystems}
-          />
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-theme-muted">Mode</span>
+    <>
+      <SettingsRow
+        icon={Target}
+        label="Processor"
+        tip={TOOLTIP.InputProcessor}
+        keywords="sps tps penetration"
+        below={
+          <>
+            {check?.system_missing === "Sps" && (
+              <SetupWarning className="mb-1.5">
+                Your current avatar has no SPS zones, so this processor
+                won&apos;t react. Choose the system your avatar uses.
+              </SetupWarning>
+            )}
+            {check?.system_missing === "Tps" && (
+              <SetupWarning className="mb-1.5">
+                Your current avatar has no TPS parameters, so this processor
+                won&apos;t react. Choose the system your avatar uses.
+              </SetupWarning>
+            )}
+            <SpsSwitchNote feature={feature} />
+            {ProcessorSlot && <ProcessorSlot {...slotProps} />}
+          </>
+        }
+      >
+        <Segments
+          label="Processor"
+          value={system}
+          onChange={(v) => handleInputProcessor("pen_system_type", v)}
+          options={[
+            { value: "None", label: "None", tip: "No processor" },
+            { value: "Sps", label: "SPS", tip: "SPS (VRCFury)" },
+            { value: "Tps", label: "TPS", tip: "TPS (Dynamic Penetration)" },
+          ]}
+        />
+      </SettingsRow>
+      {system !== "None" && (
+        <SettingsRow
+          icon={SlidersHorizontal}
+          label="Processor mode"
+          tip="How the processor's value becomes a level, as for a parameter."
+        >
           <Select
             name="pen_system_processing_mode"
+            className="w-auto min-w-[7.5rem]"
             value={feature.penetration_system.pen_system_processing_mode}
             onValueChange={(v) =>
               handleInputProcessor("pen_system_processing_mode", v)
             }
             options={ProcessingModes}
           />
-        </label>
-      </div>
-      {check?.system_missing === "Sps" && (
-        <SetupWarning>
-          Your current avatar has no SPS zones, so this processor won&apos;t
-          react. Choose the system your avatar uses.
-        </SetupWarning>
+        </SettingsRow>
       )}
-      {check?.system_missing === "Tps" && (
-        <SetupWarning>
-          Your current avatar has no TPS parameters, so this processor
-          won&apos;t react. Choose the system your avatar uses.
-        </SetupWarning>
-      )}
-      <SpsSwitchNote feature={feature} />
-      {ProcessorSlot && <ProcessorSlot {...slotProps} />}
-    </SettingRow>
+    </>
   );
 }
 
 function Parameters() {
-  const { feature, setToyFeature, handleFeatureAlter, debouncedAlter, check } =
-    useFeatureFormContext();
+  const {
+    feature,
+    setToyFeature,
+    handleFeatureAlter,
+    debouncedAlter,
+    check,
+    live,
+  } = useFeatureFormContext();
   const { catalog } = useAvatarCatalog();
-  // The row to focus (with the list open) after Add parameter
-  const [focusRow, setFocusRow] = useState<number | null>(null);
+  // The row whose name is being changed
+  const [renaming, setRenaming] = useState<number | null>(null);
   // Warnings wait until the field is left, so typing isn't nagged
   const [editingRow, setEditingRow] = useState<number | null>(null);
 
@@ -392,37 +424,28 @@ function Parameters() {
     });
   }
 
-  function findParamName(params: FeToyParameter[]) {
-    // A bit overpowered for need but :shrug:
-    const seenSuffixes = params.reduce((acc, val) => {
-      const [_, suffix] = val.parameter.split("param-").map((c) => parseInt(c));
-      if (isNaN(suffix)) return acc;
-      acc.add(suffix);
-      return acc;
-    }, new Set<number>());
-    for (let i = 0; i < params.length; i++) if (!seenSuffixes.has(i)) return i;
-    return params.length;
-  }
+  // The parameter being added, typed so far (just the name)
+  const [draft, setDraft] = useState("");
 
-  function addParam() {
+  /** Adds a parameter, picked or typed, unless it's there already */
+  function addParam(address: string) {
+    if (!parameterName(address).trim()) return;
+    if (feature.osc_parameters.some((p) => p.parameter === address)) {
+      toast.error(`${parameterName(address)} is already added`);
+      return;
+    }
     setToyFeature((f) => {
-      const newParam = `${OSC.PARAM_PREFIX}param-${findParamName(
-        f.osc_parameters,
-      )}`;
       const newF = {
         ...f,
         osc_parameters: [
           ...f.osc_parameters,
-          {
-            parameter: newParam,
-            processing_mode: "Raw" as const,
-          },
+          { parameter: address, processing_mode: "Raw" as const },
         ],
       };
-      setFocusRow(newF.osc_parameters.length - 1);
       handleFeatureAlter(newF);
       return newF;
     });
+    setDraft("");
   }
 
   /** Sets a parameter's address; picks apply at once, typing is debounced */
@@ -514,66 +537,142 @@ function Parameters() {
   }
 
   return (
-    <SettingRow label="Parameters">
-      <div className="flex flex-col gap-2">
-        {feature.osc_parameters.length === 0 && (
-          <div className="rounded-xl border border-dashed border-theme-border px-3 py-2 text-xs text-theme-muted">
-            No parameters yet. Add one so VRChat can drive this feature.
+    <SettingsRow
+      icon={ListTree}
+      label="Parameters"
+      tip="Your avatar's parameters that drive this motor. Each one's mode sets how its value becomes a level; the strongest wins."
+      keywords="osc avatar"
+      below={
+        // Rows hang off a guide line from the icon above
+        <div className="-ml-[27px] mt-1 border-l border-theme-border pl-[18px]">
+          {feature.osc_parameters.map((param, paramIndex) => {
+            const name = parameterName(param.parameter);
+            const kind = catalog.parameters.find(
+              (p) => p.address === param.parameter,
+            )?.kind;
+            const value = live.params.get(param.parameter);
+            const editing =
+              renaming === paramIndex || isPlaceholder(param.parameter);
+            return (
+              // Keyed by index on purpose: keying by the parameter name would
+              // remount the field on every keystroke and lose focus
+              <div key={paramIndex}>
+                <div className="group/param grid h-9 grid-cols-[minmax(0,1fr)_6.5rem_7.5rem_1.75rem] items-center gap-3 rounded-md px-2 transition-colors hover:bg-theme-raised/70">
+                  {editing ? (
+                    <ParameterField
+                      className="h-7 py-0"
+                      value={param.parameter}
+                      usedElsewhere={feature.osc_parameters
+                        .filter((_, i) => i !== paramIndex)
+                        .map((p) => p.parameter)}
+                      autoFocus={renaming === paramIndex}
+                      onType={(typed) =>
+                        setParam(normalizeOscParameter(typed), paramIndex, true)
+                      }
+                      onPick={(address) => {
+                        setParam(address, paramIndex, false);
+                        setRenaming(null);
+                      }}
+                      onEnter={() => setRenaming(null)}
+                      onFocusChange={(focused) => {
+                        setEditingRow(focused ? paramIndex : null);
+                        if (!focused) setRenaming(null);
+                      }}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setRenaming(paramIndex)}
+                      {...tipAttrs(param.parameter, {
+                        hint: "Click to change it",
+                      })}
+                      className="flex min-w-0 items-baseline gap-2 text-left"
+                    >
+                      <span className="truncate text-[13px] text-theme-text">
+                        {name}
+                      </span>
+                      {kind && (
+                        <span className="shrink-0 text-[11px] text-theme-muted">
+                          {kind.toLowerCase()}
+                        </span>
+                      )}
+                    </button>
+                  )}
+                  <LiveValue value={value} />
+                  <Select
+                    name="osc_parameter_mode"
+                    className="h-7 bg-transparent py-0 text-[13px] text-theme-muted shadow-none group-hover/param:bg-theme-text/[0.05] group-hover/param:text-theme-text group-hover/param:shadow-[inset_0_-1px_0_rgb(var(--theme-border))]"
+                    value={param.processing_mode}
+                    onValueChange={(mode) =>
+                      handleOscParamMode(mode, paramIndex)
+                    }
+                    options={ProcessingModes}
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Remove ${name}`}
+                    {...tipAttrs("Remove")}
+                    className="grid h-7 w-7 place-items-center rounded-md text-theme-muted opacity-0 transition hover:bg-theme-danger/15 hover:text-theme-danger focus-visible:opacity-100 group-hover/param:opacity-100"
+                    onClick={() => removeParam(param.parameter)}
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <div className="px-2">
+                  {rowNote(param.parameter, paramIndex)}
+                </div>
+              </div>
+            );
+          })}
+          {/* Adding is the last row */}
+          <div className="py-1 pr-[2.5rem]">
+            <ParameterField
+              className="h-8 w-full"
+              lead={<Plus className="h-3.5 w-3.5 shrink-0 text-theme-muted" />}
+              placeholder={
+                feature.osc_parameters.length === 0
+                  ? "Add a parameter so VRChat can drive this: type or pick"
+                  : "Add a parameter: type or pick from your avatar"
+              }
+              value={`${OSC.PARAM_PREFIX}${draft}`}
+              usedElsewhere={feature.osc_parameters.map((p) => p.parameter)}
+              onType={setDraft}
+              onPick={addParam}
+              onEnter={() => addParam(normalizeOscParameter(draft.trim()))}
+            />
           </div>
-        )}
-        {feature.osc_parameters.map((param, paramIndex) => (
-          // Keyed by index on purpose: keying by the parameter name would
-          // remount the input on every keystroke and lose focus while typing
-          <div key={paramIndex}>
-            <div className="grid grid-cols-[minmax(0,1fr)_8rem_auto] items-center gap-2">
-              <ParameterField
-                value={param.parameter}
-                usedElsewhere={feature.osc_parameters
-                  .filter((_, i) => i !== paramIndex)
-                  .map((p) => p.parameter)}
-                autoFocus={focusRow === paramIndex}
-                onType={(name) =>
-                  setParam(normalizeOscParameter(name), paramIndex, true)
-                }
-                onPick={(address) => setParam(address, paramIndex, false)}
-                onFocusChange={(focused) => {
-                  setEditingRow(focused ? paramIndex : null);
-                  if (!focused) setFocusRow(null);
-                }}
-              />
-              <Select
-                name="osc_parameter_mode"
-                value={param.processing_mode}
-                onValueChange={(mode) => handleOscParamMode(mode, paramIndex)}
-                options={ProcessingModes}
-              />
-              <Tooltip text="Remove parameter">
-                <button
-                  type="button"
-                  aria-label="Remove parameter"
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-theme-muted transition-colors hover:bg-theme-danger/15 hover:text-theme-danger"
-                  onClick={() => removeParam(param.parameter)}
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </Tooltip>
-            </div>
-            {rowNote(param.parameter, paramIndex)}
-          </div>
-        ))}
-        <div>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={addParam}
-            className="m-0 flex items-center gap-1.5 px-3 py-0.5 text-sm"
-          >
-            <Plus className="h-4 w-4" />
-            Add parameter
-          </Button>
         </div>
-      </div>
-    </SettingRow>
+      }
+    />
+  );
+}
+
+/** What VRChat sends for a parameter right now: a slim bar and the number */
+function LiveValue({ value }: { value: number | undefined }) {
+  if (value === undefined) {
+    return (
+      <span
+        className="text-[11px] text-theme-muted/60"
+        {...tipAttrs("Nothing from VRChat yet")}
+      >
+        –
+      </span>
+    );
+  }
+  const level = Math.min(1, Math.max(0, Math.abs(value)));
+  return (
+    <span
+      className="flex items-center gap-2 text-[11px] tabular-nums text-theme-muted"
+      {...tipAttrs("What VRChat sends right now")}
+    >
+      <span className="h-1 flex-1 overflow-hidden rounded-full bg-theme-border/60">
+        <span
+          className="block h-full rounded-full bg-gradient-to-r from-theme-secondary to-theme-primary transition-[width] duration-100"
+          style={{ width: `${level * 100}%` }}
+        />
+      </span>
+      {value.toFixed(2)}
+    </span>
   );
 }
 
@@ -599,11 +698,30 @@ function InputFilter() {
     });
   }
   return (
-    <SettingRow label="Input Filter" tooltip={TOOLTIP.InputFilter}>
+    <SettingsRow
+      icon={Filter}
+      label="Input filter"
+      tip={TOOLTIP.InputFilter}
+      keywords="tags zones"
+      below={
+        <>
+          {unmatched.length > 0 && (
+            <SetupWarning className="mb-1.5">
+              {unmatched.length === 1 ? "This tag matches" : "These tags match"}{" "}
+              no zone on your current avatar: {unmatched.join(", ")}. A tag has
+              to be part of a zone&apos;s name, like the name of a socket in
+              your SPS menu (capitals count).
+            </SetupWarning>
+          )}
+          {FilterSlot && <FilterSlot {...slotProps} />}
+        </>
+      }
+    >
       <FreeTextOptions
+        className="max-w-[24rem] justify-end"
         values={feature.penetration_system.pen_system_input_filter ?? []}
         onChange={handleInputProcessor}
-        placeholder="Add Filter Option"
+        placeholder="tag"
         transform={(s) => s.replaceAll(" ", "_")}
         validator={{
           // eslint-disable-next-line no-useless-escape
@@ -614,282 +732,169 @@ function InputFilter() {
         warnTooltip="No zone on your current avatar has this in its name"
         decorate={tagSlot && ((tag) => tagSlot(tag, slotProps))}
       />
-      {unmatched.length > 0 && (
-        <SetupWarning>
-          {unmatched.length === 1 ? "This tag matches" : "These tags match"} no
-          zone on your current avatar: {unmatched.join(", ")}. A tag has to be
-          part of a zone&apos;s name, like the name of a socket in your SPS menu
-          (capitals count).
-        </SetupWarning>
-      )}
-      {FilterSlot && <FilterSlot {...slotProps} />}
-    </SettingRow>
+    </SettingsRow>
   );
 }
 
 function Linear() {
-  const { feature, handleLevels, handleFeatureAlter, commitLevels } =
-    useFeatureFormContext();
-  const levels = feature.feature_levels;
+  const { feature, commitLevels } = useFeatureFormContext();
   return (
-    <SettingRow
-      label="Linear Speed"
-      tooltip={TOOLTIP.LinearSpeed}
-      control={
-        <EditableNumber
-          value={levels.linear_position_speed}
-          min={10}
-          max={1000}
-          step={1}
-          onCommit={(v) => commitLevels({ linear_position_speed: v })}
-          label="Linear speed"
-        />
-      }
+    <SettingsRow
+      icon={MoveVertical}
+      label="Linear speed"
+      tip={TOOLTIP.LinearSpeed}
     >
-      <Slider
+      <NumberStepper
+        label="Linear speed"
+        value={feature.feature_levels.linear_position_speed}
         min={10}
         max={1000}
         step={1}
-        value={[levels.linear_position_speed]}
-        onValueChange={(e) => handleLevels("linear_position_speed", e[0])}
-        onValueCommit={() => handleFeatureAlter(feature)}
+        nudge={10}
+        onCommit={(v) => commitLevels({ linear_position_speed: v })}
       />
-    </SettingRow>
+    </SettingsRow>
   );
 }
 
 function Idle() {
-  const { feature, handleLevels, handleFeatureAlter, commitLevels } =
-    useFeatureFormContext();
-  const levels = feature.feature_levels;
+  const { feature, commitLevels } = useFeatureFormContext();
   return (
-    <SettingRow
-      label="Idle Speed"
-      tooltip={TOOLTIP.Idle}
-      flipped={feature.flip_input_float}
-      control={
-        <EditableNumber
-          value={levels.idle_level}
-          min={0}
-          max={1}
-          step={0.01}
-          scale={100}
-          onCommit={(v) => commitLevels({ idle_level: v })}
-          label="Idle speed"
-        />
-      }
+    <SettingsRow
+      icon={Moon}
+      label="Idle speed"
+      tip={TOOLTIP.Idle}
+      extra={<FlippedMarker flipped={feature.flip_input_float} />}
     >
-      <Slider
-        multiply={100}
+      <NumberStepper
+        label="Idle speed"
+        value={feature.feature_levels.idle_level}
         min={0}
         max={1}
         step={0.01}
-        value={[levels.idle_level]}
-        onValueChange={(e) => handleLevels("idle_level", e[0])}
-        onValueCommit={() => handleFeatureAlter(feature)}
+        nudge={0.05}
+        scale={100}
+        suffix="%"
+        onCommit={(v) => commitLevels({ idle_level: v })}
       />
-    </SettingRow>
+    </SettingsRow>
   );
 }
 
 function Range() {
-  const { feature, setToyFeature, handleFeatureAlter, commitLevels } =
-    useFeatureFormContext();
+  const { feature, setToyFeature, commitLevels } = useFeatureFormContext();
   const levels = feature.feature_levels;
   return (
-    <SettingRow
+    <SettingsRow
+      icon={MoveHorizontal}
       label="Range"
-      tooltip={TOOLTIP.Range}
-      flipped={feature.flip_input_float}
-      control={
-        <>
-          <EditableNumber
-            value={levels.minimum_level}
-            min={0}
-            max={levels.maximum_level}
-            step={0.01}
-            scale={100}
-            onCommit={(v) => commitLevels({ minimum_level: v })}
-            label="Range minimum"
-          />
-          <span className="text-theme-muted">–</span>
-          <EditableNumber
-            value={levels.maximum_level}
-            min={levels.minimum_level}
-            max={1}
-            step={0.01}
-            scale={100}
-            onCommit={(v) => commitLevels({ maximum_level: v })}
-            label="Range maximum"
-          />
-        </>
-      }
+      tip={TOOLTIP.Range}
+      keywords="minimum maximum"
+      extra={<FlippedMarker flipped={feature.flip_input_float} />}
     >
-      <Slider
-        multiply={100}
-        min={0}
-        max={1}
-        step={0.01}
+      <RangeSlider
+        label="Range"
         value={[levels.minimum_level, levels.maximum_level]}
-        onValueChange={(e) => {
-          setToyFeature((f) => {
-            return {
-              ...f,
-              feature_levels: {
-                ...f.feature_levels,
-                minimum_level: e[0],
-                maximum_level: e[1],
-              },
-            };
-          });
-        }}
-        onValueCommit={() => handleFeatureAlter(feature)}
+        onChange={([min, max]) =>
+          setToyFeature((f) => ({
+            ...f,
+            feature_levels: {
+              ...f.feature_levels,
+              minimum_level: min,
+              maximum_level: max,
+            },
+          }))
+        }
+        onCommit={([min, max]) =>
+          commitLevels({ minimum_level: min, maximum_level: max })
+        }
       />
-    </SettingRow>
+    </SettingsRow>
   );
 }
 
 function FlipInput() {
   const { feature, handleBool } = useFeatureFormContext();
   return (
-    <SettingRow
-      label="Flip Input"
-      tooltip={TOOLTIP.FlipInput}
-      control={
-        <Switch
-          size="small"
-          checked={feature.flip_input_float}
-          onCheckedChange={(checked) => handleBool(checked, "flip_input_float")}
-        />
-      }
-    />
+    <SettingsRow icon={ArrowUpDown} label="Flip input" tip={TOOLTIP.FlipInput}>
+      <Switch
+        size="small"
+        aria-label="Flip input"
+        checked={feature.flip_input_float}
+        onCheckedChange={(checked) => handleBool(checked, "flip_input_float")}
+      />
+    </SettingsRow>
   );
 }
 
 function Smooth() {
-  const { feature, handleLevels, handleFeatureAlter, commitLevels } =
-    useFeatureFormContext();
-  const levels = feature.feature_levels;
+  const { feature, commitLevels } = useFeatureFormContext();
   return (
-    <SettingRow
-      label="Smooth Level"
-      tooltip={TOOLTIP.Smooth}
-      control={
-        <EditableNumber
-          value={levels.smooth_rate}
-          min={1}
-          max={20}
-          step={1}
-          onCommit={(v) => commitLevels({ smooth_rate: v })}
-          label="Smooth level"
-        />
-      }
-    >
-      <Slider
+    <SettingsRow icon={Waves} label="Smooth level" tip={TOOLTIP.Smooth}>
+      <NumberStepper
+        label="Smooth level"
+        value={feature.feature_levels.smooth_rate}
         min={1}
         max={20}
         step={1}
-        value={[levels.smooth_rate]}
-        onValueChange={(e) => handleLevels("smooth_rate", e[0])}
-        onValueCommit={() => handleFeatureAlter(feature)}
+        onCommit={(v) => commitLevels({ smooth_rate: v })}
       />
-    </SettingRow>
+    </SettingsRow>
   );
 }
 
 function Rate() {
-  const { feature, handleLevels, handleFeatureAlter, commitLevels } =
-    useFeatureFormContext();
+  const { feature, commitLevels } = useFeatureFormContext();
   const levels = feature.feature_levels;
   return (
     <>
-      <SettingRow
-        label="Rate Sensitivity"
-        tooltip={TOOLTIP.RateSensitivity}
-        control={
-          <EditableNumber
-            value={levels.rate_sensitivity}
-            min={0.25}
-            max={4}
-            step={0.05}
-            onCommit={(v) => commitLevels({ rate_sensitivity: v })}
-            label="Rate sensitivity"
-          />
-        }
+      <SettingsRow
+        icon={Gauge}
+        label="Rate sensitivity"
+        tip={TOOLTIP.RateSensitivity}
       >
-        <Slider
+        <NumberStepper
+          label="Rate sensitivity"
+          value={levels.rate_sensitivity}
           min={0.25}
           max={4}
           step={0.05}
-          value={[levels.rate_sensitivity]}
-          onValueChange={(e) => handleLevels("rate_sensitivity", e[0])}
-          onValueCommit={() => handleFeatureAlter(feature)}
+          onCommit={(v) => commitLevels({ rate_sensitivity: v })}
         />
-      </SettingRow>
-      <SettingRow
-        label="Rate Wind-down"
-        tooltip={TOOLTIP.Rate}
-        control={
-          <EditableNumber
-            value={levels.rate_tune}
-            min={0.1}
-            max={2}
-            step={0.05}
-            onCommit={(v) => commitLevels({ rate_tune: v })}
-            label="Rate wind-down"
-          />
-        }
+      </SettingsRow>
+      <SettingsRow
+        icon={TrendingDown}
+        label="Rate wind-down"
+        tip={TOOLTIP.Rate}
       >
-        <Slider
+        <NumberStepper
+          label="Rate wind-down"
+          value={levels.rate_tune}
           min={0.1}
           max={2}
           step={0.05}
-          value={[levels.rate_tune]}
-          onValueChange={(e) => handleLevels("rate_tune", e[0])}
-          onValueCommit={() => handleFeatureAlter(feature)}
+          onCommit={(v) => commitLevels({ rate_tune: v })}
         />
-      </SettingRow>
+      </SettingsRow>
     </>
   );
 }
 
 function Constant() {
-  const { feature, handleLevels, handleFeatureAlter, commitLevels } =
-    useFeatureFormContext();
-  const levels = feature.feature_levels;
+  const { feature, commitLevels } = useFeatureFormContext();
   return (
-    <SettingRow
-      label="Constant Level"
-      tooltip={TOOLTIP.Constant}
-      control={
-        <EditableNumber
-          value={levels.constant_level}
-          min={0.01}
-          max={1.0}
-          step={0.01}
-          onCommit={(v) => commitLevels({ constant_level: v })}
-          label="Constant level"
-        />
-      }
-    >
-      <Slider
+    <SettingsRow icon={Equal} label="Constant level" tip={TOOLTIP.Constant}>
+      <NumberStepper
+        label="Constant level"
+        value={feature.feature_levels.constant_level}
         min={0.01}
-        max={1.0}
+        max={1}
         step={0.01}
-        value={[levels.constant_level]}
-        onValueChange={(e) => handleLevels("constant_level", e[0])}
-        onValueCommit={() => handleFeatureAlter(feature)}
+        nudge={0.05}
+        scale={100}
+        suffix="%"
+        onCommit={(v) => commitLevels({ constant_level: v })}
       />
-    </SettingRow>
-  );
-}
-
-// Fills the rest of the feature box and scrolls its contents, so the box
-// always ends at the bottom of the window (no hard-coded heights needed)
-function FeatureScrollArea({ children }: { children: ReactNode }) {
-  return (
-    <ScrollArea className="scrollbar min-h-0 flex-1 overflow-y-hidden pr-2 hover:overflow-y-scroll hover:pr-0">
-      {children}
-    </ScrollArea>
+    </SettingsRow>
   );
 }

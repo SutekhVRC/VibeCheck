@@ -1,5 +1,6 @@
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import { cn } from "../lib/utils";
+import { tipAttrs } from "./HoverTips";
 
 type EditableNumberProps = {
   /** Value in the slider's own units (e.g. 0-1 for levels) */
@@ -18,8 +19,11 @@ type EditableNumberProps = {
   /** Called with the clamped, step-snapped value in the slider's own units */
   onCommit: (value: number) => void;
   label?: string;
-  /** "pill": the value in a tinted pill, beside a level slider */
-  variant?: "plain" | "pill";
+  /**
+   * "pill": the value in a tinted pill, beside a level slider; "bare": just
+   * the value, inside a control that draws its own box (a stepper)
+   */
+  variant?: "plain" | "pill" | "bare";
 };
 
 /** Number of decimals needed to show a step, e.g. 0.05 -> 2, 1 -> 0 */
@@ -101,7 +105,10 @@ export default function EditableNumber({
       <span className="inline-flex shrink-0 items-center justify-end gap-0.5 whitespace-nowrap">
         <input
           ref={inputRef}
-          className="theme-input w-16 px-1.5 text-right"
+          className={cn(
+            "theme-input px-1.5 text-right",
+            variant === "plain" ? "w-16" : "w-12 py-0",
+          )}
           inputMode="decimal"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -119,17 +126,21 @@ export default function EditableNumber({
       type="button"
       onClick={startEditing}
       disabled={disabled}
-      title={disabled ? undefined : "Click to type a value"}
+      {...(disabled ? {} : tipAttrs("Click to type a value"))}
       aria-label={label ? `${label}: ${format(value)}` : undefined}
       className={cn(
-        variant === "pill"
-          ? "min-w-[3.25rem] shrink-0 whitespace-nowrap rounded-full bg-theme-primary/15 px-2 py-0.5 text-center text-xs font-semibold tabular-nums text-theme-primary transition-colors"
-          : "shrink-0 whitespace-nowrap rounded-lg border border-dashed px-1.5 tabular-nums transition-colors",
-        variant === "pill"
-          ? !disabled && "cursor-text hover:bg-theme-primary/25"
-          : disabled
-            ? "cursor-default border-transparent text-theme-muted"
-            : "cursor-text border-theme-border hover:border-theme-primary hover:bg-theme-primary/10 hover:text-theme-primary",
+        variant === "bare"
+          ? "shrink-0 whitespace-nowrap rounded px-0.5 tabular-nums transition-colors"
+          : variant === "pill"
+            ? "min-w-[3.25rem] shrink-0 whitespace-nowrap rounded-full bg-theme-primary/15 px-2 py-0.5 text-center text-xs font-semibold tabular-nums text-theme-primary transition-colors"
+            : "shrink-0 whitespace-nowrap rounded-lg border border-dashed px-1.5 tabular-nums transition-colors",
+        variant === "bare"
+          ? !disabled && "cursor-text hover:text-theme-primary"
+          : variant === "pill"
+            ? !disabled && "cursor-text hover:bg-theme-primary/25"
+            : disabled
+              ? "cursor-default border-transparent text-theme-muted"
+              : "cursor-text border-theme-border hover:border-theme-primary hover:bg-theme-primary/10 hover:text-theme-primary",
       )}
     >
       {format(value)}

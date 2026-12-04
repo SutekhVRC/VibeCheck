@@ -262,3 +262,158 @@ export function CopyValue({
     </span>
   );
 }
+
+/**
+ * − number +: the buttons nudge it by `nudge`, clicking the number types
+ * one. `scale` and `suffix` as in EditableNumber (0 to 1 shown as 0–100%).
+ */
+export function NumberStepper({
+  value,
+  min,
+  max,
+  step,
+  nudge = step,
+  scale = 1,
+  suffix,
+  onCommit,
+  label,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  nudge?: number;
+  scale?: number;
+  suffix?: string;
+  onCommit: (value: number) => void;
+  label: string;
+}) {
+  const move = (by: number) => {
+    const next = Math.min(max, Math.max(min, value + by));
+    // Trim floating point noise like 0.30000000000000004
+    onCommit(Number(next.toFixed(6)));
+  };
+  const button =
+    "grid h-7 w-7 place-items-center text-theme-muted transition-colors hover:bg-theme-raised hover:text-theme-text disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent";
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex items-center overflow-hidden rounded-md border border-theme-border bg-theme-background"
+    >
+      <button
+        type="button"
+        aria-label={`Less ${label.toLowerCase()}`}
+        disabled={value <= min}
+        onClick={() => move(-nudge)}
+        className={button}
+      >
+        <Minus className="h-3.5 w-3.5" />
+      </button>
+      <span className="grid min-w-[3.5rem] place-items-center border-x border-theme-border px-1 text-[13px]">
+        <EditableNumber
+          variant="bare"
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          scale={scale}
+          suffix={suffix}
+          onCommit={onCommit}
+          label={label}
+        />
+      </span>
+      <button
+        type="button"
+        aria-label={`More ${label.toLowerCase()}`}
+        disabled={value >= max}
+        onClick={() => move(nudge)}
+        className={button}
+      >
+        <Plus className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  );
+}
+
+/**
+ * A 0 to 1 range: one gradient slider with two handles, marks under it,
+ * and the range in a pill ("10–80%"). `onChange` follows the drag;
+ * `onCommit` saves when it ends.
+ */
+export function RangeSlider({
+  value,
+  onChange,
+  onCommit,
+  label,
+}: {
+  value: [number, number];
+  onChange: (value: [number, number]) => void;
+  onCommit: (value: [number, number]) => void;
+  label: string;
+}) {
+  const thumb =
+    "block h-[18px] w-[18px] rounded-full bg-white shadow ring-[3px] ring-theme-primary/35 transition-[box-shadow,transform] hover:scale-110 hover:ring-theme-primary/50 focus:outline-none focus-visible:ring-theme-primary/70";
+  const pct = (v: number) => Math.round(v * 100);
+  return (
+    <div className="flex items-center gap-3">
+      <div className="w-[clamp(8rem,22vw,15rem)] pt-3">
+        <SliderPrimitive.Root
+          min={0}
+          max={1}
+          step={0.01}
+          minStepsBetweenThumbs={0}
+          value={value}
+          onValueChange={(v) => onChange([v[0], v[1]])}
+          onValueCommit={(v) => onCommit([v[0], v[1]])}
+          aria-label={label}
+          className="relative flex h-4 cursor-ew-resize touch-none select-none items-center"
+        >
+          <SliderPrimitive.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-theme-border">
+            <SliderPrimitive.Range className="absolute h-full rounded-full bg-gradient-to-r from-theme-secondary to-theme-primary" />
+          </SliderPrimitive.Track>
+          <SliderPrimitive.Thumb
+            aria-label={`${label} minimum`}
+            className={thumb}
+          />
+          <SliderPrimitive.Thumb
+            aria-label={`${label} maximum`}
+            className={thumb}
+          />
+        </SliderPrimitive.Root>
+        <div className="mt-1 flex justify-between px-[3px] text-[10px] tabular-nums text-theme-muted">
+          {MARKS.map((m) => (
+            <span key={m}>{m}</span>
+          ))}
+        </div>
+      </div>
+      <span className="inline-flex min-w-[4.75rem] items-center justify-center rounded-full bg-theme-primary/15 px-2 py-0.5 text-xs font-semibold tabular-nums text-theme-primary">
+        <EditableNumber
+          variant="bare"
+          value={value[0]}
+          min={0}
+          max={value[1]}
+          step={0.01}
+          scale={100}
+          onCommit={(v) => onCommit([v, value[1]])}
+          label={`${label} minimum`}
+        />
+        –
+        <EditableNumber
+          variant="bare"
+          value={value[1]}
+          min={value[0]}
+          max={1}
+          step={0.01}
+          scale={100}
+          onCommit={(v) => onCommit([value[0], v])}
+          label={`${label} maximum`}
+        />
+        %
+      </span>
+      <span className="sr-only">
+        {pct(value[0])} to {pct(value[1])} percent
+      </span>
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+import { tipAttrs } from "@/components/HoverTips";
 import {
   Popover,
   PopoverAnchor,
@@ -9,10 +10,17 @@ import { cn } from "@/lib/utils";
 import type { FeAvatarParameter } from "@bindings/FeAvatarParameter";
 import type { FeParamGroup } from "@bindings/FeParamGroup";
 import type { FeParamKind } from "@bindings/FeParamKind";
-import { KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import {
+  KeyboardEvent,
+  ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 /*
- * A feature parameter's name: free text, with a list of the current
+ * A feature parameter's name (without /avatar/parameters/): free text, with a list of the current
  * avatar's parameters (from VRChat's OSCQuery) to pick from. Free typing
  * always works: the avatar may not be loaded, or the toy may be set up for
  * another avatar.
@@ -96,6 +104,10 @@ export default function ParameterField({
   onType,
   onPick,
   onFocusChange,
+  onEnter,
+  placeholder,
+  className,
+  lead,
 }: {
   /** The full address, e.g. /avatar/parameters/Boop */
   value: string;
@@ -107,6 +119,12 @@ export default function ParameterField({
   /** A parameter picked from the list (its full address) */
   onPick: (address: string) => void;
   onFocusChange?: (focused: boolean) => void;
+  /** Enter, when it didn't pick from the list */
+  onEnter?: () => void;
+  placeholder?: string;
+  className?: string;
+  /** Before the text, e.g. a + icon */
+  lead?: ReactNode;
 }) {
   const { catalog } = useAvatarCatalog();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -158,6 +176,11 @@ export default function ParameterField({
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter" && !(open && ready && pickable.length > 0)) {
+      onEnter?.();
+      e.preventDefault();
+      return;
+    }
     if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
       setOpen(true);
       e.preventDefault();
@@ -184,10 +207,13 @@ export default function ParameterField({
   return (
     <Popover open={showList}>
       <PopoverAnchor asChild>
-        <div className="theme-input flex min-w-0 items-center focus-within:border-theme-primary focus-within:ring-2 focus-within:ring-theme-primary/30">
-          <span className="shrink-0 select-none text-xs text-theme-muted">
-            {OSC.PARAM_PREFIX}
-          </span>
+        <div
+          className={cn(
+            "theme-input flex min-w-0 items-center gap-2",
+            className,
+          )}
+        >
+          {lead}
           <input
             ref={inputRef}
             className="min-w-0 flex-1 bg-transparent outline-none"
@@ -198,6 +224,7 @@ export default function ParameterField({
             aria-autocomplete="list"
             autoComplete="off"
             spellCheck={false}
+            placeholder={placeholder}
             value={name}
             onChange={(e) => {
               onType(e.target.value);
@@ -224,7 +251,7 @@ export default function ParameterField({
         // Focus stays in the text field while the list is open
         onOpenAutoFocus={(e) => e.preventDefault()}
         onCloseAutoFocus={(e) => e.preventDefault()}
-        className="w-[--radix-popover-trigger-width] min-w-[16rem] border-theme-border bg-theme-raised p-0 text-theme-text"
+        className="w-[--radix-popover-trigger-width] min-w-[16rem] rounded-[10px] border-theme-border bg-theme-raised p-0 text-theme-text"
       >
         <div
           ref={listRef}
@@ -255,11 +282,11 @@ export default function ParameterField({
                     aria-selected={isHighlighted}
                     aria-disabled={!canUse}
                     data-highlighted={isHighlighted}
-                    title={
-                      canUse
-                        ? undefined
-                        : "VibeCheck can only use float and bool parameters"
-                    }
+                    {...(canUse
+                      ? {}
+                      : tipAttrs(
+                          "VibeCheck can only use float and bool parameters",
+                        ))}
                     // Keep focus in the text field
                     onMouseDown={(e) => e.preventDefault()}
                     onMouseEnter={() => canUse && setHighlight(index)}
