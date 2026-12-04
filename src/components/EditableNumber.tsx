@@ -18,6 +18,8 @@ type EditableNumberProps = {
   /** Called with the clamped, step-snapped value in the slider's own units */
   onCommit: (value: number) => void;
   label?: string;
+  /** "pill": the value in a tinted pill, beside a level slider */
+  variant?: "plain" | "pill";
 };
 
 /** Number of decimals needed to show a step, e.g. 0.05 -> 2, 1 -> 0 */
@@ -42,6 +44,7 @@ export default function EditableNumber({
   disabled = false,
   onCommit,
   label,
+  variant = "plain",
 }: EditableNumberProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -119,10 +122,14 @@ export default function EditableNumber({
       title={disabled ? undefined : "Click to type a value"}
       aria-label={label ? `${label}: ${format(value)}` : undefined}
       className={cn(
-        "shrink-0 whitespace-nowrap rounded-lg border border-dashed px-1.5 tabular-nums transition-colors",
-        disabled
-          ? "cursor-default border-transparent text-theme-muted"
-          : "cursor-text border-theme-border hover:border-theme-primary hover:bg-theme-primary/10 hover:text-theme-primary",
+        variant === "pill"
+          ? "min-w-[3.25rem] shrink-0 whitespace-nowrap rounded-full bg-theme-primary/15 px-2 py-0.5 text-center text-xs font-semibold tabular-nums text-theme-primary transition-colors"
+          : "shrink-0 whitespace-nowrap rounded-lg border border-dashed px-1.5 tabular-nums transition-colors",
+        variant === "pill"
+          ? !disabled && "cursor-text hover:bg-theme-primary/25"
+          : disabled
+            ? "cursor-default border-transparent text-theme-muted"
+            : "cursor-text border-theme-border hover:border-theme-primary hover:bg-theme-primary/10 hover:text-theme-primary",
       )}
     >
       {format(value)}

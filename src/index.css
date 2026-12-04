@@ -100,11 +100,14 @@ html[data-corners="sharp"] .scrollbar::-webkit-scrollbar-thumb {
     @apply rounded-3xl border border-theme-border/70 bg-theme-surface shadow-theme-panel;
   }
 
-  /* Text inputs and selects.
+  /* Text inputs and selects: a soft fill a shade off the page with a line
+     along its bottom (no dark box); a little lighter under the pointer; an
+     accent outline and glow while typing. focus-within, so a wrapper with
+     an icon and an input lights up too.
      appearance:none stops WebKitGTK from drawing its native (white) widget
      over our background. */
   .theme-input {
-    @apply appearance-none rounded-xl border border-theme-border bg-theme-background px-3 py-0.5 text-theme-text outline-none transition-colors placeholder:text-theme-muted focus:border-theme-primary focus:ring-2 focus:ring-theme-primary/30;
+    @apply appearance-none rounded-md border border-transparent bg-theme-text/[0.05] px-2.5 py-1 text-theme-text shadow-[inset_0_-1px_0_rgb(var(--theme-border))] outline-none transition-[background-color,border-color,box-shadow] placeholder:text-theme-muted focus-within:border-theme-primary focus-within:bg-theme-text/[0.07] focus-within:ring-[3px] focus-within:ring-theme-primary/20 hover:bg-theme-text/[0.08];
   }
 
   /*
@@ -412,4 +415,31 @@ html[data-corners="sharp"] .scrollbar::-webkit-scrollbar-thumb {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/*
+ * Settings rows (src/components/SettingsPage.tsx): a faint line between
+ * rows; under the pointer a row lights up with a line on its left. While
+ * finding a setting, a section with nothing left that matches goes away
+ * (unless its own name matches).
+ */
+.settings-row {
+  transition: background-color 0.15s;
+}
+.settings-row + .settings-row {
+  box-shadow: 0 -1px 0 rgb(var(--theme-border) / 0.4);
+}
+.settings-row:hover {
+  background: rgb(var(--theme-raised) / 0.7);
+  box-shadow: inset 2px 0 0 rgb(var(--theme-secondary));
+}
+.settings-section[data-searching]:not([data-title-match]):not(
+    :has(.settings-row:not([hidden]), .settings-block:not([hidden]))
+  ) {
+  display: none;
+}
+/* `flex` on a row would otherwise beat [hidden] */
+.settings-row[hidden],
+.settings-block[hidden] {
+  display: none !important;
 }

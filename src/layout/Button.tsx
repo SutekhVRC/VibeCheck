@@ -8,9 +8,9 @@ const variants = {
   // Everything else: outlined, quieter
   secondary:
     "border border-theme-border bg-theme-raised text-theme-text hover:border-theme-secondary hover:text-theme-secondary disabled:hover:border-theme-border",
-  // Destructive actions
+  // Destructive actions: an outline
   danger:
-    "border border-theme-danger/60 bg-theme-danger/10 text-theme-danger hover:bg-theme-danger/20 disabled:hover:bg-theme-danger/10",
+    "border border-theme-danger/60 bg-transparent text-theme-danger hover:bg-theme-danger/10 disabled:hover:bg-transparent",
 };
 
 export type ButtonVariant = keyof typeof variants;
@@ -29,7 +29,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
       ref={ref}
       {...props}
       className={cn(
-        "m-2 rounded-full px-4 py-1 font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:text-theme-muted disabled:shadow-none disabled:hover:translate-y-0",
+        "m-2 rounded-md px-3.5 py-1 font-semibold transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:text-theme-muted disabled:shadow-none disabled:active:scale-100",
         variants[variant],
         className,
       )}

@@ -88,8 +88,18 @@ export type ExtensionSettingsSection = {
   /** Unique among sections */
   id: string;
   title: string;
-  /** Shown beside the title, e.g. "Saves instantly" */
+  /** Its icon, in the section's heading and the index */
+  Icon?: ComponentType<{ className?: string }>;
+  /**
+   * No longer shown: the status bar's saved icon says when settings save.
+   * @deprecated
+   */
   hint?: string;
+  /**
+   * The body, under the section's heading. SettingsRow and SettingsBlock
+   * (src/components/SettingsPage.tsx) make it follow Find a setting;
+   * other content shows only when the section's name matches.
+   */
   Body: ComponentType;
 };
 
