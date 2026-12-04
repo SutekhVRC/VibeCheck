@@ -13,11 +13,14 @@ export function Select<T extends string>({
   onValueChange,
   options,
   name,
+  className,
 }: {
   value: T;
   onValueChange: (value: T) => void;
   options: readonly T[];
   name?: string;
+  /** e.g. "w-auto", to size it to its options instead of its parent */
+  className?: string;
 }) {
   return (
     <SelectPrimitive.Root
@@ -26,7 +29,10 @@ export function Select<T extends string>({
       name={name}
     >
       <SelectPrimitive.Trigger
-        className="theme-input group flex w-full cursor-pointer items-center justify-between gap-2 text-left data-[state=open]:border-theme-primary data-[state=open]:ring-2 data-[state=open]:ring-theme-primary/30"
+        className={cn(
+          "theme-input group flex w-full cursor-pointer items-center justify-between gap-2 text-left data-[state=open]:border-theme-primary data-[state=open]:ring-[3px] data-[state=open]:ring-theme-primary/20",
+          className,
+        )}
         aria-label={name}
       >
         <span className="truncate">
@@ -41,7 +47,7 @@ export function Select<T extends string>({
         <SelectPrimitive.Content
           position="popper"
           sideOffset={6}
-          className="z-50 max-h-[min(18rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-2xl border border-theme-border bg-theme-surface text-sm text-theme-text shadow-theme-pop data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+          className="z-50 max-h-[min(18rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-[10px] border border-theme-border bg-theme-surface text-sm text-theme-text shadow-theme-pop data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
         >
           <SelectPrimitive.ScrollUpButton className="flex justify-center py-1 text-theme-secondary">
             <ChevronUp className="h-4 w-4" />
@@ -52,7 +58,7 @@ export function Select<T extends string>({
                 key={option}
                 value={option}
                 className={cn(
-                  "relative flex cursor-pointer select-none items-center rounded-xl py-1 pl-8 pr-3 outline-none transition-colors",
+                  "relative flex cursor-pointer select-none items-center rounded-md py-1 pl-8 pr-3 outline-none transition-colors",
                   "data-[highlighted]:bg-theme-primary/20 data-[highlighted]:text-theme-primary",
                   "data-[state=checked]:font-semibold",
                 )}

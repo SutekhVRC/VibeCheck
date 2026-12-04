@@ -1,4 +1,5 @@
 import { errorCode, errorText } from "@/lib/errors";
+import { trackSave } from "@/lib/saveStatus";
 import type { FeConfigEvent } from "@bindings/FeConfigEvent";
 import type { FeCoreEvent } from "@bindings/FeCoreEvent";
 import type { FeOscData } from "@bindings/FeOscData";
@@ -118,7 +119,7 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
     const next = { ...previous, ...changes };
     setConfig(next);
     try {
-      await invoke(INVOKE.SET_CONFIG, { feVcConfig: next });
+      await trackSave(invoke(INVOKE.SET_CONFIG, { feVcConfig: next }));
     } catch (e) {
       setConfig(previous);
       toast.error(`Could not save settings!\n${errorText(e)}`);

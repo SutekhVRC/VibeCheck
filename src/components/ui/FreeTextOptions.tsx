@@ -1,6 +1,6 @@
-import { Badge } from "@/components/ui/badge";
+import { tipAttrs } from "@/components/HoverTips";
 import { cn } from "@/lib/utils";
-import { XCircle } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 
@@ -93,24 +93,22 @@ export const FreeTextOptions = React.forwardRef<
     return (
       <div
         ref={ref}
-        className={cn(
-          "theme-input flex flex-wrap items-center gap-2 px-2 py-1 focus-within:border-theme-primary focus-within:ring-2 focus-within:ring-theme-primary/30",
-          className,
-        )}
+        className={cn("flex flex-wrap items-center gap-1.5", className)}
         {...props}
       >
         {values.map((v) => {
           const warned = warnValues.includes(v);
           const decoration = decorate?.(v);
+          const tip = warned ? warnTooltip : decoration?.title;
           return (
-            <Badge
+            <span
               key={v}
               className={cn(
-                "inline-flex items-center gap-2",
+                "group/chip inline-flex h-6 items-center gap-1 rounded-full bg-theme-raised pl-2.5 pr-1 text-xs text-theme-text",
                 warned &&
-                  "bg-theme-warning/20 text-theme-warning ring-1 ring-theme-warning/60",
+                  "bg-theme-warning/15 text-theme-warning ring-1 ring-theme-warning/50",
               )}
-              title={warned ? warnTooltip : decoration?.title}
+              {...(tip ? tipAttrs(tip) : {})}
             >
               <span className="inline-flex max-w-[200px] items-center gap-1">
                 <span className="truncate">{v}</span>
@@ -123,24 +121,29 @@ export const FreeTextOptions = React.forwardRef<
                   removeItem(v);
                 }}
                 aria-label={`Remove ${v}`}
-                className="ml-1 rounded-sm p-0.5 focus:outline-none focus:ring-1 focus:ring-ring"
+                className="grid h-4 w-4 place-items-center rounded-full text-theme-muted opacity-40 transition hover:bg-theme-danger/15 hover:text-theme-danger focus-visible:opacity-100 group-hover/chip:opacity-100"
               >
-                <XCircle className="h-4 w-4" />
+                <X className="h-3 w-3" />
               </button>
-            </Badge>
+            </span>
           );
         })}
 
-        <input
-          ref={inputRef}
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={placeholder}
-          aria-label={placeholder}
-          disabled={disabled}
-          className="min-w-[140px] flex-1 appearance-none bg-transparent p-0.5 text-theme-text outline-none placeholder:text-theme-muted"
-        />
+        {/* Adding: a dashed chip that opens into a field */}
+        <label className="inline-flex h-6 cursor-text items-center gap-1 rounded-full border border-dashed border-theme-border px-2 text-xs text-theme-muted transition-colors focus-within:border-solid focus-within:border-theme-primary focus-within:text-theme-text hover:border-theme-muted">
+          <Plus className="h-3 w-3 shrink-0" />
+          <input
+            ref={inputRef}
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder={placeholder}
+            aria-label={placeholder}
+            disabled={disabled}
+            size={Math.max(inputValue.length, placeholder.length, 3)}
+            className="appearance-none bg-transparent text-theme-text outline-none placeholder:text-theme-muted"
+          />
+        </label>
       </div>
     );
   },

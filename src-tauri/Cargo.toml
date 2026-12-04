@@ -1,6 +1,6 @@
 [package]
 name = "vibecheck"
-version = "0.7.35"
+version = "0.8.9"
 edition = "2021"
 authors = ["SutekhVRC"]
 rust-version = "1.89"

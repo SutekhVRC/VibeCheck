@@ -127,7 +127,7 @@ export const TOOLTIP = {
     link: "",
   },
   ToyConnection: {
-    text: "How VibeCheck reaches your toys. This computer: its own Bluetooth (and the Lovense USB dongle). Intiface Central: through the Intiface Central app on this computer or your phone, for computers without Bluetooth. Switching disconnects the toys on the old connection.",
+    text: "How VibeCheck reaches your toys. Bluetooth: this computer's own Bluetooth (and the Lovense USB dongle). Intiface Central: through the Intiface Central app on this computer or your phone, for computers without Bluetooth. Switching disconnects the toys on the old connection.",
     link: "IntifaceCentral",
   },
   IntifaceAddress: {

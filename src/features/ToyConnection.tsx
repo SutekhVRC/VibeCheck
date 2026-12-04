@@ -1,18 +1,28 @@
+import { Segments } from "@/components/Controls";
+import { tipAttrs } from "@/components/HoverTips";
+import { SettingsRow } from "@/components/SettingsPage";
 import {
   Popover,
   PopoverAnchor,
   PopoverContent,
 } from "@/components/ui/popover";
 import { INVOKE, TOOLTIP } from "@/data/constants";
-import { Select } from "@/layout/Select";
-import { TooltipLabel } from "@/layout/Tooltip";
+import type { StatusLight } from "@/extensions/types";
 import { errorText } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import type { FeToyConnectionState } from "@bindings/FeToyConnectionState";
 import type { SavedAddress } from "@bindings/SavedAddress";
 import type { ToyConnection as Connection } from "@bindings/ToyConnection";
 import { invoke } from "@tauri-apps/api/core";
-import { Check, ChevronDown, Pencil, X } from "lucide-react";
+import {
+  Bluetooth,
+  Check,
+  ChevronDown,
+  Link,
+  Pencil,
+  Smartphone,
+  X,
+} from "lucide-react";
 import { KeyboardEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -32,10 +42,6 @@ const shortAddress = (address: string) => address.replace(/^ws:\/\//, "");
 
 /** What a saved address is called: its name, else the address */
 const savedLabel = (s: SavedAddress) => s.name || shortAddress(s.address);
-
-const THIS_COMPUTER = "This computer (Bluetooth)";
-const INTIFACE = "Intiface Central";
-const OPTIONS = [THIS_COMPUTER, INTIFACE] as const;
 
 /** How often the status is refreshed while Settings is open */
 const STATUS_EVERY_MS = 2000;
@@ -118,16 +124,57 @@ export default function ToyConnection() {
     save({ mode: "Intiface", address: trimmed });
   }
 
+  const intifaceName = connectedName(savedList, savedAddress);
+  const light: StatusLight = choosingIntiface
+    ? "off"
+    : status.state === "Connected"
+      ? "ok"
+      : status.state === "Connecting"
+        ? "partial"
+        : "problem";
+  const stateText = choosingIntiface
+    ? "Enter the address Intiface shows, then press Enter"
+    : status.state === "Connected"
+      ? state.connection.mode === "Intiface"
+        ? `Connected to Intiface${intifaceName}`
+        : "Bluetooth ready"
+      : status.state === "Connecting"
+        ? "Connecting…"
+        : status.error;
+
   return (
-    <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-[minmax(8rem,1fr)_minmax(8rem,2fr)] items-center gap-x-4">
-        <TooltipLabel text="Toy connection" tooltip={TOOLTIP.ToyConnection} />
-        <Select
-          name="Toy connection"
-          value={intiface ? INTIFACE : THIS_COMPUTER}
-          options={OPTIONS}
-          onValueChange={(choice) => {
-            if (choice === THIS_COMPUTER) {
+    <>
+      <SettingsRow
+        icon={intiface ? Smartphone : Bluetooth}
+        label="Toy connection"
+        tip={TOOLTIP.ToyConnection}
+        light={light}
+        lightTip={stateText}
+        sub={
+          status.state === "Failed" && !choosingIntiface ? stateText : undefined
+        }
+        subTone="danger"
+        keywords="bluetooth intiface phone"
+      >
+        <Segments
+          label="Toy connection"
+          value={intiface ? "Intiface" : "Local"}
+          options={[
+            {
+              value: "Local",
+              label: "Bluetooth",
+              Icon: Bluetooth,
+              tip: "This computer's Bluetooth (and the Lovense USB dongle)",
+            },
+            {
+              value: "Intiface",
+              label: "Intiface",
+              Icon: Smartphone,
+              tip: "Intiface Central, on this computer or a phone",
+            },
+          ]}
+          onChange={(choice) => {
+            if (choice === "Local") {
               setChoosingIntiface(false);
               if (state.connection.mode !== "Local") save({ mode: "Local" });
             } else if (state.connection.mode !== "Intiface") {
@@ -139,13 +186,14 @@ export default function ToyConnection() {
             }
           }}
         />
-      </div>
+      </SettingsRow>
       {intiface && (
-        <div className="grid grid-cols-[minmax(8rem,1fr)_minmax(8rem,2fr)] items-center gap-x-4">
-          <TooltipLabel
-            text="Intiface address"
-            tooltip={TOOLTIP.IntifaceAddress}
-          />
+        <SettingsRow
+          icon={Link}
+          label="Intiface address"
+          tip={TOOLTIP.IntifaceAddress}
+          sub={choosingIntiface ? stateText : undefined}
+        >
           <AddressField
             value={address}
             onChange={setAddress}
@@ -160,32 +208,9 @@ export default function ToyConnection() {
             }}
             onSaveList={saveList}
           />
-        </div>
+        </SettingsRow>
       )}
-      {!choosingIntiface && (
-        <div
-          className={cn(
-            "text-right text-xs",
-            status.state === "Connected" && "text-theme-success",
-            status.state === "Connecting" && "text-theme-muted",
-            status.state === "Failed" && "text-theme-danger",
-          )}
-        >
-          {status.state === "Connected"
-            ? state.connection.mode === "Intiface"
-              ? `Connected to Intiface${connectedName(savedList, savedAddress)}`
-              : "Bluetooth ready"
-            : status.state === "Connecting"
-              ? "Connecting…"
-              : status.error}
-        </div>
-      )}
-      {choosingIntiface && (
-        <div className="text-right text-xs text-theme-muted">
-          Enter the address Intiface shows, then press Enter
-        </div>
-      )}
-    </div>
+    </>
   );
 }
 
@@ -236,7 +261,7 @@ function AddressField({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor asChild>
-        <div className="theme-input flex items-center gap-1 py-0 pr-1">
+        <div className="theme-input flex w-60 items-center gap-1 py-0 pr-1">
           <input
             className="min-w-0 flex-1 bg-transparent py-1 outline-none"
             aria-label="Intiface address"
@@ -252,7 +277,7 @@ function AddressField({
               type="button"
               onClick={() => setOpen((o) => !o)}
               aria-label="Addresses used before"
-              title="Addresses used before"
+              {...tipAttrs("Addresses used before")}
               aria-expanded={open}
               className="rounded p-0.5 text-theme-secondary hover:bg-theme-raised"
             >
@@ -268,7 +293,7 @@ function AddressField({
       </PopoverAnchor>
       <PopoverContent
         align="end"
-        className="w-[var(--radix-popover-trigger-width)] min-w-[18rem] rounded-xl border-theme-border bg-theme-raised p-1 text-sm text-theme-text"
+        className="w-[var(--radix-popover-trigger-width)] min-w-[18rem] rounded-[10px] border-theme-border bg-theme-raised p-1 text-sm text-theme-text"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <div className="px-2 pb-1 pt-0.5 text-xs text-theme-muted">
@@ -331,7 +356,7 @@ function AddressField({
                   setName(s.name);
                 }}
                 aria-label={`Name ${savedLabel(s)}`}
-                title="Name it"
+                {...tipAttrs("Name it")}
                 className="rounded p-1 text-theme-muted hover:text-theme-text"
               >
                 <Pencil className="h-3.5 w-3.5" />
@@ -342,7 +367,7 @@ function AddressField({
                   onSaveList(saved.filter((x) => x.address !== s.address))
                 }
                 aria-label={`Forget ${savedLabel(s)}`}
-                title="Forget it"
+                {...tipAttrs("Forget it")}
                 className="rounded p-1 text-theme-muted hover:text-theme-danger"
               >
                 <X className="h-3.5 w-3.5" />

@@ -1,5 +1,5 @@
 import ExternalLogo from "@/components/ExternalLogo";
-import Loading from "@/components/Loading";
+import { tipAttrs } from "@/components/HoverTips";
 import ThemedLogo from "@/components/ThemedLogo";
 import { useCoreEventContext } from "@/context/CoreEvents";
 import { PANIC_HOTKEY, TOOLTIP } from "@/data/constants";
@@ -10,41 +10,25 @@ import type {
   NoteTone,
 } from "@/extensions";
 import { toyKey } from "@/hooks/useToys";
-import Button from "@/layout/Button";
-import Switch from "@/layout/Switch";
-import Tooltip from "@/layout/Tooltip";
 import { cn } from "@/lib/utils";
 import { mix } from "@/theme/color";
-import PanelEars from "@/theme/PanelEars";
 import ThemeIcon from "@/theme/ThemeIcon";
 import { useTheme } from "@/theme/ThemeProvider";
 import type { FeVCToy } from "@bindings/FeVCToy";
 import type { ToyPower } from "@bindings/ToyPower";
 import {
   Activity,
-  LoaderCircle,
-  Moon,
-  OctagonX,
   PanelLeftClose,
   PanelLeftOpen,
-  Play,
   Plug,
-  Power,
   Search,
   Settings,
 } from "lucide-react";
-import type { ComponentType, ReactNode } from "react";
+import { type ComponentType, type ReactNode, useEffect, useState } from "react";
 import DiscordLogo from "../assets/discord-mark-white.svg";
 import GithubLogo from "../assets/GitHub-Mark-Light-64px.png";
 import VibecheckLogo from "../assets/VibeCheck_logo.png";
 import VrchatLogo from "../assets/vrchat-192x192.png";
-
-/**
- * Collapsed bar: every control is the same 44px rounded square on one centre
- * line, so the narrow bar reads as a single uniform column.
- */
-const ICON_SQUARE =
-  "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-all duration-200";
 
 type SidebarProps = {
   toys: FeVCToy[];
@@ -54,8 +38,8 @@ type SidebarProps = {
   onToggleConfig: () => void;
   diagnosticsSelected: boolean;
   onToggleDiagnostics: () => void;
-  /** Pages extensions add (src/extensions): a button next to Diagnostics,
-   * or a row in the device list (see ExtensionPage.placement) */
+  /** Pages extensions add (src/extensions): a row with the pages at the
+   * bottom, or a group in the device list (see ExtensionPage.placement) */
   extensionPages: ExtensionPage[];
   /** The extension page open, and which of its items (null: the page) */
   selectedExtension: { id: string; item: string | null } | null;
@@ -68,10 +52,12 @@ type SidebarProps = {
 };
 
 /*
- * Left column: logo, app on/off status, panic stop, toy list with scanning,
- * a row of extension pages' tools, Settings with Diagnostics beside it, and
- * a footer with community links and the version.
- * Collapses into a narrow icon-only bar; tooltips then carry the labels.
+ * The left column, one plain surface: the logo, the main controls carved
+ * into it (power and stop), the toys as plain rows with Find toys under
+ * them, device pages added by extensions, then the pages (Diagnostics,
+ * Settings, extension pages) and the community links at the bottom.
+ * State is said by lights, icons and motion; words are in hover tips.
+ * Collapses into a narrow icon column; the tips then carry the names.
  */
 export default function Sidebar({
   toys,
@@ -85,7 +71,6 @@ export default function Sidebar({
   selectedExtension,
   onToggleExtensionPage,
   canUpdate,
-  version,
   collapsed,
   onToggleCollapsed,
 }: SidebarProps) {
@@ -93,645 +78,265 @@ export default function Sidebar({
     (p) => (p.placement ?? "nav") === "nav",
   );
   const devicePages = extensionPages.filter((p) => p.placement === "devices");
-  const connected = toys.filter((t) => t.toy_connected);
-  const saved = toys.filter((t) => !t.toy_connected);
+  // Connected first, then saved (offline) ones
+  const sorted = [
+    ...toys.filter((t) => t.toy_connected),
+    ...toys.filter((t) => !t.toy_connected),
+  ];
+  const tipSide = collapsed ? "right" : undefined;
 
   return (
-    <div
-      className={cn(
-        "flex min-h-0 min-w-0 flex-col gap-3",
-        collapsed && "items-center",
-      )}
+    <nav
+      aria-label="VibeCheck"
+      className="flex min-h-0 min-w-0 flex-col rounded-tl-[9px] border-r border-theme-border/70 bg-theme-background"
     >
       {collapsed ? (
-        // The logo tile doubles as the expand button: it shows the theme
-        // icon, and swaps to the expand icon on hover
-        <Tooltip text="Expand sidebar" side="right">
+        // The logo tile doubles as the expand button
+        <button
+          type="button"
+          onClick={onToggleCollapsed}
+          aria-label="Expand sidebar"
+          aria-expanded={false}
+          {...tipAttrs("Expand sidebar", { side: "right" })}
+          className="group grid h-14 shrink-0 place-items-center text-theme-primary"
+        >
+          <ThemeIcon className="h-6 w-6 group-hover:hidden" />
+          <PanelLeftOpen className="hidden h-6 w-6 group-hover:block" />
+        </button>
+      ) : (
+        <div className="flex h-14 shrink-0 items-center gap-1 px-3">
+          <ThemedLogo
+            src={VibecheckLogo}
+            className="h-11 min-w-0 flex-1 object-contain object-left"
+          />
           <button
             type="button"
             onClick={onToggleCollapsed}
-            aria-label="Expand sidebar"
-            aria-expanded={false}
-            className={cn(
-              ICON_SQUARE,
-              "group bg-theme-primary/15 text-theme-primary hover:bg-theme-primary/25",
-            )}
+            aria-label="Collapse sidebar"
+            aria-expanded={true}
+            {...tipAttrs("Collapse sidebar", { side: "bottom" })}
+            className="rounded-md p-1.5 text-theme-muted transition-colors hover:bg-theme-raised hover:text-theme-primary"
           >
-            <ThemeIcon className="h-6 w-6 group-hover:hidden" />
-            <PanelLeftOpen className="hidden h-6 w-6 group-hover:block" />
+            <PanelLeftClose className="h-4 w-4" />
           </button>
-        </Tooltip>
-      ) : (
-        <div className="flex shrink-0 items-center justify-between gap-1">
-          <ThemedLogo
-            src={VibecheckLogo}
-            className="h-14 min-w-0 flex-1 object-contain"
-          />
-          <Tooltip text="Collapse sidebar" side="bottom">
-            <button
-              type="button"
-              onClick={onToggleCollapsed}
-              aria-label="Collapse sidebar"
-              aria-expanded={true}
-              className="rounded-lg p-1.5 text-theme-muted transition-colors hover:bg-theme-raised hover:text-theme-primary"
-            >
-              <PanelLeftClose className="h-4 w-4" />
-            </button>
-          </Tooltip>
         </div>
       )}
 
-      <StatusCard collapsed={collapsed} />
+      <ControlBand stacked={collapsed} />
 
-      <PanicButton collapsed={collapsed} />
-
-      {/* Toy list + scan. Ears only fit on the full-width panel. */}
-      <div
-        className={cn(
-          "theme-panel flex min-h-0 flex-1 flex-col",
-          // Collapsed: 44px squares + 8px padding + 1px border on each side
-          collapsed ? "w-[3.875rem]" : "theme-ears mt-2",
-        )}
-      >
-        {!collapsed && <PanelEars />}
-        <ToyListHeader collapsed={collapsed} />
-        <div
-          className={cn(
-            // overflow-x-hidden: the list only ever scrolls vertically, so
-            // never show a horizontal scrollbar
-            "scrollbar flex min-h-0 flex-1 select-none flex-col overflow-y-auto overflow-x-hidden pb-2 pt-3",
-            collapsed ? "items-center gap-2 px-2" : "gap-3 px-2",
-          )}
-        >
-          {toys.length === 0 ? (
-            !collapsed && <EmptyToyList />
-          ) : collapsed ? (
-            <>
-              {connected.map((toy) => (
-                <ToyIconButton
-                  key={toyKey(toy)}
-                  toy={toy}
-                  selected={toyKey(toy) === selectedToyKey}
-                  onClick={() => onSelectToy(toy)}
-                />
-              ))}
-              {connected.length > 0 && saved.length > 0 && (
-                <div className="my-0.5 h-px w-8 shrink-0 bg-theme-border" />
-              )}
-              {saved.map((toy) => (
-                <ToyIconButton
-                  key={toyKey(toy)}
-                  toy={toy}
-                  selected={toyKey(toy) === selectedToyKey}
-                  onClick={() => onSelectToy(toy)}
-                />
-              ))}
-            </>
-          ) : (
-            <>
-              {connected.length > 0 && (
-                <ToyGroup
-                  title="Connected"
-                  toys={connected}
-                  selectedToyKey={selectedToyKey}
-                  onSelectToy={onSelectToy}
-                />
-              )}
-              {saved.length > 0 && (
-                <ToyGroup
-                  title="Saved"
-                  toys={saved}
-                  selectedToyKey={selectedToyKey}
-                  onSelectToy={onSelectToy}
-                />
-              )}
-            </>
-          )}
-          {devicePages.length > 0 && (
-            <>
-              {collapsed && toys.length > 0 && (
-                <div className="my-0.5 h-px w-8 shrink-0 bg-theme-border" />
-              )}
-              {devicePages.map((page) =>
-                collapsed ? (
-                  <NavSquareButton
-                    key={page.id}
-                    label={page.label}
-                    tooltip={page.label}
-                    Icon={page.Icon}
-                    selected={selectedExtension?.id == page.id}
-                    onClick={() => onToggleExtensionPage(page.id)}
-                  />
-                ) : (
-                  <DevicePageGroup
-                    key={page.id}
-                    page={page}
-                    selectedItem={
-                      selectedExtension?.id == page.id
-                        ? selectedExtension.item
-                        : undefined
-                    }
-                    onOpen={(item) => onToggleExtensionPage(page.id, item)}
-                  />
-                ),
-              )}
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Full: extension pages as a row of labelled tiles, above Settings
-          with a Diagnostics square beside it. Collapsed: squares stacked
-          above Settings. */}
-      {collapsed ? (
-        <div className="flex shrink-0 flex-col items-center gap-2">
-          {navPages.map((page) => (
-            <NavSquareButton
-              key={page.id}
-              label={page.label}
-              tooltip={page.label}
-              Icon={page.Icon}
-              selected={selectedExtension?.id == page.id}
-              onClick={() => onToggleExtensionPage(page.id)}
-            />
-          ))}
-          <NavSquareButton
-            label="Diagnostics"
-            tooltip={DIAGNOSTICS_TOOLTIP}
-            Icon={Activity}
-            selected={diagnosticsSelected}
-            onClick={onToggleDiagnostics}
+      <div className="scrollbar flex min-h-0 flex-1 select-none flex-col overflow-y-auto overflow-x-hidden pb-2">
+        {!collapsed && <GroupHeading>Toys</GroupHeading>}
+        {collapsed && <div className="h-2 shrink-0" />}
+        {sorted.map((toy) => (
+          <ToyRow
+            key={toyKey(toy)}
+            toy={toy}
+            collapsed={collapsed}
+            selected={toyKey(toy) === selectedToyKey}
+            onClick={() => onSelectToy(toy)}
           />
-          <SettingsRow
-            selected={configSelected}
-            canUpdate={canUpdate}
-            onClick={onToggleConfig}
-            collapsed
-          />
-        </div>
-      ) : (
-        <div className="flex shrink-0 flex-col gap-2">
-          {navPages.length > 0 && (
-            <div className="flex gap-2">
-              {navPages.map((page) => (
-                <ToolTile
-                  key={page.id}
-                  label={page.shortLabel ?? page.label}
-                  tooltip={page.label}
-                  Icon={page.Icon}
-                  selected={selectedExtension?.id == page.id}
-                  onClick={() => onToggleExtensionPage(page.id)}
-                />
-              ))}
-            </div>
-          )}
-          <div className="flex items-stretch gap-2">
-            <SettingsRow
-              selected={configSelected}
-              canUpdate={canUpdate}
-              onClick={onToggleConfig}
-              collapsed={false}
-            />
-            <DiagnosticsSquare
-              selected={diagnosticsSelected}
-              onClick={onToggleDiagnostics}
-            />
+        ))}
+        {toys.length === 0 && !collapsed && (
+          <div className="px-3.5 py-1 text-xs text-theme-muted">
+            No toys yet
           </div>
-        </div>
-      )}
-
-      {/* Community links and version: only in the full sidebar. The
-          collapsed bar keeps to the core controls; the links are one click
-          away by expanding, and the version is also in Settings > About. */}
-      {!collapsed && (
-        <div className="flex shrink-0 items-center justify-between px-1">
-          <div className="flex items-center gap-3">
-            <ExternalLogo
-              src={VrchatLogo}
-              tooltip={TOOLTIP.VrChatGroup}
-              className="h-4"
-            />
-            <ExternalLogo
-              src={DiscordLogo}
-              tooltip={TOOLTIP.Discord}
-              className="h-4"
-            />
-            <ExternalLogo
-              src={GithubLogo}
-              tooltip={TOOLTIP.Github}
-              className="h-4"
-            />
-          </div>
-          <span className="truncate pl-2 text-xs text-theme-muted">
-            {version}
-          </span>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** A: the app's on/off switch, labelled, with what VibeCheck is doing */
-function StatusCard({ collapsed }: { collapsed: boolean }) {
-  const { isEnabled, isReconnecting, isScanning, toggleIsEnabled } =
-    useCoreEventContext();
-  const themeText = useTheme().theme.text;
-
-  const busy = isReconnecting;
-  const status = busy
-    ? "Reconnecting…"
-    : !isEnabled
-      ? "Turn on to connect to VRChat"
-      : isScanning
-        ? `${themeText.scanning} for toys…`
-        : "Listening to VRChat";
-
-  const dot = (
-    <span className="relative flex h-2.5 w-2.5 shrink-0">
-      {isEnabled && !busy && (
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-theme-success opacity-60" />
-      )}
-      <span
-        className={cn(
-          "relative inline-flex h-2.5 w-2.5 rounded-full",
-          busy
-            ? "animate-pulse bg-theme-warning"
-            : isEnabled
-              ? "bg-theme-success"
-              : "bg-theme-danger",
         )}
-      />
-    </span>
-  );
+        <FindToys collapsed={collapsed} />
 
-  const toggle = (
-    <Switch
-      theme="red-green"
-      checked={isEnabled}
-      disabled={busy}
-      onCheckedChange={toggleIsEnabled}
-      aria-label={isEnabled ? "Turn VibeCheck off" : "Turn VibeCheck on"}
-    />
-  );
-
-  const cardClass = cn(
-    "flex shrink-0 rounded-2xl border transition-colors duration-300",
-    busy ? "cursor-progress" : "cursor-pointer",
-    busy
-      ? "border-theme-warning/50 bg-theme-warning/10"
-      : isEnabled
-        ? "border-theme-success/50 bg-theme-success/10 shadow-theme-panel"
-        : "border-theme-border bg-theme-surface",
-  );
-
-  if (collapsed) {
-    // A square power button instead of a switch, so it matches the column
-    return (
-      <Tooltip
-        text={
-          busy
-            ? status
-            : `${isEnabled ? "On" : "Off"}: ${status}. Click to turn ${
-                isEnabled ? "off" : "on"
-              }.`
-        }
-        side="right"
-      >
-        <button
-          type="button"
-          onClick={toggleIsEnabled}
-          disabled={busy}
-          aria-busy={busy}
-          aria-pressed={isEnabled}
-          aria-label={isEnabled ? "Turn VibeCheck off" : "Turn VibeCheck on"}
-          className={cn(
-            ICON_SQUARE,
-            "relative ring-1",
-            busy
-              ? "cursor-progress bg-theme-warning/15 text-theme-warning ring-theme-warning/50"
-              : isEnabled
-                ? "bg-theme-success/15 text-theme-success shadow-theme-panel ring-theme-success/50"
-                : "bg-theme-danger/10 text-theme-danger ring-theme-danger/40 hover:bg-theme-danger/15",
-          )}
-        >
-          {busy ? (
-            <LoaderCircle className="h-5 w-5 animate-spin" strokeWidth={2.5} />
-          ) : (
-            <Power className="h-5 w-5" strokeWidth={2.5} />
-          )}
-          {isEnabled && !busy && (
-            <span className="absolute right-1.5 top-1.5 flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-theme-success opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-theme-success" />
-            </span>
-          )}
-        </button>
-      </Tooltip>
-    );
-  }
-
-  return (
-    <label
-      aria-busy={busy}
-      className={cn(
-        cardClass,
-        "items-center justify-between gap-2 px-3 py-2.5 text-left",
-      )}
-    >
-      <div className="min-w-0">
-        <div className="flex items-center gap-2 font-semibold">
-          {dot}
-          <span
-            className={
-              busy
-                ? "text-theme-warning"
-                : isEnabled
-                  ? "text-theme-success"
-                  : "text-theme-text"
+        {devicePages.map((page) => (
+          <DevicePageGroup
+            key={page.id}
+            page={page}
+            collapsed={collapsed}
+            selectedItem={
+              selectedExtension?.id == page.id
+                ? selectedExtension.item
+                : undefined
             }
-          >
-            {busy ? "Busy" : isEnabled ? "On" : "Off"}
-          </span>
-        </div>
-        <div className="truncate text-xs text-theme-muted">{status}</div>
-      </div>
-      {toggle}
-    </label>
-  );
-}
-
-/**
- * Panic stop: always in reach. Stops every toy; once stopped it becomes a
- * banner with Resume, since toys stay stopped until resumed on purpose.
- */
-function PanicButton({ collapsed }: { collapsed: boolean }) {
-  const { isPanicked, panicStop, resumeFromPanic } = useCoreEventContext();
-
-  if (collapsed) {
-    return (
-      <Tooltip
-        text={
-          isPanicked
-            ? "All toys stopped. Click to resume."
-            : `Stop all toys (${PANIC_HOTKEY})`
-        }
-        side="right"
-      >
-        <button
-          type="button"
-          onClick={isPanicked ? resumeFromPanic : panicStop}
-          aria-label={isPanicked ? "Resume toys" : "Stop all toys"}
-          className={cn(
-            ICON_SQUARE,
-            "ring-1",
-            isPanicked
-              ? "animate-pulse bg-theme-danger text-theme-text ring-theme-danger"
-              : "bg-theme-danger/10 text-theme-danger ring-theme-danger/40 hover:bg-theme-danger/25",
-          )}
-        >
-          {isPanicked ? (
-            <Play className="h-5 w-5" strokeWidth={2.5} />
-          ) : (
-            <OctagonX className="h-5 w-5" strokeWidth={2.5} />
-          )}
-        </button>
-      </Tooltip>
-    );
-  }
-
-  if (isPanicked) {
-    return (
-      <div
-        role="alert"
-        className="flex shrink-0 items-center justify-between gap-2 rounded-2xl border border-theme-danger bg-theme-danger/15 px-3 py-2.5 text-left"
-      >
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 font-semibold text-theme-danger">
-            <OctagonX className="h-4 w-4 shrink-0" strokeWidth={2.5} />
-            All toys stopped
-          </div>
-          <div className="truncate text-xs text-theme-muted">
-            They stay stopped until you resume
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={resumeFromPanic}
-          className="flex shrink-0 items-center gap-1.5 rounded-xl bg-theme-success/20 px-3 py-1 text-sm font-semibold text-theme-success ring-1 ring-theme-success/50 transition-colors hover:bg-theme-success/30"
-        >
-          <Play className="h-3.5 w-3.5" strokeWidth={2.5} />
-          Resume
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <Tooltip text={TOOLTIP.PanicStop.text}>
-      <button
-        type="button"
-        onClick={panicStop}
-        className="group flex w-full shrink-0 items-center gap-2 rounded-2xl border border-theme-danger/50 bg-theme-danger/10 px-3 py-2 text-left text-sm text-theme-danger transition-colors hover:bg-theme-danger/20"
-      >
-        <OctagonX
-          className="h-5 w-5 shrink-0 transition-transform group-hover:scale-110"
-          strokeWidth={2.5}
-        />
-        <span className="flex-1 font-semibold">Stop all toys</span>
-        <kbd className="rounded-md border border-theme-danger/40 px-1.5 py-0.5 font-mono text-[0.65rem] text-theme-danger/80">
-          {PANIC_HOTKEY}
-        </kbd>
-      </button>
-    </Tooltip>
-  );
-}
-
-/** B: a titled group of toys with a count */
-function ToyGroup({
-  title,
-  toys,
-  selectedToyKey,
-  onSelectToy,
-}: {
-  title: string;
-  toys: FeVCToy[];
-  selectedToyKey: string | null;
-  onSelectToy: (toy: FeVCToy) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between px-1 text-[0.7rem] font-semibold uppercase tracking-wider text-theme-muted">
-        <span>{title}</span>
-        <span>{toys.length}</span>
-      </div>
-      {toys.map((toy) => (
-        <ToyEntry
-          key={toyKey(toy)}
-          toy={toy}
-          selected={toyKey(toy) === selectedToyKey}
-          onClick={() => onSelectToy(toy)}
-        />
-      ))}
-    </div>
-  );
-}
-
-function ToyEntry({
-  toy,
-  selected,
-  onClick,
-}: {
-  toy: FeVCToy;
-  selected: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      aria-pressed={selected}
-      className={cn(
-        "group flex items-center gap-2 rounded-2xl px-3 py-2 text-left text-sm transition-all duration-200 hover:-translate-y-0.5",
-        selected
-          ? "bg-gradient-to-r from-theme-primary/30 to-theme-secondary/30 ring-2 ring-theme-primary"
-          : "bg-theme-raised hover:bg-theme-border",
-        toy.toy_connected ? "text-theme-text" : "text-theme-muted",
-      )}
-    >
-      {toy.toy_connected ? (
-        <ThemeIcon className="h-4 w-4 shrink-0 text-theme-primary group-hover:animate-wiggle" />
-      ) : (
-        <Moon className="h-4 w-4 shrink-0 text-theme-muted" />
-      )}
-      <span className="min-w-0 flex-1 truncate">{toy.toy_name}</span>
-      <PowerLabel power={toy.toy_power} />
-    </button>
-  );
-}
-
-/** A page without items */
-function useNoItems(): ExtensionItem[] {
-  return [];
-}
-
-/** A page without a state on its row */
-function useNoStatus(): ExtensionPageStatus {
-  return {};
-}
-
-const NOTE_TONE: Record<NoteTone, string> = {
-  success: "text-theme-success",
-  warning: "text-theme-warning",
-  danger: "text-theme-danger",
-};
-
-/** A row's note at its end, coloured by its tone */
-function RowNote({ note, tone }: { note?: string; tone?: NoteTone }) {
-  if (!note) return null;
-  return (
-    <span
-      className={cn(
-        "shrink-0 text-xs",
-        tone ? NOTE_TONE[tone] : "text-theme-muted",
-      )}
-    >
-      {note}
-    </span>
-  );
-}
-
-/**
- * A device-list page: an optional group title like the toys' (with the
- * number of items), then a card holding the page's row and its items
- */
-function DevicePageGroup({
-  page,
-  selectedItem,
-  onOpen,
-}: {
-  page: ExtensionPage;
-  /** undefined: this page isn't open; null: the page itself is */
-  selectedItem: string | null | undefined;
-  onOpen: (item: string | null) => void;
-}) {
-  const useItems = page.useItems ?? useNoItems;
-  const useStatus = page.useStatus ?? useNoStatus;
-  const items = useItems();
-  const status = useStatus();
-  const ItemIcon = page.ItemIcon ?? page.Icon;
-  return (
-    <div className="flex flex-col gap-1.5">
-      {page.group && (
-        <div className="flex items-center justify-between px-1 text-[0.7rem] font-semibold uppercase tracking-wider text-theme-muted">
-          <span>{page.group}</span>
-          <span>{items.length}</span>
-        </div>
-      )}
-      <div className="flex flex-col gap-1 rounded-2xl border border-theme-border/60 bg-theme-surface p-1">
-        <DeviceRow
-          selected={selectedItem === null}
-          onClick={() => onOpen(null)}
-          className="font-semibold"
-        >
-          <page.Icon className="h-4 w-4 shrink-0 text-theme-primary" />
-          <span className="min-w-0 flex-1 truncate">
-            {page.group ? (page.shortLabel ?? page.label) : page.label}
-          </span>
-          <RowNote note={status.note} tone={status.noteTone} />
-        </DeviceRow>
-        {items.map((item) => (
-          <DeviceRow
-            key={item.id}
-            selected={selectedItem === item.id}
-            onClick={() => onOpen(item.id)}
-            className="pl-5"
-          >
-            <ItemIcon className="h-3.5 w-3.5 shrink-0 text-theme-secondary" />
-            <span className="min-w-0 flex-1 truncate">{item.label}</span>
-            <RowNote note={item.note} tone={item.noteTone} />
-          </DeviceRow>
+            onOpen={(item) => onToggleExtensionPage(page.id, item)}
+          />
         ))}
       </div>
+
+      <div className="shrink-0 border-t border-theme-border/60 py-1.5">
+        {navPages.map((page) => (
+          <NavRow
+            key={page.id}
+            label={page.label}
+            Icon={page.Icon}
+            collapsed={collapsed}
+            tipSide={tipSide}
+            selected={selectedExtension?.id == page.id}
+            onClick={() => onToggleExtensionPage(page.id)}
+          />
+        ))}
+        <NavRow
+          label="Diagnostics"
+          tip="Live values from VRChat"
+          Icon={Activity}
+          collapsed={collapsed}
+          tipSide={tipSide}
+          selected={diagnosticsSelected}
+          onClick={onToggleDiagnostics}
+        />
+        <NavRow
+          label="Settings"
+          tip={canUpdate ? "An update is ready" : undefined}
+          Icon={Settings}
+          collapsed={collapsed}
+          tipSide={tipSide}
+          selected={configSelected}
+          onClick={onToggleConfig}
+          light={canUpdate}
+        />
+      </div>
+
+      {!collapsed && (
+        <div className="flex shrink-0 items-center gap-3 px-3.5 pb-3 pt-1">
+          <ExternalLogo
+            src={VrchatLogo}
+            tooltip={TOOLTIP.VrChatGroup}
+            className="h-4"
+          />
+          <ExternalLogo
+            src={DiscordLogo}
+            tooltip={TOOLTIP.Discord}
+            className="h-4"
+          />
+          <ExternalLogo
+            src={GithubLogo}
+            tooltip={TOOLTIP.Github}
+            className="h-4"
+          />
+        </div>
+      )}
+    </nav>
+  );
+}
+
+function GroupHeading({
+  children,
+  count,
+}: {
+  children: ReactNode;
+  count?: number;
+}) {
+  return (
+    <div className="flex shrink-0 items-center justify-between px-3.5 pb-1 pt-3 text-[11px] font-bold uppercase tracking-[0.08em] text-theme-muted">
+      <span>{children}</span>
+      {count != null && <span>{count}</span>}
     </div>
   );
 }
 
-/** A row in a device page's card, styled like a toy row */
-function DeviceRow({
-  selected,
-  onClick,
-  className,
-  children,
-}: {
-  selected: boolean;
-  onClick: () => void;
-  className?: string;
-  children: ReactNode;
-}) {
+/**
+ * Power and stop, as one band carved into the sidebar (styles in
+ * index.css, .control-band). Power: a ring that sweeps round and glows
+ * green while on; part of it turns, amber, while reconnecting. Stop: a
+ * square in a red ring; pressed, a ripple, then it glows red with ▶ until
+ * resumed, and power can't be pressed meanwhile.
+ */
+function ControlBand({ stacked }: { stacked: boolean }) {
+  const {
+    isEnabled,
+    isReconnecting,
+    toggleIsEnabled,
+    isPanicked,
+    panicStop,
+    resumeFromPanic,
+  } = useCoreEventContext();
+  const [pressed, setPressed] = useState(0);
+  const side = stacked ? "right" : "bottom";
+  const powerTip = isReconnecting
+    ? "Reconnecting…"
+    : isPanicked
+      ? "Resume the toys first"
+      : isEnabled
+        ? "VibeCheck is on: click to turn off"
+        : "VibeCheck is off: click to turn on";
+  const stopTip = isPanicked
+    ? "All toys are stopped: click to resume"
+    : `Stop all toys (${PANIC_HOTKEY})`;
+
   return (
-    <button
-      onClick={onClick}
-      aria-pressed={selected}
-      className={cn(
-        "group flex items-center gap-2 rounded-xl px-3 py-1.5 text-left text-sm text-theme-text transition-all duration-200",
-        selected
-          ? "bg-gradient-to-r from-theme-primary/30 to-theme-secondary/30 ring-2 ring-theme-primary"
-          : "hover:bg-theme-raised",
-        className,
-      )}
-    >
-      {children}
-    </button>
+    <div className={cn("control-band", stacked && "is-stacked")}>
+      <button
+        type="button"
+        onClick={toggleIsEnabled}
+        disabled={isReconnecting || isPanicked}
+        aria-busy={isReconnecting}
+        aria-pressed={isEnabled}
+        aria-label={isEnabled ? "Turn VibeCheck off" : "Turn VibeCheck on"}
+        {...tipAttrs(powerTip, { side })}
+        className={cn(
+          "band-half band-power",
+          isEnabled && !isReconnecting && "is-on",
+          isReconnecting && "is-busy",
+          isPanicked && "is-locked",
+        )}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle className="ring" cx="12" cy="12" r="11" />
+          <circle className="arc" cx="12" cy="12" r="11" />
+          <path className="glyph" d="M12 6.5v5.5" />
+          <path className="glyph" d="M8.2 8.6a5.2 5.2 0 1 0 7.6 0" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setPressed((n) => n + 1);
+          if (isPanicked) resumeFromPanic();
+          else panicStop();
+        }}
+        aria-label={isPanicked ? "Resume toys" : "Stop all toys"}
+        aria-pressed={isPanicked}
+        {...tipAttrs(stopTip, { side })}
+        className={cn(
+          "band-half band-stop",
+          isPanicked && "is-stopped",
+          pressed > 0 && "is-pressed",
+        )}
+      >
+        {/* A new ripple for each press */}
+        <span key={pressed} className="ripple" />
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle className="ring" cx="12" cy="12" r="11" />
+          <rect
+            className="square"
+            x="7.6"
+            y="7.6"
+            width="8.8"
+            height="8.8"
+            rx="1.6"
+          />
+          <path className="resume" d="M10 7.6v8.8l7-4.4z" />
+        </svg>
+      </button>
+    </div>
   );
 }
 
-/** Collapsed toy: icon button, battery as a coloured dot, details in tooltip */
-function ToyIconButton({
+/** The classes of a sidebar row: selected rows get a line on their left */
+function rowClass(selected: boolean, collapsed: boolean) {
+  return cn(
+    "group flex w-full shrink-0 items-center border-l-2 text-left text-sm transition-colors",
+    collapsed ? "h-11 justify-center" : "gap-2 py-1.5 pl-3 pr-3.5",
+    selected
+      ? "border-theme-primary bg-theme-primary/10 text-theme-text"
+      : "border-transparent text-theme-text hover:bg-theme-text/[0.04]",
+  );
+}
+
+function ToyRow({
   toy,
   selected,
+  collapsed,
   onClick,
 }: {
   toy: FeVCToy;
   selected: boolean;
+  collapsed: boolean;
   onClick: () => void;
 }) {
   const { colors } = useTheme().theme;
@@ -745,40 +350,61 @@ function ToyIconButton({
         : power === "Pending"
           ? "battery pending"
           : "offline";
+  const light = (
+    <span
+      className={cn(
+        "h-[7px] w-[7px] shrink-0 rounded-full",
+        toy.toy_connected ? "bg-theme-success" : "bg-theme-border",
+      )}
+    />
+  );
 
-  return (
-    <Tooltip text={`${toy.toy_name} · ${powerText}`} side="right">
+  if (collapsed) {
+    return (
       <button
         onClick={onClick}
         aria-pressed={selected}
         aria-label={toy.toy_name}
-        className={cn(
-          ICON_SQUARE,
-          "group relative",
-          selected
-            ? "bg-gradient-to-br from-theme-primary/30 to-theme-secondary/30 ring-2 ring-theme-primary"
-            : "bg-theme-raised hover:bg-theme-border",
-        )}
+        {...tipAttrs(powerText, { title: toy.toy_name, side: "right" })}
+        className={cn(rowClass(selected, true), "relative")}
       >
-        {toy.toy_connected ? (
-          <ThemeIcon className="h-5 w-5 text-theme-primary group-hover:animate-wiggle" />
-        ) : (
-          <Moon className="h-5 w-5 text-theme-muted" />
-        )}
+        <ThemeIcon
+          className={cn(
+            "h-5 w-5",
+            toy.toy_connected ? "text-theme-primary" : "text-theme-muted",
+          )}
+        />
         {battery !== null && (
           <span
-            className="absolute bottom-1 right-1 h-2 w-2 rounded-full ring-2 ring-theme-raised"
-            style={{
-              background: mix(colors.danger, colors.success, battery),
-            }}
+            className="absolute bottom-2 right-3.5 h-2 w-2 rounded-full ring-2 ring-theme-background"
+            style={{ background: mix(colors.danger, colors.success, battery) }}
           />
         )}
       </button>
-    </Tooltip>
+    );
+  }
+
+  return (
+    <button
+      onClick={onClick}
+      aria-pressed={selected}
+      className={rowClass(selected, false)}
+    >
+      {light}
+      <span
+        className={cn(
+          "min-w-0 flex-1 truncate",
+          !toy.toy_connected && "text-theme-muted",
+        )}
+      >
+        {toy.toy_name}
+      </span>
+      <PowerLabel power={toy.toy_power} />
+    </button>
   );
 }
 
-/** Battery percentage (coloured like the battery icon) or a short state */
+/** Battery percentage (coloured from red to green) or a short state */
 function PowerLabel({ power }: { power: ToyPower }) {
   const { colors } = useTheme().theme;
   if (power === "Offline") {
@@ -800,285 +426,261 @@ function PowerLabel({ power }: { power: ToyPower }) {
   );
 }
 
-function EmptyToyList() {
-  const themeText = useTheme().theme.text;
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2 px-2 py-6 text-center">
-      <ThemeIcon className="h-6 w-6 text-theme-muted" />
-      <div className="text-sm text-theme-text">No toys yet</div>
-      <div className="text-xs text-theme-muted">
-        Use &ldquo;{themeText.scanButton}&rdquo; above to find some
-      </div>
+/** Seconds left in a scan of `seconds` (null: not scanning, or no limit) */
+function useScanLeft(isScanning: boolean, seconds: number) {
+  const [left, setLeft] = useState<number | null>(null);
+  useEffect(() => {
+    if (!isScanning || seconds <= 0) {
+      setLeft(null);
+      return;
+    }
+    const end = Date.now() + seconds * 1000;
+    const tick = () =>
+      setLeft(Math.max(0, Math.ceil((end - Date.now()) / 1000)));
+    tick();
+    const timer = window.setInterval(tick, 500);
+    return () => window.clearInterval(timer);
+  }, [isScanning, seconds]);
+  return left;
+}
+
+/**
+ * Find toys: a full-width button under the toys. While searching, a
+ * spinner, the seconds left and a line that empties over the scan's
+ * length (or pulses when it has none); clicking again stops.
+ */
+function FindToys({ collapsed }: { collapsed: boolean }) {
+  const { isScanning, toggleScan, config } = useCoreEventContext();
+  const seconds = config?.scan_length ?? 30;
+  const left = useScanLeft(isScanning, seconds);
+  const text = useTheme().theme.text;
+
+  const progress = (
+    <div className="mx-2.5 mb-1 h-0.5 shrink-0 overflow-hidden rounded-full bg-theme-border/50">
+      {/* Mounted for each scan, so it restarts */}
+      {seconds > 0 ? (
+        <div
+          className="h-full animate-scan-progress rounded-full bg-theme-primary"
+          style={{ animationDuration: `${seconds}s` }}
+        />
+      ) : (
+        <div className="h-full w-full animate-pulse rounded-full bg-theme-primary" />
+      )}
     </div>
+  );
+  const icon = isScanning ? (
+    <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-theme-primary/30 border-t-theme-primary" />
+  ) : (
+    <Search className="h-4 w-4 shrink-0" />
+  );
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={toggleScan}
+        aria-label={isScanning ? "Stop searching" : text.scanButton}
+        {...(collapsed
+          ? tipAttrs(isScanning ? `${text.scanning}…` : text.scanButton, {
+              side: "right",
+            })
+          : isScanning
+            ? tipAttrs("Click to stop")
+            : {})}
+        className={cn(
+          "mt-1.5 flex shrink-0 items-center rounded-md border border-theme-primary/45 bg-theme-primary/10 text-sm font-semibold text-theme-text transition-colors hover:bg-theme-primary/20",
+          collapsed ? "mx-2 h-9 justify-center" : "mx-2.5 gap-2 px-2.5 py-1.5",
+        )}
+      >
+        {icon}
+        {!collapsed && (
+          <>
+            <span className="truncate">
+              {isScanning ? text.scanning : text.scanButton}
+            </span>
+            {left != null && (
+              <span className="ml-auto text-xs font-normal tabular-nums text-theme-muted">
+                {left} s
+              </span>
+            )}
+          </>
+        )}
+      </button>
+      <div className="h-1.5 shrink-0" />
+      {/* Only while searching: at rest it would read as a divider */}
+      {isScanning && progress}
+    </>
+  );
+}
+
+/** A page without items */
+function useNoItems(): ExtensionItem[] {
+  return [];
+}
+
+/** A page without a state on its row */
+function useNoStatus(): ExtensionPageStatus {
+  return {};
+}
+
+const NOTE_TONE: Record<NoteTone, string> = {
+  success: "text-theme-success",
+  warning: "text-theme-warning",
+  danger: "text-theme-danger",
+};
+
+const LIGHT_TONE: Record<NoteTone, string> = {
+  success: "bg-theme-success status-light-live",
+  warning: "bg-theme-warning",
+  danger: "bg-theme-danger",
+};
+
+/** A device row's light, as a toy row's: its note's colour, grey without */
+function NoteLight({ tone }: { tone?: NoteTone }) {
+  return (
+    <span
+      className={cn(
+        "h-[7px] w-[7px] shrink-0 rounded-full",
+        tone ? LIGHT_TONE[tone] : "bg-theme-border",
+      )}
+    />
+  );
+}
+
+/** A row's note at its end, coloured by its tone */
+function RowNote({ note, tone }: { note?: string; tone?: NoteTone }) {
+  if (!note) return null;
+  return (
+    <span
+      className={cn(
+        "shrink-0 text-xs",
+        tone ? NOTE_TONE[tone] : "text-theme-muted",
+      )}
+    >
+      {note}
+    </span>
   );
 }
 
 /**
- * C: scan button with a bar that empties over the scan's length, or pulses
- * when scanning until stopped
+ * A device-list page: its group heading (if it has one), the page's row,
+ * and its items as rows under it
  */
-function ToyListHeader({ collapsed }: { collapsed: boolean }) {
-  const { isScanning, toggleScan, config } = useCoreEventContext();
-  const scanSeconds = config?.scan_length ?? 30;
-  const themeText = useTheme().theme.text;
-
-  const progress = (
-    <div
-      className={cn(
-        "h-1 overflow-hidden rounded-full bg-theme-border/50",
-        collapsed ? "mt-1.5 w-11" : "mt-2 w-full",
-      )}
-    >
-      {/* Mounted only while scanning, so the animation restarts each scan */}
-      {isScanning &&
-        (scanSeconds > 0 ? (
-          <div
-            className="h-full animate-scan-progress rounded-full bg-theme-primary"
-            style={{ animationDuration: `${scanSeconds}s` }}
-          />
-        ) : (
-          <div className="h-full w-full animate-pulse rounded-full bg-theme-primary" />
-        ))}
-    </div>
-  );
-
-  if (collapsed) {
-    return (
-      <div className="flex shrink-0 flex-col items-center px-2 pt-2">
-        <Tooltip
-          text={isScanning ? `${themeText.scanning}…` : themeText.scanButton}
-          side="right"
-        >
-          <Button
-            onClick={toggleScan}
-            aria-label={isScanning ? "Stop scanning" : themeText.scanButton}
-            className={cn(ICON_SQUARE, "m-0 px-0 py-0")}
-          >
-            <Search className={cn("h-5 w-5", isScanning && "animate-pulse")} />
-          </Button>
-        </Tooltip>
-        {progress}
-      </div>
-    );
-  }
-
-  return (
-    <div className="shrink-0 px-3 pt-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-theme-text">Toys</span>
-        <Tooltip
-          text={isScanning ? "Stop scanning" : "Search for Bluetooth toys"}
-        >
-          <Button
-            onClick={toggleScan}
-            className="m-0 flex min-w-0 items-center gap-1.5 px-3 py-0.5 text-sm"
-          >
-            {isScanning ? (
-              <>
-                <span className="truncate">{themeText.scanning}</span>
-                <Loading />
-              </>
-            ) : (
-              <>
-                <Search className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{themeText.scanButton}</span>
-              </>
-            )}
-          </Button>
-        </Tooltip>
-      </div>
-      {progress}
-    </div>
-  );
-}
-
-const DIAGNOSTICS_TOOLTIP = "Diagnostics: live values from VRChat";
-
-type ToolButtonProps = {
-  label: string;
-  tooltip: string;
-  Icon: ComponentType<{ className?: string }>;
-  selected: boolean;
-  onClick: () => void;
-};
-
-/** A tool in the collapsed bar: Diagnostics or an extension's page */
-function NavSquareButton({
-  label,
-  tooltip,
-  Icon,
-  selected,
-  onClick,
-}: ToolButtonProps) {
-  return (
-    <Tooltip text={tooltip} side="right">
-      <button
-        onClick={onClick}
-        aria-pressed={selected}
-        aria-label={label}
-        className={cn(
-          ICON_SQUARE,
-          "group",
-          selected
-            ? "bg-gradient-to-br from-theme-primary/30 to-theme-secondary/30 ring-2 ring-theme-primary"
-            : "bg-theme-raised hover:bg-theme-border",
-        )}
-      >
-        <Icon
-          className={cn(
-            "h-5 w-5",
-            selected ? "text-theme-primary" : "text-theme-secondary",
-          )}
-        />
-      </button>
-    </Tooltip>
-  );
-}
-
-/** Diagnostics in the full sidebar: a square beside Settings */
-function DiagnosticsSquare({
-  selected,
-  onClick,
-}: {
-  selected: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <Tooltip text={DIAGNOSTICS_TOOLTIP} side="top">
-      <button
-        onClick={onClick}
-        aria-pressed={selected}
-        aria-label="Diagnostics"
-        className={cn(
-          "group flex w-11 shrink-0 items-center justify-center rounded-2xl border transition-all duration-200",
-          selected
-            ? "border-theme-primary bg-gradient-to-r from-theme-primary/25 to-theme-secondary/25"
-            : "border-theme-border/60 bg-theme-surface hover:border-theme-secondary",
-        )}
-      >
-        <Activity
-          className={cn(
-            "h-5 w-5",
-            selected ? "text-theme-primary" : "text-theme-secondary",
-          )}
-        />
-      </button>
-    </Tooltip>
-  );
-}
-
-/** A tool in the full sidebar's tools row: an icon over a short label; the
- * tiles share the row's width equally */
-function ToolTile({
-  label,
-  tooltip,
-  Icon,
-  selected,
-  onClick,
-}: ToolButtonProps) {
-  return (
-    <Tooltip text={tooltip} side="top">
-      <button
-        onClick={onClick}
-        aria-pressed={selected}
-        aria-label={label}
-        className={cn(
-          "group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl border px-1 py-2 transition-all duration-200",
-          selected
-            ? "border-theme-primary bg-gradient-to-r from-theme-primary/25 to-theme-secondary/25"
-            : "border-theme-border/60 bg-theme-surface hover:border-theme-secondary",
-        )}
-      >
-        <Icon
-          className={cn(
-            "h-5 w-5 shrink-0",
-            selected ? "text-theme-primary" : "text-theme-secondary",
-          )}
-        />
-        <span
-          className={cn(
-            "w-full truncate text-center text-xs",
-            selected ? "text-theme-text" : "text-theme-muted",
-          )}
-        >
-          {label}
-        </span>
-      </button>
-    </Tooltip>
-  );
-}
-
-/** D: Settings as a labelled navigation row (an icon button when collapsed) */
-function SettingsRow({
-  selected,
-  canUpdate,
-  onClick,
+function DevicePageGroup({
+  page,
   collapsed,
+  selectedItem,
+  onOpen,
 }: {
-  selected: boolean;
-  canUpdate: boolean;
-  onClick: () => void;
+  page: ExtensionPage;
   collapsed: boolean;
+  /** undefined: this page isn't open; null: the page itself is */
+  selectedItem: string | null | undefined;
+  onOpen: (item: string | null) => void;
 }) {
-  const rowClass = cn(
-    "group flex shrink-0 items-center rounded-2xl border text-sm transition-all duration-200",
-    selected
-      ? "border-theme-primary bg-gradient-to-r from-theme-primary/25 to-theme-secondary/25 text-theme-text"
-      : "border-theme-border/60 bg-theme-surface text-theme-text hover:border-theme-secondary",
-  );
-  const gear = (
-    <Settings
-      className={cn(
-        "h-5 w-5 shrink-0 transition-transform duration-300",
-        selected
-          ? "rotate-45 text-theme-primary"
-          : "text-theme-secondary group-hover:rotate-45",
-      )}
-    />
-  );
+  const useItems = page.useItems ?? useNoItems;
+  const useStatus = page.useStatus ?? useNoStatus;
+  const items = useItems();
+  const status = useStatus();
 
   if (collapsed) {
     return (
-      <Tooltip
-        text={canUpdate ? "Settings · update available" : "Settings"}
-        side="right"
-      >
+      <>
+        <div className="mx-auto my-1.5 h-px w-8 shrink-0 bg-theme-border" />
         <button
-          onClick={onClick}
-          aria-pressed={selected}
-          aria-label="Settings"
-          // Same square and states as a collapsed toy button
-          className={cn(
-            ICON_SQUARE,
-            "group relative",
-            selected
-              ? "bg-gradient-to-br from-theme-primary/30 to-theme-secondary/30 ring-2 ring-theme-primary"
-              : "bg-theme-raised hover:bg-theme-border",
-          )}
+          onClick={() => onOpen(null)}
+          aria-pressed={selectedItem === null}
+          aria-label={page.label}
+          {...tipAttrs(status.note ?? page.label, {
+            title: page.label,
+            side: "right",
+          })}
+          className={rowClass(selectedItem === null, true)}
         >
-          {gear}
-          {canUpdate && (
-            <span className="absolute right-1.5 top-1.5 h-2 w-2 animate-pulse rounded-full bg-theme-success ring-2 ring-theme-raised" />
-          )}
+          <page.Icon className="h-5 w-5 text-theme-primary" />
         </button>
-      </Tooltip>
+      </>
     );
   }
 
+  return (
+    <>
+      {page.group && (
+        <GroupHeading count={items.length}>{page.group}</GroupHeading>
+      )}
+      <button
+        onClick={() => onOpen(null)}
+        aria-pressed={selectedItem === null}
+        className={rowClass(selectedItem === null, false)}
+      >
+        <NoteLight tone={status.noteTone} />
+        <span className="min-w-0 flex-1 truncate">
+          {page.group ? (page.shortLabel ?? page.label) : page.label}
+        </span>
+        <RowNote note={status.note} tone={status.noteTone} />
+      </button>
+      {items.map((item) => (
+        <button
+          key={item.id}
+          onClick={() => onOpen(item.id)}
+          aria-pressed={selectedItem === item.id}
+          className={cn(rowClass(selectedItem === item.id, false), "pl-7")}
+        >
+          <NoteLight tone={item.noteTone} />
+          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+          <RowNote note={item.note} tone={item.noteTone} />
+        </button>
+      ))}
+    </>
+  );
+}
+
+/** A page at the bottom: Diagnostics, Settings, or an extension's */
+function NavRow({
+  label,
+  tip,
+  Icon,
+  collapsed,
+  tipSide,
+  selected,
+  onClick,
+  light,
+}: {
+  label: string;
+  tip?: string;
+  Icon: ComponentType<{ className?: string }>;
+  collapsed: boolean;
+  tipSide?: "right";
+  selected: boolean;
+  onClick: () => void;
+  /** A small green light on its icon (e.g. an update is ready) */
+  light?: boolean;
+}) {
   return (
     <button
       onClick={onClick}
       aria-pressed={selected}
-      className={cn(rowClass, "min-w-0 flex-1 gap-2 px-3 py-2 text-left")}
+      aria-label={label}
+      {...(collapsed || tip
+        ? tipAttrs(tip ?? label, {
+            title: collapsed && tip ? label : undefined,
+            side: tipSide,
+          })
+        : {})}
+      className={rowClass(selected, collapsed)}
     >
-      {gear}
-      <span className="flex-1 font-semibold">Settings</span>
-      {canUpdate && (
-        <span className="flex items-center gap-1 rounded-full bg-theme-success/15 px-2 py-0.5 text-[0.7rem] font-semibold text-theme-success">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-theme-success" />
-          Update
-        </span>
-      )}
+      <span className="relative shrink-0">
+        <Icon
+          className={cn(
+            collapsed ? "h-5 w-5" : "h-4 w-4",
+            selected ? "text-theme-primary" : "text-theme-secondary",
+          )}
+        />
+        {light && (
+          <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-theme-success ring-2 ring-theme-background" />
+        )}
+      </span>
+      {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
     </button>
   );
 }
