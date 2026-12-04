@@ -18,7 +18,6 @@ import {
   Bluetooth,
   Check,
   ChevronDown,
-  Laptop,
   Link,
   Pencil,
   Smartphone,
@@ -163,9 +162,9 @@ export default function ToyConnection() {
           options={[
             {
               value: "Local",
-              label: "This computer",
-              Icon: Laptop,
-              tip: "This computer's Bluetooth",
+              label: "Bluetooth",
+              Icon: Bluetooth,
+              tip: "This computer's Bluetooth (and the Lovense USB dongle)",
             },
             {
               value: "Intiface",
