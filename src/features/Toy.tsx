@@ -99,6 +99,9 @@ export default function Toy({
   }
 
   const shortName = toy.toy_name.replace(/^Lovense /, "");
+  // Where the selected motor's on switch goes, at the end of the tabs (the
+  // form puts it there, as it keeps the motor's settings)
+  const [switchSlot, setSwitchSlot] = useState<HTMLDivElement | null>(null);
   const selected = toy.features[clampedIndex];
 
   return (
@@ -145,21 +148,24 @@ export default function Toy({
         </div>
       </div>
 
-      <div
-        role="tablist"
-        aria-label="Motors"
-        className="scrollbar flex shrink-0 select-none gap-1 overflow-x-auto border-b border-theme-border/60"
-      >
-        {toy.features.map((feature, i) => (
-          <FeatureTab
-            key={toyFeatureKey(toy, feature)}
-            feature={feature}
-            label={featureLabel(toy.features, i)}
-            level={live.motors.get(motorId(toy, feature))}
-            selected={i == clampedIndex}
-            onClick={() => setSelectedFeatureIndex(i)}
-          />
-        ))}
+      <div className="flex shrink-0 items-center gap-3 border-b border-theme-border/60">
+        <div
+          role="tablist"
+          aria-label="Motors"
+          className="scrollbar flex min-w-0 flex-1 select-none gap-1 overflow-x-auto"
+        >
+          {toy.features.map((feature, i) => (
+            <FeatureTab
+              key={toyFeatureKey(toy, feature)}
+              feature={feature}
+              label={featureLabel(toy.features, i)}
+              level={live.motors.get(motorId(toy, feature))}
+              selected={i == clampedIndex}
+              onClick={() => setSelectedFeatureIndex(i)}
+            />
+          ))}
+        </div>
+        <div ref={setSwitchSlot} className="flex shrink-0 items-center pr-4" />
       </div>
 
       <div className="scrollbar min-h-0 flex-1 overflow-y-auto pr-4">
@@ -178,6 +184,7 @@ export default function Toy({
               toy={toy}
               selectedIndex={clampedIndex}
               live={live}
+              switchSlot={switchSlot}
               advancedOpen={advancedOpen}
               onAdvancedOpenChange={setAdvancedOpen}
               key={`${toyFeatureKey(toy, selected)} ${reloads}`}

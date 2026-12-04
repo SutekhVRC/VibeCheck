@@ -13,9 +13,9 @@ import type { FeVCToy } from "@bindings/FeVCToy";
 import type { FeVCToyFeature } from "@bindings/FeVCToyFeature";
 import { Play } from "lucide-react";
 
-/** Tinted: the main action in the toy's title bar */
+/** As the toy's other title bar buttons (Toy settings, ⋯) */
 const triggerClass =
-  "grid h-8 w-8 place-items-center rounded-md border border-theme-primary/60 bg-theme-primary/15 text-theme-primary transition-colors hover:bg-theme-primary/25 disabled:cursor-not-allowed disabled:border-theme-border disabled:bg-transparent disabled:text-theme-muted";
+  "grid h-8 w-8 place-items-center rounded-md border border-transparent text-theme-muted transition-colors hover:border-theme-border hover:bg-theme-raised hover:text-theme-text data-[state=open]:border-theme-primary/60 data-[state=open]:bg-theme-primary/15 data-[state=open]:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent";
 
 /*
  * Test, in the toy's title bar, for the selected motor. Opens a small panel to run the

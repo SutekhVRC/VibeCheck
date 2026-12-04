@@ -33,7 +33,6 @@ import {
   MoveHorizontal,
   MoveVertical,
   Plus,
-  Power,
   SlidersHorizontal,
   Target,
   TrendingDown,
@@ -48,6 +47,7 @@ import {
   useContext,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { OSC, TOOLTIP } from "../data/constants";
 import { appExtensions, type FeatureSlotProps } from "../extensions";
@@ -92,6 +92,8 @@ type ToyFeatureFormProps = {
   selectedIndex: number;
   /** Live parameter values and motor levels */
   live: LiveValues;
+  /** Where its on switch goes (the end of the toy page's motor tabs) */
+  switchSlot: HTMLElement | null;
   /** Whether the advanced rows are shown (kept by the toy page) */
   advancedOpen: boolean;
   onAdvancedOpenChange: (open: boolean) => void;
@@ -101,6 +103,7 @@ export default function FeatureForm({
   toy,
   selectedIndex,
   live,
+  switchSlot,
   advancedOpen,
   onAdvancedOpenChange,
 }: ToyFeatureFormProps) {
@@ -172,6 +175,34 @@ export default function FeatureForm({
         live,
       }}
     >
+      {switchSlot &&
+        createPortal(
+          <label
+            className="flex cursor-pointer items-center gap-2 text-[13px] text-theme-muted"
+            {...tipAttrs(
+              feature.feature_enabled
+                ? "On: this motor follows its settings"
+                : "Off: this motor stays still",
+            )}
+          >
+            <span
+              className={
+                feature.feature_enabled ? "text-theme-text" : undefined
+              }
+            >
+              {feature.feature_enabled ? "On" : "Off"}
+            </span>
+            <Switch
+              size="small"
+              aria-label="Motor on"
+              checked={feature.feature_enabled}
+              onCheckedChange={(checked) =>
+                handleBool(checked, "feature_enabled")
+              }
+            />
+          </label>,
+          switchSlot,
+        )}
       <SettingsSection
         id="input"
         title="Input"
@@ -179,16 +210,6 @@ export default function FeatureForm({
         aside={<AvatarStatus />}
         body={
           <>
-            <SettingsRow icon={Power} label="On" tip={TOOLTIP.Enabled}>
-              <Switch
-                size="small"
-                aria-label="On"
-                checked={feature.feature_enabled}
-                onCheckedChange={(checked) =>
-                  handleBool(checked, "feature_enabled")
-                }
-              />
-            </SettingsRow>
             <Parameters />
             <InputProcessor />
             <InputFilter />
