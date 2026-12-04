@@ -443,3 +443,11 @@ html[data-corners="sharp"] .scrollbar::-webkit-scrollbar-thumb {
 .settings-block[hidden] {
   display: none !important;
 }
+
+/* Scrolls (wheel, drag, keys) without showing a scrollbar, e.g. tab rows */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

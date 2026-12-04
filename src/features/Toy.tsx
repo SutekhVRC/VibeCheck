@@ -152,7 +152,7 @@ export default function Toy({
         <div
           role="tablist"
           aria-label="Motors"
-          className="scrollbar flex min-w-0 flex-1 select-none gap-1 overflow-x-auto"
+          className="no-scrollbar flex min-w-0 flex-1 select-none gap-1 overflow-x-auto overflow-y-hidden"
         >
           {toy.features.map((feature, i) => (
             <FeatureTab
