@@ -161,7 +161,7 @@ export function Stepper<T>({
 const MARKS = [0, 25, 50, 75, 100];
 
 /**
- * A 0 to 1 level: a gradient slider with marks under it and the value in a
+ * A 0 to 1 level: a slider with marks under it and the value in a
  * pill beside it (click the pill to type one). `onChange` follows the
  * drag; `onCommit` saves when it ends.
  */
@@ -189,10 +189,10 @@ export function LevelSlider({
           aria-label={label}
           className="relative flex h-4 cursor-ew-resize touch-none select-none items-center"
         >
-          <SliderPrimitive.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-theme-border">
-            <SliderPrimitive.Range className="absolute h-full rounded-full bg-gradient-to-r from-theme-secondary to-theme-primary" />
+          <SliderPrimitive.Track className="relative h-1 grow overflow-hidden rounded-full bg-theme-border">
+            <SliderPrimitive.Range className="absolute h-full rounded-full bg-theme-primary" />
           </SliderPrimitive.Track>
-          <SliderPrimitive.Thumb className="block h-[18px] w-[18px] rounded-full bg-white shadow ring-[3px] ring-theme-primary/35 transition-[box-shadow,transform] hover:scale-110 hover:ring-theme-primary/50 focus:outline-none focus-visible:ring-theme-primary/70" />
+          <SliderPrimitive.Thumb className="block h-4 w-4 rounded-full border-2 border-theme-primary bg-theme-text shadow transition-[box-shadow,transform] hover:scale-110 hover:shadow-[0_0_0_4px_rgb(var(--theme-primary)/0.2)] focus:outline-none focus-visible:shadow-[0_0_0_4px_rgb(var(--theme-primary)/0.35)]" />
         </SliderPrimitive.Root>
         <div className="mt-1 flex justify-between px-[3px] text-[10px] tabular-nums text-theme-muted">
           {MARKS.map((m) => (
@@ -337,7 +337,7 @@ export function NumberStepper({
 }
 
 /**
- * A 0 to 1 range: one gradient slider with two handles, marks under it,
+ * A 0 to 1 range: one slider with two handles, marks under it,
  * and the range in a pill ("10–80%"). `onChange` follows the drag;
  * `onCommit` saves when it ends.
  */
@@ -353,7 +353,7 @@ export function RangeSlider({
   label: string;
 }) {
   const thumb =
-    "block h-[18px] w-[18px] rounded-full bg-white shadow ring-[3px] ring-theme-primary/35 transition-[box-shadow,transform] hover:scale-110 hover:ring-theme-primary/50 focus:outline-none focus-visible:ring-theme-primary/70";
+    "block h-4 w-4 rounded-full border-2 border-theme-primary bg-theme-text shadow transition-[box-shadow,transform] hover:scale-110 hover:shadow-[0_0_0_4px_rgb(var(--theme-primary)/0.2)] focus:outline-none focus-visible:shadow-[0_0_0_4px_rgb(var(--theme-primary)/0.35)]";
   const pct = (v: number) => Math.round(v * 100);
   return (
     <div className="flex items-center gap-3">
@@ -369,8 +369,8 @@ export function RangeSlider({
           aria-label={label}
           className="relative flex h-4 cursor-ew-resize touch-none select-none items-center"
         >
-          <SliderPrimitive.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-theme-border">
-            <SliderPrimitive.Range className="absolute h-full rounded-full bg-gradient-to-r from-theme-secondary to-theme-primary" />
+          <SliderPrimitive.Track className="relative h-1 grow overflow-hidden rounded-full bg-theme-border">
+            <SliderPrimitive.Range className="absolute h-full rounded-full bg-theme-primary" />
           </SliderPrimitive.Track>
           <SliderPrimitive.Thumb
             aria-label={`${label} minimum`}

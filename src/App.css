@@ -11,9 +11,10 @@
   -webkit-text-fill-color: transparent;
 }
 
+/* Scrollbars: a thin quiet thumb, a little brighter under the pointer */
 .scrollbar::-webkit-scrollbar {
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.625rem;
+  height: 0.625rem;
 }
 
 .scrollbar::-webkit-scrollbar-track {
@@ -21,12 +22,15 @@
 }
 
 .scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(
-    180deg,
-    rgb(var(--theme-primary)),
-    rgb(var(--theme-secondary))
-  );
+  background: rgb(var(--theme-border));
+  background-clip: padding-box;
+  border: 3px solid transparent;
   border-radius: 100vh;
+}
+
+.scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--theme-muted) / 0.7);
+  background-clip: padding-box;
 }
 
 .scrollbar::-webkit-scrollbar-corner {

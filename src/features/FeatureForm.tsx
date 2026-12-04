@@ -667,7 +667,7 @@ function LiveValue({ value }: { value: number | undefined }) {
     >
       <span className="h-1 flex-1 overflow-hidden rounded-full bg-theme-border/60">
         <span
-          className="block h-full rounded-full bg-gradient-to-r from-theme-secondary to-theme-primary transition-[width] duration-100"
+          className="block h-full rounded-full bg-theme-primary transition-[width] duration-100"
           style={{ width: `${level * 100}%` }}
         />
       </span>

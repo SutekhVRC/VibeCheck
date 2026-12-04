@@ -2,9 +2,9 @@ import { ButtonHTMLAttributes, forwardRef } from "react";
 import { cn } from "../lib/utils";
 
 const variants = {
-  // The one main action on a screen: accent gradient
+  // The one main action on a screen: tinted with the accent
   primary:
-    "bg-gradient-to-r from-theme-primary to-theme-secondary text-theme-on-accent shadow-theme-button hover:brightness-110 disabled:from-theme-raised disabled:to-theme-raised",
+    "border border-theme-primary/60 bg-theme-primary/15 text-theme-primary hover:bg-theme-primary/25 disabled:border-theme-border disabled:bg-theme-raised disabled:hover:bg-theme-raised",
   // Everything else: outlined, quieter
   secondary:
     "border border-theme-border bg-theme-raised text-theme-text hover:border-theme-secondary hover:text-theme-secondary disabled:hover:border-theme-border",

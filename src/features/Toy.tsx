@@ -428,7 +428,7 @@ function FeatureTab({
       {/* Its level, live */}
       <span className="absolute inset-x-3 bottom-[5px] h-[2px] overflow-hidden rounded-full bg-theme-border/40">
         <span
-          className="block h-full rounded-full bg-gradient-to-r from-theme-secondary to-theme-primary transition-[width] duration-100"
+          className="block h-full rounded-full bg-theme-primary transition-[width] duration-100"
           style={{ width: `${(level ?? 0) * 100}%` }}
         />
       </span>

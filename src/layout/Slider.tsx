@@ -15,7 +15,7 @@ export default function Slider(
   const [hover, setHover] = useState(false);
   const first = props.value?.at(0);
   const second = props.value?.at(1);
-  const color = props?.accent && "from-theme-success to-theme-info";
+  const color = props?.accent && "bg-theme-success";
   const thumbClass = cn(
     "block h-4 w-4 rounded-full border-2 bg-theme-text shadow transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/50",
     props.disabled
@@ -38,7 +38,7 @@ export default function Slider(
       <SliderPrimitive.Track className="relative flex h-2 flex-grow rounded-full bg-theme-background outline outline-1 outline-theme-border">
         <SliderPrimitive.Range
           className={cn(
-            "absolute h-full rounded-full bg-gradient-to-r from-theme-primary to-theme-secondary transition-all data-[disabled]:from-theme-border data-[disabled]:to-theme-border",
+            "absolute h-full rounded-full bg-theme-primary transition-all data-[disabled]:bg-theme-border",
             color,
           )}
         />
