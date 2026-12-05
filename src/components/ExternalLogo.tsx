@@ -1,9 +1,10 @@
+import { tipAttrs } from "@/components/HoverTips";
 import { errorText } from "@/lib/errors";
+import { cn } from "@/lib/utils";
 import { ObjectValues } from "@/utils";
 import { invoke } from "@tauri-apps/api/core";
 import { toast } from "sonner";
 import { INVOKE, TOOLTIP } from "../data/constants";
-import Tooltip from "../layout/Tooltip";
 
 type ExternalLogoProps = {
   src: string;
@@ -11,6 +12,7 @@ type ExternalLogoProps = {
   className?: string;
 };
 
+/** A link out (Discord, the VRChat group, GitHub) as its logo */
 export default function ExternalLogo({
   src,
   tooltip,
@@ -24,12 +26,21 @@ export default function ExternalLogo({
     }
   }
   return (
-    <Tooltip text={tooltip.text}>
+    <button
+      type="button"
+      onClick={openBrowser}
+      aria-label={tooltip.text}
+      {...tipAttrs(tooltip.text)}
+      className="grid h-7 w-7 place-items-center rounded-md transition-colors hover:bg-theme-raised"
+    >
       <img
-        className={`${className} cursor-pointer opacity-80 transition-opacity hover:opacity-100`}
+        alt=""
+        className={cn(
+          className,
+          "opacity-60 transition-opacity [button:hover_&]:opacity-100",
+        )}
         src={src}
-        onClick={openBrowser}
       />
-    </Tooltip>
+    </button>
   );
 }

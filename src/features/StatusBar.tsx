@@ -1,3 +1,4 @@
+import ExternalLogo from "@/components/ExternalLogo";
 import { tipAttrs } from "@/components/HoverTips";
 import {
   Popover,
@@ -17,6 +18,10 @@ import { cn } from "@/lib/utils";
 import type { FeVCToy } from "@bindings/FeVCToy";
 import { Info, RadioTower, Vibrate } from "lucide-react";
 import { useState } from "react";
+import DiscordLogo from "../assets/discord-mark-white.svg";
+import GithubLogo from "../assets/GitHub-Mark-Light-64px.png";
+import VrchatLogo from "../assets/vrchat-192x192.png";
+import { TOOLTIP } from "../data/constants";
 
 /*
  * The status bar along the bottom of the window: how things are, as icons
@@ -26,8 +31,9 @@ import { useState } from "react";
  * what you set; this shows how it's going.
  *
  * Saved first (a tick that draws itself on each save), then VRChat, toys,
- * anything an app built on VibeCheck adds (AppExtensions.statusItems),
- * and About on the right.
+ * anything an app built on VibeCheck adds (AppExtensions.statusItems);
+ * on the right the community links (VRChat group, Discord, GitHub) and
+ * About.
  */
 
 type Props = {
@@ -70,6 +76,19 @@ export default function StatusBar({
         <ExtensionStatus key={item.id} useItem={item.useItem} nav={nav} />
       ))}
       <span className="ml-auto" />
+      {/* The community: the VRChat group, Discord, GitHub */}
+      <ExternalLogo
+        src={VrchatLogo}
+        tooltip={TOOLTIP.VrChatGroup}
+        className="h-4"
+      />
+      <ExternalLogo
+        src={DiscordLogo}
+        tooltip={TOOLTIP.Discord}
+        className="h-3.5"
+      />
+      <ExternalLogo src={GithubLogo} tooltip={TOOLTIP.Github} className="h-4" />
+      <span className="mx-1.5 h-4 w-px bg-theme-border/60" />
       <StatusIcon item={about} />
     </footer>
   );
