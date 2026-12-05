@@ -305,12 +305,12 @@ function useVrchatItem(nav: StatusBarNav): StatusBarItemState {
   };
 }
 
-/** Toys: how many are connected, and any offline */
+/** Toys: green while any is connected; how many, and any offline */
 function useToysItem(toys: FeVCToy[]): StatusBarItemState {
   const online = toys.filter((t) => t.toy_connected);
   const offline = toys.length - online.length;
-  const light: StatusLight =
-    toys.length === 0 ? "off" : offline > 0 ? "partial" : "ok";
+  // Green with any toy connected: people keep toys they don't use at once
+  const light: StatusLight = online.length > 0 ? "ok" : "off";
   const tip =
     toys.length === 0
       ? "No toys yet"
