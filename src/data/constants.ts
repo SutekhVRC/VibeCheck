@@ -171,7 +171,7 @@ export const TOOLTIP = {
     link: "",
   },
   AdvancedFeature: {
-    text: "Expand the Advanced section of feature settings (idle speed, flip input, smoothing) by default",
+    text: "Open each motor's More (idle speed, flip input, smoothing) by default",
     link: "",
   },
   ToyUpdateRate: {

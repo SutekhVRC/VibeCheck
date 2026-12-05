@@ -1,6 +1,17 @@
 import ExternalLogo from "@/components/ExternalLogo";
 import { tipAttrs } from "@/components/HoverTips";
 import {
+  AboutIcon,
+  StatusSearchingIcon,
+  StatusWaitingIcon,
+  ToysIcon,
+  VrchatIcon,
+} from "@/components/icons";
+import {
+  StatusIcon as StatusMarkIcon,
+  toyPowerStatus,
+} from "@/components/StatusIcon";
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -16,7 +27,6 @@ import type {
 import { useSaveStatus } from "@/lib/saveStatus";
 import { cn } from "@/lib/utils";
 import type { FeVCToy } from "@bindings/FeVCToy";
-import { Info, RadioTower, Vibrate } from "lucide-react";
 import { useState } from "react";
 import DiscordLogo from "../assets/discord-mark-white.svg";
 import GithubLogo from "../assets/GitHub-Mark-Light-64px.png";
@@ -155,9 +165,13 @@ function StatusIcon({ item }: { item: StatusBarItemState }) {
             className="flex justify-between gap-3 px-3 py-1 text-theme-muted"
           >
             <span>{row.label}</span>
-            <span className="truncate text-right text-theme-text">
-              {row.value}
-            </span>
+            {row.status ? (
+              <StatusMarkIcon {...row.status} />
+            ) : (
+              <span className="truncate text-right text-theme-text">
+                {row.value}
+              </span>
+            )}
           </div>
         ))}
         {item.link && (
@@ -250,26 +264,39 @@ function useVrchatItem(nav: StatusBarNav): StatusBarItemState {
   const automatic = net?.mode === "OscQuery";
   const rows = [
     { label: "Connection", value: automatic ? "Automatic" : "Manual" },
-    {
-      label: "Listening on",
-      value: automatic
-        ? net?.oscquery_port
-          ? `port ${net.oscquery_port}`
-          : "starting"
-        : (net?.bind ?? ""),
-    },
-    {
-      label: "Avatar",
-      value:
-        catalog.status === "Ready"
-          ? `${catalog.parameters.length} parameters`
-          : catalog.status === "Reading"
-            ? "reading"
-            : "not found",
-    },
+    automatic && !net?.oscquery_port
+      ? {
+          label: "Listening",
+          status: {
+            Icon: StatusWaitingIcon,
+            tone: "warning" as const,
+            tip: "Starting",
+          },
+        }
+      : {
+          label: "Listening",
+          value: automatic ? `port ${net?.oscquery_port}` : (net?.bind ?? ""),
+        },
+    catalog.status === "Ready"
+      ? { label: "Avatar", value: `${catalog.parameters.length} parameters` }
+      : {
+          label: "Avatar",
+          status:
+            catalog.status === "Reading"
+              ? {
+                  Icon: StatusWaitingIcon,
+                  tone: "warning" as const,
+                  tip: "Reading its parameters",
+                }
+              : {
+                  Icon: StatusSearchingIcon,
+                  tone: "muted" as const,
+                  tip: "Not found yet",
+                },
+        },
   ];
   return {
-    Icon: RadioTower,
+    Icon: VrchatIcon,
     light,
     tip,
     title: "VRChat",
@@ -278,29 +305,25 @@ function useVrchatItem(nav: StatusBarNav): StatusBarItemState {
   };
 }
 
-/** Toys: how many are connected, and any offline */
+/** Toys: green while any is connected; how many, and any offline */
 function useToysItem(toys: FeVCToy[]): StatusBarItemState {
   const online = toys.filter((t) => t.toy_connected);
   const offline = toys.length - online.length;
-  const light: StatusLight =
-    toys.length === 0 ? "off" : offline > 0 ? "partial" : "ok";
+  // Green with any toy connected: people keep toys they don't use at once
+  const light: StatusLight = online.length > 0 ? "ok" : "off";
   const tip =
     toys.length === 0
       ? "No toys yet"
       : `${online.length} connected${offline > 0 ? `, ${offline} offline` : ""}`;
-  const battery = (t: FeVCToy) => {
-    const p = t.toy_power;
-    if (!t.toy_connected) return "offline";
-    if (typeof p === "object") return `${Math.round(p.Battery * 100)}%`;
-    return p === "NoBattery" ? "no battery" : "connected";
-  };
+  const power = (t: FeVCToy) =>
+    toyPowerStatus(t.toy_connected ? t.toy_power : "Offline");
   return {
-    Icon: Vibrate,
+    Icon: ToysIcon,
     light,
     tip,
     title: "Toys",
     count: online.length > 0 ? online.length : undefined,
-    rows: toys.map((t) => ({ label: t.toy_name, value: battery(t) })),
+    rows: toys.map((t) => ({ label: t.toy_name, status: power(t) })),
   };
 }
 
@@ -312,11 +335,12 @@ function useAboutItem(
   nav: StatusBarNav,
 ): StatusBarItemState {
   return {
-    Icon: Info,
+    Icon: AboutIcon,
     light: canUpdate ? "partial" : "off",
     tip: canUpdate ? "An update is ready" : `Version ${version}`,
     title: appName,
-    rows: [{ label: "Version", value: version }],
+    // The version is the tip already, unless an update is ready
+    rows: canUpdate ? [{ label: "Version", value: version }] : undefined,
     link: {
       label: canUpdate ? "Update in Settings" : "Settings",
       onClick: nav.openSettings,

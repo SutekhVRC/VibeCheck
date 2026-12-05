@@ -1,3 +1,32 @@
+import {
+  AboutIcon,
+  AppearanceIcon,
+  AutomaticIcon,
+  ExpandAdvancedIcon,
+  GeneralIcon,
+  ListeningOnIcon,
+  LogFilesIcon,
+  ManualIcon,
+  MasterIntensityIcon,
+  MinimizeOnExitIcon,
+  NotificationsIcon,
+  OpenToySettingsIcon,
+  PortIcon,
+  ResetIcon,
+  ScanLengthIcon,
+  ScanOnDisconnectIcon,
+  SendingToIcon,
+  SettingsIcon,
+  StatusFoundIcon,
+  StatusHeldIcon,
+  StatusOffIcon,
+  StatusSearchingIcon,
+  ToysIcon,
+  TroubleshootingIcon,
+  TurnOnWhenScanningIcon,
+  VrchatIcon,
+} from "@/components/icons";
+import { StatusIcon } from "@/components/StatusIcon";
 import { errorCode, errorText } from "@/lib/errors";
 import { trackSave } from "@/lib/saveStatus";
 import type { FeOscData } from "@bindings/FeOscData";
@@ -5,36 +34,8 @@ import type { FeOscMode } from "@bindings/FeOscMode";
 import type { FeOscQueryStatus } from "@bindings/FeOscQueryStatus";
 import type { FeVibeCheckConfig } from "@bindings/FeVibeCheckConfig";
 import { invoke } from "@tauri-apps/api/core";
-import {
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  Bell,
-  FileText,
-  FolderOpen,
-  Gauge,
-  Glasses,
-  Hand,
-  Info,
-  LifeBuoy,
-  ListPlus,
-  Minimize2,
-  Palette,
-  PanelTop,
-  Plug,
-  Puzzle,
-  RadioTower,
-  RefreshCw,
-  RotateCcw,
-  Settings,
-  SlidersHorizontal,
-  Timer,
-  Undo2,
-  Unplug,
-  Vibrate,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
-import { FormEvent, useEffect, useState } from "react";
+import { FolderOpen, Puzzle } from "lucide-react";
+import { type ComponentType, FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   CopyValue,
@@ -109,31 +110,31 @@ type GeneralSettings = Pick<FeVibeCheckConfig, GeneralKey>;
 const GENERAL_TOGGLES: {
   key: GeneralKey;
   label: string;
-  Icon: LucideIcon;
+  Icon: ComponentType<{ className?: string }>;
   tooltip: (typeof TOOLTIP)[keyof typeof TOOLTIP];
 }[] = [
   {
     key: "minimize_on_exit",
     label: "Minimize on exit",
-    Icon: Minimize2,
+    Icon: MinimizeOnExitIcon,
     tooltip: TOOLTIP.MinimizeOnExit,
   },
   {
     key: "desktop_notifications",
-    label: "Desktop notifications",
-    Icon: Bell,
+    label: "Notifications",
+    Icon: NotificationsIcon,
     tooltip: TOOLTIP.DesktopNotifications,
   },
   {
     key: "show_toy_advanced",
-    label: "Open toy settings by default",
-    Icon: PanelTop,
+    label: "Toy settings open",
+    Icon: OpenToySettingsIcon,
     tooltip: TOOLTIP.AdvancedToy,
   },
   {
     key: "show_feature_advanced",
-    label: "Expand advanced feature options",
-    Icon: ListPlus,
+    label: "Advanced",
+    Icon: ExpandAdvancedIcon,
     tooltip: TOOLTIP.AdvancedFeature,
   },
 ];
@@ -213,8 +214,8 @@ function OscQueryRows({
   return (
     <>
       <SettingsRow
-        icon={ArrowDownToLine}
-        label="Listening on"
+        icon={ListeningOnIcon}
+        label="Listening"
         tip="VibeCheck's own port, on all network interfaces (reachable from your local network). VRChat finds it on its own and sends there, so it doesn't clash with other OSC apps."
         sub={
           status?.error
@@ -233,7 +234,7 @@ function OscQueryRows({
         )}
       </SettingsRow>
       <SettingsRow
-        icon={Glasses}
+        icon={VrchatIcon}
         label="VRChat"
         tip="Whether VRChat has been found over OSCQuery. If it doesn't send anything, turn OSC off and on again in VRChat's Action Menu, or use Manual."
         light={status?.vrchat ? "ok" : "off"}
@@ -243,26 +244,42 @@ function OscQueryRows({
             : "Is VRChat running with OSC on?"
         }
       >
-        <span
-          className={status?.vrchat ? "text-theme-success" : "text-theme-muted"}
-        >
-          {status?.vrchat ? "Found" : "Not found yet"}
-        </span>
+        {status?.vrchat ? (
+          <StatusIcon Icon={StatusFoundIcon} tone="success" tip="Found" />
+        ) : (
+          <StatusIcon
+            Icon={StatusSearchingIcon}
+            tone="warning"
+            tip="Not found yet"
+          />
+        )}
       </SettingsRow>
       <SettingsRow
-        icon={Plug}
+        icon={PortIcon}
         label="Port 9001"
         tip="VRChat's default port. VibeCheck holds it so VRChat's sends there don't fail."
-        sub={
-          !status?.advertising
-            ? undefined
-            : status.holding_default_port
-              ? "held by VibeCheck"
-              : status.default_port_let_go
-                ? "let go until VibeCheck restarts"
-                : "in use by another app"
-        }
       >
+        {status?.advertising && (
+          <StatusIcon
+            {...(status.holding_default_port
+              ? {
+                  Icon: StatusHeldIcon,
+                  tone: "success",
+                  tip: "Held by VibeCheck",
+                }
+              : status.default_port_let_go
+                ? {
+                    Icon: StatusOffIcon,
+                    tone: "muted",
+                    tip: "Let go until VibeCheck restarts",
+                  }
+                : {
+                    Icon: StatusOffIcon,
+                    tone: "warning",
+                    tip: "In use by another app",
+                  })}
+          />
+        )}
         {status?.advertising != null &&
           (status.holding_default_port || status.default_port_let_go) && (
             <Button
@@ -562,57 +579,59 @@ export default function Config({
     {
       id: "toys",
       title: "Toys",
-      Icon: Vibrate,
+      Icon: ToysIcon,
       body: (
         <>
           <SettingsRow
-            icon={Gauge}
-            label="Master intensity"
+            icon={MasterIntensityIcon}
+            label="Intensity"
             tip={TOOLTIP.MasterIntensity}
             sub="every toy, before it's sent"
-            keywords="strength power"
+            keywords="master strength power"
           >
             <LevelSlider
-              label="Master intensity"
+              label="Intensity"
               value={intensity}
               onChange={setIntensity}
               onCommit={saveIntensity}
             />
           </SettingsRow>
           <SettingsRow
-            icon={Timer}
-            label="Scan length"
+            icon={ScanLengthIcon}
+            label="Scan time"
             tip={TOOLTIP.ScanLength}
-            keywords="look for toys search"
+            keywords="scan length look for toys search"
           >
             <Stepper
-              label="Scan length"
+              label="Scan time"
               value={config.scan_length}
               options={scanLengthOptions(config.scan_length)}
               onChange={saveScanLength}
             />
           </SettingsRow>
           <SettingsRow
-            icon={Unplug}
-            label="Scan on disconnect"
+            icon={ScanOnDisconnectIcon}
+            label="Rescan"
             tip={TOOLTIP.ScanOnDisconnect}
+            keywords="scan on disconnect"
           >
             <Switch
               size="small"
-              aria-label="Scan on disconnect"
+              aria-label="Rescan"
               checked={general.scan_on_disconnect}
               onCheckedChange={(on) => saveToggle("scan_on_disconnect", on)}
             />
           </SettingsRow>
           {/* Frontend-only preference, saved on this device */}
           <SettingsRow
-            icon={Zap}
-            label="Turn on when scanning"
+            icon={TurnOnWhenScanningIcon}
+            label="Auto-on"
             tip={TOOLTIP.AutoEnableOnScan}
+            keywords="turn on when scanning"
           >
             <Switch
               size="small"
-              aria-label="Turn on when scanning"
+              aria-label="Auto-on"
               checked={autoEnableOnScan}
               onCheckedChange={setAutoEnableOnScan}
             />
@@ -625,12 +644,12 @@ export default function Config({
     {
       id: "vrchat",
       title: "VRChat",
-      Icon: RadioTower,
+      Icon: VrchatIcon,
       body: (
         // Apply submits the manual addresses; nothing else submits
         <form onSubmit={applyConnection} className="contents">
           <SettingsRow
-            icon={mode === "OscQuery" ? RefreshCw : Hand}
+            icon={mode === "OscQuery" ? AutomaticIcon : ManualIcon}
             label="Connect"
             tip={TOOLTIP.OscMode}
             light={osc.light}
@@ -646,13 +665,13 @@ export default function Config({
                 {
                   value: "OscQuery",
                   label: "Automatic",
-                  Icon: RefreshCw,
+                  Icon: AutomaticIcon,
                   tip: "VRChat finds VibeCheck (OSCQuery)",
                 },
                 {
                   value: "Manual",
                   label: "Manual",
-                  Icon: Hand,
+                  Icon: ManualIcon,
                   tip: "Set the addresses yourself",
                 },
               ]}
@@ -668,25 +687,25 @@ export default function Config({
           ) : (
             <>
               <SettingsRow
-                icon={ArrowDownToLine}
-                label="Listening on"
+                icon={ListeningOnIcon}
+                label="Listening"
                 tip={TOOLTIP.OSC_Bind}
-                keywords="bind address port"
+                keywords="listening on bind address port"
               >
                 <AddressInput
-                  name="Listening on"
+                  name="Listening"
                   value={draft.bind}
                   onChange={(bind) => setDraft((d) => ({ ...d, bind }))}
                 />
               </SettingsRow>
               <SettingsRow
-                icon={ArrowUpFromLine}
-                label="Sending to"
+                icon={SendingToIcon}
+                label="Sending"
                 tip={TOOLTIP.OSC_Remote}
-                keywords="remote address port"
+                keywords="sending to remote address port"
               >
                 <AddressInput
-                  name="Sending to"
+                  name="Sending"
                   value={draft.remote}
                   onChange={(remote) => setDraft((d) => ({ ...d, remote }))}
                 />
@@ -739,7 +758,7 @@ export default function Config({
     {
       id: "general",
       title: "General",
-      Icon: SlidersHorizontal,
+      Icon: GeneralIcon,
       body: GENERAL_TOGGLES.map(({ key, label, Icon, tooltip }) => (
         <SettingsRow key={key} icon={Icon} label={label} tip={tooltip}>
           <Switch
@@ -754,7 +773,7 @@ export default function Config({
     {
       id: "appearance",
       title: "Appearance",
-      Icon: Palette,
+      Icon: AppearanceIcon,
       body: (
         <SettingsBlock keywords="theme colours colors look">
           <ThemePicker />
@@ -764,11 +783,11 @@ export default function Config({
     {
       id: "troubleshooting",
       title: "Troubleshooting",
-      Icon: LifeBuoy,
+      Icon: TroubleshootingIcon,
       body: (
         <>
           <SettingsRow
-            icon={RotateCcw}
+            icon={ResetIcon}
             label="Reset VRChat OSC configs"
             tip="Deletes VRChat's saved avatar OSC files so they get regenerated."
             sub="if avatar parameters stop working"
@@ -778,7 +797,7 @@ export default function Config({
             </Button>
           </SettingsRow>
           <SettingsRow
-            icon={Undo2}
+            icon={ResetIcon}
             label="Reset VibeCheck settings"
             tip="Puts every setting on this page back to its default and turns VibeCheck off."
             sub="your toys' settings are kept"
@@ -794,8 +813,8 @@ export default function Config({
             </Button>
           </SettingsRow>
           <SettingsRow
-            icon={FileText}
-            label="Log files"
+            icon={LogFilesIcon}
+            label="Logs"
             tip={
               "Attach VibeCheck.log to bug reports (VibeCheck.old.log is the session before).\nYour home folder, computer name, IP and Bluetooth addresses and VRChat IDs are left out."
             }
@@ -816,11 +835,11 @@ export default function Config({
     {
       id: "about",
       title: "About",
-      Icon: Info,
+      Icon: AboutIcon,
       body: (
         <>
           <SettingsRow
-            icon={Info}
+            icon={AboutIcon}
             label={appName}
             sub={`Version ${version || "…"}`}
             light={updateStatus === "off" ? undefined : update.light}
@@ -845,5 +864,7 @@ export default function Config({
     },
   ];
 
-  return <SettingsPage title="Settings" Icon={Settings} sections={sections} />;
+  return (
+    <SettingsPage title="Settings" Icon={SettingsIcon} sections={sections} />
+  );
 }

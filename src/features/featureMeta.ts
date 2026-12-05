@@ -1,25 +1,25 @@
+import {
+  MotorConstrictIcon,
+  MotorInflateIcon,
+  MotorLinearIcon,
+  MotorOscillateIcon,
+  MotorPositionIcon,
+  MotorRotatorIcon,
+  MotorVibratorIcon,
+} from "@/components/icons";
+import type { VcIcon } from "@/components/icons/makeIcon";
 import type { FeVCFeatureType } from "@bindings/FeVCFeatureType";
 import type { FeVCToyFeature } from "@bindings/FeVCToyFeature";
-import {
-  AudioWaveform,
-  Crosshair,
-  type LucideIcon,
-  Maximize2,
-  Minimize2,
-  MoveVertical,
-  RotateCw,
-  Vibrate,
-} from "lucide-react";
 
 /** Icon for each kind of toy feature (motor) */
-export const featureIcons: Record<FeVCFeatureType, LucideIcon> = {
-  Vibrator: Vibrate,
-  Rotator: RotateCw,
-  Linear: MoveVertical,
-  Oscillate: AudioWaveform,
-  Constrict: Minimize2,
-  Inflate: Maximize2,
-  Position: Crosshair,
+export const featureIcons: Record<FeVCFeatureType, VcIcon> = {
+  Vibrator: MotorVibratorIcon,
+  Rotator: MotorRotatorIcon,
+  Linear: MotorLinearIcon,
+  Oscillate: MotorOscillateIcon,
+  Constrict: MotorConstrictIcon,
+  Inflate: MotorInflateIcon,
+  Position: MotorPositionIcon,
 };
 
 /**

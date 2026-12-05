@@ -1,3 +1,4 @@
+import { DiagnosticsIcon } from "@/components/icons";
 import PageHeader from "@/components/PageHeader";
 import { useCoreEventContext } from "@/context/CoreEvents";
 import { OSC } from "@/data/constants";
@@ -11,14 +12,7 @@ import type { FeDiagLogEntry } from "@bindings/FeDiagLogEntry";
 import type { FeDiagPort } from "@bindings/FeDiagPort";
 import type { FeDiagToy } from "@bindings/FeDiagToy";
 import type { FeVCToy } from "@bindings/FeVCToy";
-import {
-  Activity,
-  ClipboardCopy,
-  Eraser,
-  Pause,
-  Play,
-  Power,
-} from "lucide-react";
+import { ClipboardCopy, Eraser, Pause, Play, Power } from "lucide-react";
 import { Fragment, ReactNode, useState } from "react";
 import { toast } from "sonner";
 
@@ -82,14 +76,14 @@ export default function Diagnostics({ toys }: { toys: FeVCToy[] }) {
     <div className="flex h-full w-full flex-col">
       <PageHeader
         className="px-2 pb-2"
-        icon={<Activity className="h-5 w-5" />}
+        icon={<DiagnosticsIcon className="h-5 w-5" />}
         title="Diagnostics"
         subtitle="Live values from VRChat and what your toys make of them"
       />
 
       {!isEnabled ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-          <Activity className="h-8 w-8 text-theme-muted" />
+          <DiagnosticsIcon className="h-8 w-8 text-theme-muted" />
           <div className="text-theme-text">
             Turn VibeCheck on to see live values
           </div>

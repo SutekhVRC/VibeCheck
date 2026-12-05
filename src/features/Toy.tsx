@@ -1,4 +1,5 @@
 import { tipAttrs } from "@/components/HoverTips";
+import { ToySettingsIcon } from "@/components/icons";
 import { LIGHT, SettingsSection } from "@/components/SettingsPage";
 import {
   Popover,
@@ -26,7 +27,6 @@ import {
   Hourglass,
   MoreHorizontal,
   Plug,
-  Settings2,
   Trash2,
   WifiOff,
 } from "lucide-react";
@@ -142,7 +142,7 @@ export default function Toy({
             pressed={toySettingsOpen}
             onClick={() => setToySettingsOpen((o) => !o)}
           >
-            <Settings2 className="h-4 w-4" />
+            <ToySettingsIcon className="h-4 w-4" />
           </IconButton>
           <MoreMenu key={toy.toy_name} toy={toy} onRemove={onRemove} />
         </div>
@@ -175,7 +175,7 @@ export default function Toy({
             <SettingsSection
               id="toy"
               title="Toy settings"
-              Icon={Settings2}
+              Icon={ToySettingsIcon}
               body={<ToySettings toy={toy} key={reloads} />}
             />
           )}

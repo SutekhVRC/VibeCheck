@@ -1,7 +1,7 @@
+import { FlipInputIcon } from "@/components/icons";
 import { TOOLTIP } from "@/data/constants";
 import Tooltip, { TooltipLabel } from "@/layout/Tooltip";
 import { ObjectValues } from "@/utils";
-import { ArrowRightLeft } from "lucide-react";
 import { ReactNode } from "react";
 
 /*
@@ -40,7 +40,7 @@ export function SettingRow({
           )}
           {flipped && (
             <Tooltip text="Input is flipped">
-              <ArrowRightLeft className="h-4 w-4 shrink-0 text-theme-muted" />
+              <FlipInputIcon className="h-4 w-4 shrink-0 text-theme-muted" />
             </Tooltip>
           )}
           {extra}

@@ -1,5 +1,6 @@
 import { Segments } from "@/components/Controls";
 import { tipAttrs } from "@/components/HoverTips";
+import { BluetoothIcon, IntifaceIcon } from "@/components/icons";
 import { SettingsRow } from "@/components/SettingsPage";
 import {
   Popover,
@@ -14,15 +15,7 @@ import type { FeToyConnectionState } from "@bindings/FeToyConnectionState";
 import type { SavedAddress } from "@bindings/SavedAddress";
 import type { ToyConnection as Connection } from "@bindings/ToyConnection";
 import { invoke } from "@tauri-apps/api/core";
-import {
-  Bluetooth,
-  Check,
-  ChevronDown,
-  Link,
-  Pencil,
-  Smartphone,
-  X,
-} from "lucide-react";
+import { Check, ChevronDown, Link, Pencil, X } from "lucide-react";
 import { KeyboardEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -145,7 +138,7 @@ export default function ToyConnection() {
   return (
     <>
       <SettingsRow
-        icon={intiface ? Smartphone : Bluetooth}
+        icon={intiface ? IntifaceIcon : BluetoothIcon}
         label="Toy connection"
         tip={TOOLTIP.ToyConnection}
         light={light}
@@ -163,13 +156,13 @@ export default function ToyConnection() {
             {
               value: "Local",
               label: "Bluetooth",
-              Icon: Bluetooth,
+              Icon: BluetoothIcon,
               tip: "This computer's Bluetooth (and the Lovense USB dongle)",
             },
             {
               value: "Intiface",
               label: "Intiface",
-              Icon: Smartphone,
+              Icon: IntifaceIcon,
               tip: "Intiface Central, on this computer or a phone",
             },
           ]}

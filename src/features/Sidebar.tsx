@@ -1,4 +1,10 @@
 import { tipAttrs } from "@/components/HoverTips";
+import {
+  DiagnosticsIcon,
+  LookForToysIcon,
+  SettingsIcon,
+} from "@/components/icons";
+import { StatusIcon, toyPowerStatus } from "@/components/StatusIcon";
 import ThemedLogo from "@/components/ThemedLogo";
 import { useCoreEventContext } from "@/context/CoreEvents";
 import { PANIC_HOTKEY } from "@/data/constants";
@@ -15,14 +21,7 @@ import ThemeIcon from "@/theme/ThemeIcon";
 import { useTheme } from "@/theme/ThemeProvider";
 import type { FeVCToy } from "@bindings/FeVCToy";
 import type { ToyPower } from "@bindings/ToyPower";
-import {
-  Activity,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Plug,
-  Search,
-  Settings,
-} from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { type ComponentType, type ReactNode, useEffect, useState } from "react";
 import VibecheckLogo from "../assets/VibeCheck_logo.png";
 
@@ -170,7 +169,7 @@ export default function Sidebar({
         <NavRow
           label="Diagnostics"
           tip="Live values from VRChat"
-          Icon={Activity}
+          Icon={DiagnosticsIcon}
           collapsed={collapsed}
           tipSide={tipSide}
           selected={diagnosticsSelected}
@@ -179,7 +178,7 @@ export default function Sidebar({
         <NavRow
           label="Settings"
           tip={canUpdate ? "An update is ready" : undefined}
-          Icon={Settings}
+          Icon={SettingsIcon}
           collapsed={collapsed}
           tipSide={tipSide}
           selected={configSelected}
@@ -383,24 +382,7 @@ function ToyRow({
 
 /** Battery percentage (coloured from red to green) or a short state */
 function PowerLabel({ power }: { power: ToyPower }) {
-  const { colors } = useTheme().theme;
-  if (power === "Offline") {
-    return <span className="shrink-0 text-xs text-theme-muted">offline</span>;
-  }
-  if (power === "Pending") {
-    return <span className="shrink-0 text-xs text-theme-muted">…</span>;
-  }
-  if (power === "NoBattery") {
-    return <Plug className="h-3.5 w-3.5 shrink-0 text-theme-muted" />;
-  }
-  return (
-    <span
-      className="shrink-0 text-xs tabular-nums"
-      style={{ color: mix(colors.danger, colors.success, power.Battery) }}
-    >
-      {Math.round(power.Battery * 100)}%
-    </span>
-  );
+  return <StatusIcon {...toyPowerStatus(power)} />;
 }
 
 /** Seconds left in a scan of `seconds` (null: not scanning, or no limit) */
@@ -448,7 +430,7 @@ function FindToys({ collapsed }: { collapsed: boolean }) {
   const icon = isScanning ? (
     <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-theme-primary/30 border-t-theme-primary" />
   ) : (
-    <Search className="h-4 w-4 shrink-0" />
+    <LookForToysIcon className="h-4 w-4 shrink-0" />
   );
 
   return (
@@ -524,9 +506,18 @@ function NoteLight({ tone }: { tone?: NoteTone }) {
   );
 }
 
-/** A row's note at its end, coloured by its tone */
-function RowNote({ note, tone }: { note?: string; tone?: NoteTone }) {
+/** A row's note at its end, coloured by its tone (an icon, if it has one) */
+function RowNote({
+  note,
+  tone,
+  Icon,
+}: {
+  note?: string;
+  tone?: NoteTone;
+  Icon?: ComponentType<{ className?: string }>;
+}) {
   if (!note) return null;
+  if (Icon) return <StatusIcon Icon={Icon} tone={tone} tip={note} />;
   return (
     <span
       className={cn(
@@ -594,7 +585,11 @@ function DevicePageGroup({
         <span className="min-w-0 flex-1 truncate">
           {page.group ? (page.shortLabel ?? page.label) : page.label}
         </span>
-        <RowNote note={status.note} tone={status.noteTone} />
+        <RowNote
+          note={status.note}
+          tone={status.noteTone}
+          Icon={status.noteIcon}
+        />
       </button>
       {items.map((item) => (
         <button
@@ -605,7 +600,7 @@ function DevicePageGroup({
         >
           <NoteLight tone={item.noteTone} />
           <span className="min-w-0 flex-1 truncate">{item.label}</span>
-          <RowNote note={item.note} tone={item.noteTone} />
+          <RowNote note={item.note} tone={item.noteTone} Icon={item.noteIcon} />
         </button>
       ))}
     </>

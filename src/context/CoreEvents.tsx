@@ -287,7 +287,7 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
       // The backend would start scanning even while the app is off, so
       // don't scan until VibeCheck has been turned on.
       toast.info(
-        "Turn on VibeCheck first\nOr switch on \u201cTurn on when scanning\u201d in Settings",
+        "Turn on VibeCheck first\nOr switch on \u201cAuto-on\u201d in Settings",
       );
     }
   }

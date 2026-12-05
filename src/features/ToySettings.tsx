@@ -1,7 +1,7 @@
 import { NumberStepper } from "@/components/Controls";
+import { AnatomyIcon, OscDataIcon, UpdateRateIcon } from "@/components/icons";
 import { SettingsRow } from "@/components/SettingsPage";
 import type { FeVCToy } from "@bindings/FeVCToy";
-import { PersonStanding, Radio, RefreshCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { TOOLTIP } from "../data/constants";
 import { ToyAnatomyArray } from "../data/stringArrayTypes";
@@ -41,7 +41,7 @@ export default function ToySettings({ toy }: { toy: FeVCToy }) {
 
   return (
     <>
-      <SettingsRow icon={Radio} label="OSC data" tip={TOOLTIP.OSC_Data}>
+      <SettingsRow icon={OscDataIcon} label="OSC data" tip={TOOLTIP.OSC_Data}>
         <Switch
           size="small"
           aria-label="OSC data"
@@ -51,7 +51,7 @@ export default function ToySettings({ toy }: { toy: FeVCToy }) {
           }
         />
       </SettingsRow>
-      <SettingsRow icon={PersonStanding} label="Anatomy" tip={TOOLTIP.Anatomy}>
+      <SettingsRow icon={AnatomyIcon} label="Anatomy" tip={TOOLTIP.Anatomy}>
         <Select
           name="Anatomy"
           className="w-auto min-w-[8rem]"
@@ -63,7 +63,7 @@ export default function ToySettings({ toy }: { toy: FeVCToy }) {
         />
       </SettingsRow>
       <SettingsRow
-        icon={RefreshCcw}
+        icon={UpdateRateIcon}
         label="Update rate"
         tip={TOOLTIP.ToyUpdateRate}
         keywords="bluetooth hz"
