@@ -1,10 +1,11 @@
+import type { StatusMark } from "@/components/StatusIcon";
 import type { ValueDecoration } from "@/components/ui/FreeTextOptions";
 import type { FeFeatureCheck } from "@bindings/FeFeatureCheck";
 import type { FeVCToy } from "@bindings/FeVCToy";
 import type { FeVCToyFeature } from "@bindings/FeVCToyFeature";
 import type { PenetrationSystemType } from "@bindings/PenetrationSystemType";
 import type { ComponentType } from "react";
-export type { ValueDecoration };
+export type { StatusMark, ValueDecoration };
 
 /*
  * What an app built on VibeCheck can add to its frontend. The VibeCheck app
@@ -22,6 +23,8 @@ export type ExtensionItem = {
   note?: string;
   /** The note's colour; muted if unset */
   noteTone?: NoteTone;
+  /** Shown instead of the note, which becomes its tip */
+  noteIcon?: ComponentType<{ className?: string }>;
 };
 
 /** A row note's colour */
@@ -31,6 +34,8 @@ export type NoteTone = "success" | "warning" | "danger";
 export type ExtensionPageStatus = {
   note?: string;
   noteTone?: NoteTone;
+  /** Shown instead of the note, which becomes its tip */
+  noteIcon?: ComponentType<{ className?: string }>;
 };
 
 /** What an extension's page is given */
@@ -155,8 +160,8 @@ export type StatusBarItemState = {
   tip: string;
   /** Its panel's heading */
   title: string;
-  /** Its panel's lines */
-  rows?: { label: string; value: string }[];
+  /** Its panel's lines: a value in words, or a status as an icon */
+  rows?: { label: string; value?: string; status?: StatusMark }[];
   /** A small number on the icon, e.g. how many are connected */
   count?: number;
   /** A link at the foot of its panel */

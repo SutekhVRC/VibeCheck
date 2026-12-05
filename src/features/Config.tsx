@@ -17,11 +17,16 @@ import {
   ScanOnDisconnectIcon,
   SendingToIcon,
   SettingsIcon,
+  StatusFoundIcon,
+  StatusHeldIcon,
+  StatusOffIcon,
+  StatusSearchingIcon,
   ToysIcon,
   TroubleshootingIcon,
   TurnOnWhenScanningIcon,
   VrchatIcon,
 } from "@/components/icons";
+import { StatusIcon } from "@/components/StatusIcon";
 import { errorCode, errorText } from "@/lib/errors";
 import { trackSave } from "@/lib/saveStatus";
 import type { FeOscData } from "@bindings/FeOscData";
@@ -239,26 +244,42 @@ function OscQueryRows({
             : "Is VRChat running with OSC on?"
         }
       >
-        <span
-          className={status?.vrchat ? "text-theme-success" : "text-theme-muted"}
-        >
-          {status?.vrchat ? "Found" : "Not found yet"}
-        </span>
+        {status?.vrchat ? (
+          <StatusIcon Icon={StatusFoundIcon} tone="success" tip="Found" />
+        ) : (
+          <StatusIcon
+            Icon={StatusSearchingIcon}
+            tone="warning"
+            tip="Not found yet"
+          />
+        )}
       </SettingsRow>
       <SettingsRow
         icon={PortIcon}
         label="Port 9001"
         tip="VRChat's default port. VibeCheck holds it so VRChat's sends there don't fail."
-        sub={
-          !status?.advertising
-            ? undefined
-            : status.holding_default_port
-              ? "held by VibeCheck"
-              : status.default_port_let_go
-                ? "let go until VibeCheck restarts"
-                : "in use by another app"
-        }
       >
+        {status?.advertising && (
+          <StatusIcon
+            {...(status.holding_default_port
+              ? {
+                  Icon: StatusHeldIcon,
+                  tone: "success",
+                  tip: "Held by VibeCheck",
+                }
+              : status.default_port_let_go
+                ? {
+                    Icon: StatusOffIcon,
+                    tone: "muted",
+                    tip: "Let go until VibeCheck restarts",
+                  }
+                : {
+                    Icon: StatusOffIcon,
+                    tone: "warning",
+                    tip: "In use by another app",
+                  })}
+          />
+        )}
         {status?.advertising != null &&
           (status.holding_default_port || status.default_port_let_go) && (
             <Button

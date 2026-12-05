@@ -296,3 +296,75 @@ export const MotorPositionIcon = makeIcon(
   '<path d="M15.5 13.5h5"/>',
   '<circle cx="12" cy="13.5" r="2.6"/>',
 );
+export const StatusBatteryFullIcon = makeIcon(
+  "StatusBatteryFullIcon",
+  '<rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3"/><rect x="4.5" y="9.5" width="12" height="5" rx="1" fill="currentColor" stroke="none"/>',
+  "",
+  "",
+);
+export const StatusBatteryHalfIcon = makeIcon(
+  "StatusBatteryHalfIcon",
+  '<rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3"/><rect x="4.5" y="9.5" width="6.5" height="5" rx="1" fill="currentColor" stroke="none"/>',
+  "",
+  "",
+);
+export const StatusBatteryLowIcon = makeIcon(
+  "StatusBatteryLowIcon",
+  '<rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3"/><rect x="4.5" y="9.5" width="2.5" height="5" rx="1" fill="currentColor" stroke="none"/>',
+  "",
+  "",
+);
+export const StatusNoBatteryIcon = makeIcon(
+  "StatusNoBatteryIcon",
+  '<path d="M8 3v5"/><path d="M16 3v5"/><path d="M5 8h14v3a7 7 0 0 1-14 0z"/><path d="M12 18v3"/>',
+  "",
+  "",
+);
+export const StatusOfflineIcon = makeIcon(
+  "StatusOfflineIcon",
+  '<rect x="4" y="5" width="6" height="15" rx="3"/><path d="M13.5 4.5H18l-4.5 5H18"/><path d="M17 13h3l-3 3.5h3"/>',
+  "",
+  "",
+);
+export const StatusFoundIcon = makeIcon(
+  "StatusFoundIcon",
+  '<path d="M5.5 7.5h13a3.5 3.5 0 0 1 3.5 3.5v3.5a3.5 3.5 0 0 1-3.5 3.5h-3.8l-1.4-2.2h-2.6l-1.4 2.2H5.5A3.5 3.5 0 0 1 2 14.5V11a3.5 3.5 0 0 1 3.5-3.5z"/><path d="M8.5 12.5l2.3 2 4.7-4.5"/>',
+  "",
+  "",
+);
+export const StatusSearchingIcon = makeIcon(
+  "StatusSearchingIcon",
+  '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/><circle cx="8" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="13" cy="10.5" r="1" fill="currentColor" stroke="none"/>',
+  "",
+  "",
+);
+export const StatusHeldIcon = makeIcon(
+  "StatusHeldIcon",
+  '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 17.55C11.1 16.8 9.75 15.9 9.75 14.85a1.6 1.6 0 0 1 2.25 -0.8250000000000001a1.6 1.6 0 0 1 2.25 0.8250000000000001C14.25 15.9 12.9 16.8 12 17.55z" fill="currentColor" stroke="none"/>',
+  "",
+  "",
+);
+export const StatusOffIcon = makeIcon(
+  "StatusOffIcon",
+  '<path d="M7.5 6.5a7 7 0 1 0 9 0"/><path d="M12 3v7"/>',
+  "",
+  "",
+);
+export const StatusRunningIcon = makeIcon(
+  "StatusRunningIcon",
+  '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>',
+  "",
+  "",
+);
+export const StatusWaitingIcon = makeIcon(
+  "StatusWaitingIcon",
+  '<path d="M6.5 3h11"/><path d="M6.5 21h11"/><path d="M7.5 3c0 5 9 5 9 9s-9 4-9 9"/><path d="M16.5 3c0 5-9 5-9 9s9 4 9 9"/>',
+  "",
+  "",
+);
+export const StatusFailedIcon = makeIcon(
+  "StatusFailedIcon",
+  '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6"/><path d="M15 9l-6 6"/>',
+  "",
+  "",
+);
