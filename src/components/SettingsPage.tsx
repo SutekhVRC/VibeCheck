@@ -181,7 +181,7 @@ export default function SettingsPage({
         <div className="flex min-h-0 flex-1">
           <nav
             aria-label="Sections"
-            className="scrollbar shrink-0 overflow-y-auto border-r border-theme-border/60 py-3 pr-2 [@media(min-width:1100px)]:w-44"
+            className="scrollbar shrink-0 overflow-y-auto py-3 pr-2 [@media(min-width:1100px)]:w-44"
           >
             {sections.map(({ id, title: name, Icon: SectionIcon }) => {
               const on = id === active;
@@ -218,6 +218,7 @@ export default function SettingsPage({
               );
             })}
           </nav>
+          <div aria-hidden className="mt-3 w-px shrink-0 bg-theme-border/60" />
 
           <div
             ref={scroller}
