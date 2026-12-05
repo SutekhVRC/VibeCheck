@@ -260,9 +260,12 @@ export function SettingsSection({
       aria-label={title}
       data-searching={q !== "" ? "" : undefined}
       data-title-match={titleMatch ? "" : undefined}
-      className="settings-section scroll-mt-1 border-t border-theme-border/60 pb-1 pt-4"
+      // Set apart three ways: a rail down its side, room above it, and a
+      // tinted heading with an accent line that stays at the top while
+      // its rows scroll under it
+      className="settings-section mt-7 scroll-mt-1 border-l-[3px] border-theme-primary/40 pb-1 pl-3.5 first:mt-1.5"
     >
-      <h2 className="mb-1 flex items-center gap-2.5 text-[15px] font-semibold text-theme-text">
+      <h2 className="sticky top-0 z-[5] -ml-3.5 mb-1.5 flex items-center gap-2.5 rounded-r-[9px] border-t-2 border-theme-primary/45 bg-theme-background bg-[linear-gradient(rgb(var(--theme-primary)/0.1),rgb(var(--theme-primary)/0.1))] py-2 pl-3.5 pr-3 text-base font-semibold text-theme-text">
         <span className="grid h-6 w-6 place-items-center rounded-md bg-theme-primary/15 text-theme-primary">
           <Icon className="h-3.5 w-3.5" />
         </span>
