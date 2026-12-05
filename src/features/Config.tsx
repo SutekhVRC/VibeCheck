@@ -116,19 +116,19 @@ const GENERAL_TOGGLES: {
   },
   {
     key: "desktop_notifications",
-    label: "Desktop notifications",
+    label: "Notifications",
     Icon: NotificationsIcon,
     tooltip: TOOLTIP.DesktopNotifications,
   },
   {
     key: "show_toy_advanced",
-    label: "Open toy settings by default",
+    label: "Toy settings open",
     Icon: OpenToySettingsIcon,
     tooltip: TOOLTIP.AdvancedToy,
   },
   {
     key: "show_feature_advanced",
-    label: "Expand advanced feature options",
+    label: "Advanced",
     Icon: ExpandAdvancedIcon,
     tooltip: TOOLTIP.AdvancedFeature,
   },
@@ -210,7 +210,7 @@ function OscQueryRows({
     <>
       <SettingsRow
         icon={ListeningOnIcon}
-        label="Listening on"
+        label="Listening"
         tip="VibeCheck's own port, on all network interfaces (reachable from your local network). VRChat finds it on its own and sends there, so it doesn't clash with other OSC apps."
         sub={
           status?.error
@@ -563,13 +563,13 @@ export default function Config({
         <>
           <SettingsRow
             icon={MasterIntensityIcon}
-            label="Master intensity"
+            label="Intensity"
             tip={TOOLTIP.MasterIntensity}
             sub="every toy, before it's sent"
-            keywords="strength power"
+            keywords="master strength power"
           >
             <LevelSlider
-              label="Master intensity"
+              label="Intensity"
               value={intensity}
               onChange={setIntensity}
               onCommit={saveIntensity}
@@ -577,12 +577,12 @@ export default function Config({
           </SettingsRow>
           <SettingsRow
             icon={ScanLengthIcon}
-            label="Scan length"
+            label="Scan time"
             tip={TOOLTIP.ScanLength}
-            keywords="look for toys search"
+            keywords="scan length look for toys search"
           >
             <Stepper
-              label="Scan length"
+              label="Scan time"
               value={config.scan_length}
               options={scanLengthOptions(config.scan_length)}
               onChange={saveScanLength}
@@ -590,12 +590,13 @@ export default function Config({
           </SettingsRow>
           <SettingsRow
             icon={ScanOnDisconnectIcon}
-            label="Scan on disconnect"
+            label="Rescan"
             tip={TOOLTIP.ScanOnDisconnect}
+            keywords="scan on disconnect"
           >
             <Switch
               size="small"
-              aria-label="Scan on disconnect"
+              aria-label="Rescan"
               checked={general.scan_on_disconnect}
               onCheckedChange={(on) => saveToggle("scan_on_disconnect", on)}
             />
@@ -603,12 +604,13 @@ export default function Config({
           {/* Frontend-only preference, saved on this device */}
           <SettingsRow
             icon={TurnOnWhenScanningIcon}
-            label="Turn on when scanning"
+            label="Auto-on"
             tip={TOOLTIP.AutoEnableOnScan}
+            keywords="turn on when scanning"
           >
             <Switch
               size="small"
-              aria-label="Turn on when scanning"
+              aria-label="Auto-on"
               checked={autoEnableOnScan}
               onCheckedChange={setAutoEnableOnScan}
             />
@@ -665,24 +667,24 @@ export default function Config({
             <>
               <SettingsRow
                 icon={ListeningOnIcon}
-                label="Listening on"
+                label="Listening"
                 tip={TOOLTIP.OSC_Bind}
-                keywords="bind address port"
+                keywords="listening on bind address port"
               >
                 <AddressInput
-                  name="Listening on"
+                  name="Listening"
                   value={draft.bind}
                   onChange={(bind) => setDraft((d) => ({ ...d, bind }))}
                 />
               </SettingsRow>
               <SettingsRow
                 icon={SendingToIcon}
-                label="Sending to"
+                label="Sending"
                 tip={TOOLTIP.OSC_Remote}
-                keywords="remote address port"
+                keywords="sending to remote address port"
               >
                 <AddressInput
-                  name="Sending to"
+                  name="Sending"
                   value={draft.remote}
                   onChange={(remote) => setDraft((d) => ({ ...d, remote }))}
                 />
@@ -791,7 +793,7 @@ export default function Config({
           </SettingsRow>
           <SettingsRow
             icon={LogFilesIcon}
-            label="Log files"
+            label="Logs"
             tip={
               "Attach VibeCheck.log to bug reports (VibeCheck.old.log is the session before).\nYour home folder, computer name, IP and Bluetooth addresses and VRChat IDs are left out."
             }

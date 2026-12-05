@@ -251,7 +251,7 @@ function useVrchatItem(nav: StatusBarNav): StatusBarItemState {
   const rows = [
     { label: "Connection", value: automatic ? "Automatic" : "Manual" },
     {
-      label: "Listening on",
+      label: "Listening",
       value: automatic
         ? net?.oscquery_port
           ? `port ${net.oscquery_port}`
