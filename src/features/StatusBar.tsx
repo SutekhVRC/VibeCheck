@@ -339,7 +339,8 @@ function useAboutItem(
     light: canUpdate ? "partial" : "off",
     tip: canUpdate ? "An update is ready" : `Version ${version}`,
     title: appName,
-    rows: [{ label: "Version", value: version }],
+    // The version is the tip already, unless an update is ready
+    rows: canUpdate ? [{ label: "Version", value: version }] : undefined,
     link: {
       label: canUpdate ? "Update in Settings" : "Settings",
       onClick: nav.openSettings,
