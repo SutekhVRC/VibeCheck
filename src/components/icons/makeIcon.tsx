@@ -8,15 +8,15 @@ import { forwardRef, type SVGProps } from "react";
  */
 
 /*
- * Drawn on 24 x 24 but shown from the middle 20 x 20, so they fill their
- * space (overflowing it a little at the edges): a fifth bigger than a
- * stock icon of the same size, with lines kept as thin.
+ * Drawn on 24 x 24 but shown from the middle 18 x 18, so they fill their
+ * space (overflowing it a little at the edges): a third bigger
+ * than a stock icon of the same size, with lines kept as thin.
  */
-const VIEW = "2 2 20 20";
+const VIEW = "3 3 18 18";
 
 const STROKE = {
   fill: "none",
-  strokeWidth: 1.45,
+  strokeWidth: 1.3,
   strokeLinecap: "round",
   strokeLinejoin: "round",
 } as const;
