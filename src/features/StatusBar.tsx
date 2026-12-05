@@ -1,5 +1,6 @@
 import ExternalLogo from "@/components/ExternalLogo";
 import { tipAttrs } from "@/components/HoverTips";
+import { AboutIcon, ToysIcon, VrchatIcon } from "@/components/icons";
 import {
   Popover,
   PopoverContent,
@@ -16,7 +17,6 @@ import type {
 import { useSaveStatus } from "@/lib/saveStatus";
 import { cn } from "@/lib/utils";
 import type { FeVCToy } from "@bindings/FeVCToy";
-import { Info, RadioTower, Vibrate } from "lucide-react";
 import { useState } from "react";
 import DiscordLogo from "../assets/discord-mark-white.svg";
 import GithubLogo from "../assets/GitHub-Mark-Light-64px.png";
@@ -269,7 +269,7 @@ function useVrchatItem(nav: StatusBarNav): StatusBarItemState {
     },
   ];
   return {
-    Icon: RadioTower,
+    Icon: VrchatIcon,
     light,
     tip,
     title: "VRChat",
@@ -295,7 +295,7 @@ function useToysItem(toys: FeVCToy[]): StatusBarItemState {
     return p === "NoBattery" ? "no battery" : "connected";
   };
   return {
-    Icon: Vibrate,
+    Icon: ToysIcon,
     light,
     tip,
     title: "Toys",
@@ -312,7 +312,7 @@ function useAboutItem(
   nav: StatusBarNav,
 ): StatusBarItemState {
   return {
-    Icon: Info,
+    Icon: AboutIcon,
     light: canUpdate ? "partial" : "off",
     tip: canUpdate ? "An update is ready" : `Version ${version}`,
     title: appName,

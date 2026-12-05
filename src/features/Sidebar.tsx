@@ -1,4 +1,9 @@
 import { tipAttrs } from "@/components/HoverTips";
+import {
+  DiagnosticsIcon,
+  LookForToysIcon,
+  SettingsIcon,
+} from "@/components/icons";
 import ThemedLogo from "@/components/ThemedLogo";
 import { useCoreEventContext } from "@/context/CoreEvents";
 import { PANIC_HOTKEY } from "@/data/constants";
@@ -15,14 +20,7 @@ import ThemeIcon from "@/theme/ThemeIcon";
 import { useTheme } from "@/theme/ThemeProvider";
 import type { FeVCToy } from "@bindings/FeVCToy";
 import type { ToyPower } from "@bindings/ToyPower";
-import {
-  Activity,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Plug,
-  Search,
-  Settings,
-} from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Plug } from "lucide-react";
 import { type ComponentType, type ReactNode, useEffect, useState } from "react";
 import VibecheckLogo from "../assets/VibeCheck_logo.png";
 
@@ -170,7 +168,7 @@ export default function Sidebar({
         <NavRow
           label="Diagnostics"
           tip="Live values from VRChat"
-          Icon={Activity}
+          Icon={DiagnosticsIcon}
           collapsed={collapsed}
           tipSide={tipSide}
           selected={diagnosticsSelected}
@@ -179,7 +177,7 @@ export default function Sidebar({
         <NavRow
           label="Settings"
           tip={canUpdate ? "An update is ready" : undefined}
-          Icon={Settings}
+          Icon={SettingsIcon}
           collapsed={collapsed}
           tipSide={tipSide}
           selected={configSelected}
@@ -448,7 +446,7 @@ function FindToys({ collapsed }: { collapsed: boolean }) {
   const icon = isScanning ? (
     <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-theme-primary/30 border-t-theme-primary" />
   ) : (
-    <Search className="h-4 w-4 shrink-0" />
+    <LookForToysIcon className="h-4 w-4 shrink-0" />
   );
 
   return (

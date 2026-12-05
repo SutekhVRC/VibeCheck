@@ -1,6 +1,20 @@
 import AvatarStatus from "@/components/AvatarStatus";
 import { NumberStepper, RangeSlider, Segments } from "@/components/Controls";
 import { tipAttrs } from "@/components/HoverTips";
+import {
+  ConstantLevelIcon,
+  FlipInputIcon,
+  IdleSpeedIcon,
+  InputFilterIcon,
+  LinearSpeedIcon,
+  ParametersIcon,
+  ProcessorIcon,
+  RangeIcon,
+  RateSensitivityIcon,
+  RateWindDownIcon,
+  SmoothingIcon,
+  ToysIcon,
+} from "@/components/icons";
 import { SettingsRow, SettingsSection } from "@/components/SettingsPage";
 import SetupWarning from "@/components/SetupWarning";
 import { FreeTextOptions } from "@/components/ui/FreeTextOptions";
@@ -17,28 +31,7 @@ import { FeProcessingMode } from "@bindings/FeProcessingMode";
 import { FeVCToy } from "@bindings/FeVCToy";
 import type { FeVCToyFeature } from "@bindings/FeVCToyFeature";
 import { DebouncedFunc, debounce } from "lodash";
-import {
-  Activity,
-  ArrowDownToLine,
-  ArrowRightLeft,
-  ArrowUpDown,
-  Check,
-  ChevronRight,
-  Equal,
-  Filter,
-  Gauge,
-  Info,
-  ListTree,
-  Moon,
-  MoveHorizontal,
-  MoveVertical,
-  Plus,
-  SlidersHorizontal,
-  Target,
-  TrendingDown,
-  Waves,
-  X,
-} from "lucide-react";
+import { Check, ChevronRight, Info, Plus, X } from "lucide-react";
 import {
   Dispatch,
   SetStateAction,
@@ -206,7 +199,7 @@ export default function FeatureForm({
       <SettingsSection
         id="input"
         title="Input"
-        Icon={ArrowDownToLine}
+        Icon={ParametersIcon}
         aside={<AvatarStatus />}
         body={
           <>
@@ -219,7 +212,7 @@ export default function FeatureForm({
       <SettingsSection
         id="output"
         title="Output"
-        Icon={Activity}
+        Icon={ToysIcon}
         body={
           <>
             <Range />
@@ -268,7 +261,7 @@ function FlippedMarker({ flipped }: { flipped: boolean }) {
       {...tipAttrs("Input is flipped")}
       aria-label="Input is flipped"
     >
-      <ArrowRightLeft className="h-3.5 w-3.5" />
+      <FlipInputIcon className="h-3.5 w-3.5" />
     </span>
   );
 }
@@ -362,7 +355,7 @@ function InputProcessor() {
   return (
     <>
       <SettingsRow
-        icon={Target}
+        icon={ProcessorIcon}
         label="Processor"
         tip={TOOLTIP.InputProcessor}
         keywords="sps tps penetration"
@@ -398,7 +391,7 @@ function InputProcessor() {
       </SettingsRow>
       {system !== "None" && (
         <SettingsRow
-          icon={SlidersHorizontal}
+          icon={SmoothingIcon}
           label="Processor mode"
           tip="How the processor's value becomes a level, as for a parameter."
         >
@@ -559,7 +552,7 @@ function Parameters() {
 
   return (
     <SettingsRow
-      icon={ListTree}
+      icon={ParametersIcon}
       label="Parameters"
       tip="Your avatar's parameters that drive this motor. Each one's mode sets how its value becomes a level; the strongest wins."
       keywords="osc avatar"
@@ -720,7 +713,7 @@ function InputFilter() {
   }
   return (
     <SettingsRow
-      icon={Filter}
+      icon={InputFilterIcon}
       label="Input filter"
       tip={TOOLTIP.InputFilter}
       keywords="tags zones"
@@ -761,7 +754,7 @@ function Linear() {
   const { feature, commitLevels } = useFeatureFormContext();
   return (
     <SettingsRow
-      icon={MoveVertical}
+      icon={LinearSpeedIcon}
       label="Linear speed"
       tip={TOOLTIP.LinearSpeed}
     >
@@ -782,7 +775,7 @@ function Idle() {
   const { feature, commitLevels } = useFeatureFormContext();
   return (
     <SettingsRow
-      icon={Moon}
+      icon={IdleSpeedIcon}
       label="Idle speed"
       tip={TOOLTIP.Idle}
       extra={<FlippedMarker flipped={feature.flip_input_float} />}
@@ -807,7 +800,7 @@ function Range() {
   const levels = feature.feature_levels;
   return (
     <SettingsRow
-      icon={MoveHorizontal}
+      icon={RangeIcon}
       label="Range"
       tip={TOOLTIP.Range}
       keywords="minimum maximum"
@@ -837,7 +830,11 @@ function Range() {
 function FlipInput() {
   const { feature, handleBool } = useFeatureFormContext();
   return (
-    <SettingsRow icon={ArrowUpDown} label="Flip input" tip={TOOLTIP.FlipInput}>
+    <SettingsRow
+      icon={FlipInputIcon}
+      label="Flip input"
+      tip={TOOLTIP.FlipInput}
+    >
       <Switch
         size="small"
         aria-label="Flip input"
@@ -851,7 +848,7 @@ function FlipInput() {
 function Smooth() {
   const { feature, commitLevels } = useFeatureFormContext();
   return (
-    <SettingsRow icon={Waves} label="Smooth level" tip={TOOLTIP.Smooth}>
+    <SettingsRow icon={SmoothingIcon} label="Smooth level" tip={TOOLTIP.Smooth}>
       <NumberStepper
         label="Smooth level"
         value={feature.feature_levels.smooth_rate}
@@ -870,7 +867,7 @@ function Rate() {
   return (
     <>
       <SettingsRow
-        icon={Gauge}
+        icon={RateSensitivityIcon}
         label="Rate sensitivity"
         tip={TOOLTIP.RateSensitivity}
       >
@@ -884,7 +881,7 @@ function Rate() {
         />
       </SettingsRow>
       <SettingsRow
-        icon={TrendingDown}
+        icon={RateWindDownIcon}
         label="Rate wind-down"
         tip={TOOLTIP.Rate}
       >
@@ -904,7 +901,11 @@ function Rate() {
 function Constant() {
   const { feature, commitLevels } = useFeatureFormContext();
   return (
-    <SettingsRow icon={Equal} label="Constant level" tip={TOOLTIP.Constant}>
+    <SettingsRow
+      icon={ConstantLevelIcon}
+      label="Constant level"
+      tip={TOOLTIP.Constant}
+    >
       <NumberStepper
         label="Constant level"
         value={feature.feature_levels.constant_level}
