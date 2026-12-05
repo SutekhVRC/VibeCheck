@@ -1,8 +1,7 @@
-import ExternalLogo from "@/components/ExternalLogo";
 import { tipAttrs } from "@/components/HoverTips";
 import ThemedLogo from "@/components/ThemedLogo";
 import { useCoreEventContext } from "@/context/CoreEvents";
-import { PANIC_HOTKEY, TOOLTIP } from "@/data/constants";
+import { PANIC_HOTKEY } from "@/data/constants";
 import type {
   ExtensionItem,
   ExtensionPage,
@@ -25,10 +24,7 @@ import {
   Settings,
 } from "lucide-react";
 import { type ComponentType, type ReactNode, useEffect, useState } from "react";
-import DiscordLogo from "../assets/discord-mark-white.svg";
-import GithubLogo from "../assets/GitHub-Mark-Light-64px.png";
 import VibecheckLogo from "../assets/VibeCheck_logo.png";
-import VrchatLogo from "../assets/vrchat-192x192.png";
 
 type SidebarProps = {
   toys: FeVCToy[];
@@ -55,7 +51,8 @@ type SidebarProps = {
  * The left column, one plain surface: the logo, the main controls carved
  * into it (power and stop), the toys as plain rows with Find toys under
  * them, device pages added by extensions, then the pages (Diagnostics,
- * Settings, extension pages) and the community links at the bottom.
+ * Settings, extension pages) at the bottom. The community links are on
+ * the status bar.
  * State is said by lights, icons and motion; words are in hover tips.
  * Collapses into a narrow icon column; the tips then carry the names.
  */
@@ -190,26 +187,6 @@ export default function Sidebar({
           light={canUpdate}
         />
       </div>
-
-      {!collapsed && (
-        <div className="flex shrink-0 items-center gap-3 px-3.5 pb-3 pt-1">
-          <ExternalLogo
-            src={VrchatLogo}
-            tooltip={TOOLTIP.VrChatGroup}
-            className="h-4"
-          />
-          <ExternalLogo
-            src={DiscordLogo}
-            tooltip={TOOLTIP.Discord}
-            className="h-4"
-          />
-          <ExternalLogo
-            src={GithubLogo}
-            tooltip={TOOLTIP.Github}
-            className="h-4"
-          />
-        </div>
-      )}
     </nav>
   );
 }
