@@ -227,6 +227,9 @@ impl GraphBuilder {
     /// Sends each event the node emits on its event port `from` to `target`
     /// as a command, every time (see the module docs for how the event's
     /// value becomes a level), with an optional duration for timed actions.
+    /// Without one, each command lasts as long as its event says
+    /// ([`EventOut::with_duration`](crate::EventOut::with_duration)), so a
+    /// node can change it while the graph runs.
     pub fn add_event_sink(
         &mut self,
         from: PortId,
@@ -543,6 +546,7 @@ impl Graph {
                     .or_default();
                 *count = count.wrapping_add(1);
                 let level = event_level(&event.value);
+                let lasts = event.duration_ms;
                 let value = event.value.clone();
                 let source = PortId::new(node.id.clone(), event.port.as_ref());
                 let id = match cause {
@@ -565,7 +569,8 @@ impl Graph {
                     }
                     // Refused (panic, not armed, rate limit): dropped, never
                     // replayed
-                    if let Some(cmd) = safety.clamp(sink.target.clone(), level, sink.duration_ms) {
+                    let duration_ms = sink.duration_ms.or(lasts);
+                    if let Some(cmd) = safety.clamp(sink.target.clone(), level, duration_ms) {
                         cmds.push(cmd.with_cause(id));
                     }
                 }
@@ -870,7 +875,9 @@ mod tests {
                 Signal::Float(v) => Value::Float(v),
                 Signal::Bool(b) => Value::Bool(b),
             };
-            events.push(EventOut::new("fire", EventKind::Threshold, value));
+            // Lasting a second per unit of its level, where the sink allows
+            let ms = (ins[0].as_level() * 1000.0) as u32;
+            events.push(EventOut::new("fire", EventKind::Threshold, value).with_duration(ms));
         }
     }
 
@@ -1501,6 +1508,30 @@ mod tests {
             received.try_recv().map(|e| e.value),
             Some(Value::Bool(false))
         );
+    }
+
+    #[test]
+    fn an_event_sink_without_a_duration_takes_each_events_own() {
+        let mut b = GraphBuilder::new();
+        b.add_processor(id("fire"), Box::new(Fire)).unwrap();
+        b.connect(port("osc", "in"), port("fire", "in")).unwrap();
+        b.add_event_sink(port("fire", "fire"), port("dev", "zap"), None)
+            .unwrap();
+        let mut g = b.build().unwrap();
+        let signals = SignalPlane::new();
+        let events = EventPlane::new().0;
+        let safety = SafetyLayer::default();
+        // A different length each time, from the same sink
+        for (level, ms) in [(0.4, 400), (0.75, 750)] {
+            signals.write(&port("osc", "in"), Signal::Float(level));
+            let cmds = g.tick(&signals, 0.01, &safety, &events);
+            assert_eq!(cmds[0].duration_ms(), Some(ms));
+        }
+        // A sink's own duration wins (fire_graph's is 300 ms)
+        let mut g = fire_graph();
+        signals.write(&port("osc", "in"), Signal::Float(0.9));
+        let cmds = g.tick(&signals, 0.01, &safety, &events);
+        assert_eq!(cmds[0].duration_ms(), Some(300));
     }
 
     #[test]
