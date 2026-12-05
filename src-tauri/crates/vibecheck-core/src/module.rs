@@ -222,6 +222,10 @@ pub struct EventOut {
     pub kind: EventKind,
     /// Its data.
     pub value: Value,
+    /// How long the command it becomes lasts, for an event sink added
+    /// without a duration of its own (see
+    /// [`GraphBuilder::add_event_sink`](crate::GraphBuilder::add_event_sink)).
+    pub duration_ms: Option<u32>,
 }
 
 impl EventOut {
@@ -231,7 +235,14 @@ impl EventOut {
             port: Arc::from(port.as_ref()),
             kind,
             value,
+            duration_ms: None,
         }
+    }
+
+    /// The same event, lasting `duration_ms` where a sink doesn't set it.
+    pub fn with_duration(mut self, duration_ms: u32) -> Self {
+        self.duration_ms = Some(duration_ms);
+        self
     }
 }
 
