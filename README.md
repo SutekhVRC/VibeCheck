@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/images/app.gif" alt="Turning VibeCheck on, a toy connecting, setting up its input, and the live diagnostics" width="820" />
+  <img src="./docs/images/app.gif" alt="Turning VibeCheck on, finding a toy, setting up its input, and changing the theme" width="820" />
 </p>
 
 <p align="center">
