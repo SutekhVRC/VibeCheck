@@ -41,8 +41,8 @@ export default function OscDataBanner({
           VibeCheck. In VRChat, turn OSC off and on again (Action Menu &gt;
           Options &gt; OSC).{" "}
           {manual
-            ? "If that doesn’t help, check that OSC Bind in Settings is the address VRChat sends to (127.0.0.1:9001 by default), or use Automatic."
-            : "If that doesn’t help, use Manual under Settings > VRChat connection. A firewall blocking VibeCheck can also cause this."}
+            ? "If that doesn’t help, check that Listening in Settings > VRChat is the address VRChat sends to (127.0.0.1:9001 by default), or use Automatic."
+            : "If that doesn’t help, use Manual under Settings > VRChat. A firewall blocking VibeCheck can also cause this."}
         </div>
       </div>
       {onOpenSettings && (
