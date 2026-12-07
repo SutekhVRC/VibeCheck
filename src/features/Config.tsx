@@ -576,6 +576,22 @@ export default function Config({
   const update = UPDATE[updateStatus];
 
   const sections: SettingsSectionDef[] = [
+    // The app's own switches first
+    {
+      id: "general",
+      title: "General",
+      Icon: GeneralIcon,
+      body: GENERAL_TOGGLES.map(({ key, label, Icon, tooltip }) => (
+        <SettingsRow key={key} icon={Icon} label={label} tip={tooltip}>
+          <Switch
+            size="small"
+            aria-label={label}
+            checked={general[key]}
+            onCheckedChange={(on) => saveToggle(key, on)}
+          />
+        </SettingsRow>
+      )),
+    },
     {
       id: "toys",
       title: "Toys",
@@ -755,21 +771,6 @@ export default function Config({
         body: <Body />,
       }),
     ),
-    {
-      id: "general",
-      title: "General",
-      Icon: GeneralIcon,
-      body: GENERAL_TOGGLES.map(({ key, label, Icon, tooltip }) => (
-        <SettingsRow key={key} icon={Icon} label={label} tip={tooltip}>
-          <Switch
-            size="small"
-            aria-label={label}
-            checked={general[key]}
-            onCheckedChange={(on) => saveToggle(key, on)}
-          />
-        </SettingsRow>
-      )),
-    },
     {
       id: "appearance",
       title: "Appearance",
