@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/images/app.gif" alt="Turning VibeCheck on, a toy connecting, setting up its input, and the live diagnostics" width="820" />
+  <img src="./docs/images/app-0.8.20.gif" alt="Turning VibeCheck on, finding a toy, setting up its input, and changing the theme" width="820" />
 </p>
 
 <p align="center">
@@ -51,7 +51,7 @@
 ## Features
 
 <p align="center">
-  <img src="./docs/images/app.png" alt="A connected toy's settings in VibeCheck" width="720" />
+  <img src="./docs/images/app-0.8.20.png" alt="A connected toy's settings in VibeCheck" width="720" />
 </p>
 
 - **Per-motor tuning:** output range, idle speed, flip input, and Smooth, Rate and Constant modes. Rate follows how fast you stroke.
@@ -62,7 +62,7 @@
 - **Themes,** a tray menu with live status, scanning again when a toy drops, and desktop notifications.
 
 <p align="center">
-  <img src="./docs/images/themes.png" alt="VibeCheck's themes" width="520" />
+  <img src="./docs/images/themes-0.8.20.png" alt="VibeCheck's themes" width="520" />
 </p>
 
 ## Documentation
