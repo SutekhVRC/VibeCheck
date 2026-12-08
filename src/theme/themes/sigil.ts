@@ -3,7 +3,7 @@ import { defineTheme } from "../defineTheme";
 import { logoGradient } from "../logo";
 
 // Cyberpunk cybersigilism: acid green and liquid chrome on blue-black, neon
-// glows, thin thorned sigils, and blades rising off the panels
+// glows, round edges, thin thorned sigils, and blades rising off the panels
 export default defineTheme({
   id: "sigil",
   name: "Sigil",
@@ -42,7 +42,6 @@ export default defineTheme({
     ears: "thorns",
     pattern: "sigil",
     icon: Zap,
-    corners: "sharp",
     shadows: "neon",
     font: "sans",
   },
