@@ -36,6 +36,13 @@ const HEART_LOCK = `<path d='M-4.6-2.5V-7A4.6 4.6 0 0 1 4.6-7v4.5H2.3V-7A2.3 2.3
 /** Pitchfork: three pointed prongs on a crossbar, and a handle */
 const PITCHFORK = `<path d='M-7-5v-7l1.5-3 1.5 3v7z'/><path d='M-1.5-5v-8l1.5-3 1.5 3v8z'/><path d='M4-5v-7l1.5-3 1.5 3v7z'/><path d='M-7-6h14v2.2h-14z'/><path d='M-1-4h2v16h-2z'/>`;
 
+/** Bat with spread wings, scalloped along their lower edge */
+const BAT = `<path d='M0-2.5C.8-4 1.6-4.2 2.2-6.5L3-3.6C5.5-5.2 8.5-6 12.5-4.2 10.8-2.5 10.6-.2 11.4 2.2 9.6 1 7.4 1.2 6.2 3.2 5.2 1.6 3.4 1.4 2.2 3L0 6-2.2 3C-3.4 1.4-5.2 1.6-6.2 3.2-7.4 1.2-9.6 1-11.4 2.2-10.6-.2-10.8-2.5-12.5-4.2-8.5-6-5.5-5.2-3-3.6L-2.2-6.5C-1.6-4.2-.8-4 0-2.5z'/>`;
+/** Rose: a spiral bloom in a cup of petals, on a thorned stem with a leaf */
+const ROSE = `<g fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'><path d='M0-5.5c1.6-.8 3 .4 2.4 1.9-.7 1.8-3.6 1.9-4.6.2-1.3-2.2.6-5 3.4-4.9 3.6.1 5.6 3.4 4.4 6.6'/><path d='M-7.5-6.5C-9-1-6.5 4 0 4.5 6.5 4 9-1 7.5-6.5'/><path d='M-7.5-6.5C-5-4.5-2.5-3.8 0-4'/><path d='M0 4.5V15'/></g><path d='M0 9.5C2.5 6.5 6.5 6.5 8 8 6 10.5 3 11 0 10.5z'/><path d='M0 12.5-2.6 11.2 0 13.6z'/><path d='M0 7-2.4 5.6 0 8z'/>`;
+/** Blood drop */
+const DROP = `<path d='M0-10C2.8-5.5 6-2 6 2.5A6 6 0 0 1-6 2.5C-6-2-2.8-5.5 0-10z'/>`;
+
 /** One placed copy of a shape: [shape, x, y, rotation in degrees, scale] */
 type Placement = [string, number, number, number, number];
 
@@ -173,6 +180,20 @@ export const patterns = {
     [STAR, 222, 104, 0, 0.3],
     [STAR, 132, 214, 0, 0.35],
   ]),
+
+  // Gothic: roses, bats and crescent moons, with drops of blood and stars
+  gothic: scatter(240, [
+    [ROSE, 44, 46, -14, 1.05],
+    [BAT, 170, 36, 8, 0.9],
+    [MOON, 120, 112, -20, 0.8],
+    [ROSE, 196, 160, 18, 0.9],
+    [BAT, 60, 178, -10, 0.75],
+    [DROP, 132, 206, 10, 0.55],
+    [DROP, 22, 112, -6, 0.45],
+    [STAR, 100, 34, 0, 0.35],
+    [STAR, 222, 96, 0, 0.3],
+    [STAR, 150, 160, 0, 0.3],
+  ]),
 } as const;
 
 export type PatternName = keyof typeof patterns;
@@ -190,6 +211,7 @@ const patternOpacity: Partial<Record<PatternName, number>> = {
   starfield: 0.09,
   hellfire: 0.08,
   latex: 0.08,
+  gothic: 0.085,
 };
 
 export function patternStrength(name: PatternName) {

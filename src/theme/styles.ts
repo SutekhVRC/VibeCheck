@@ -10,7 +10,7 @@ export type CornerStyle = "round" | "sharp";
 
 export type ShadowStyle = "glow" | "neon" | "hard" | "gloss" | "none";
 
-export type FontStyle = "rounded" | "mono" | "sans";
+export type FontStyle = "rounded" | "mono" | "sans" | "serif";
 
 /** CSS box-shadow for each shadowed element (and the drop-shadow for images) */
 type ShadowSet = {
@@ -74,4 +74,5 @@ export const fontStacks: Record<FontStyle, string> = {
   rounded: `"Nunito", "Quicksand", "Varela Round", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif`,
   mono: `"JetBrains Mono", "Fira Code", "Cascadia Mono", ui-monospace, "DejaVu Sans Mono", monospace`,
   sans: `"Inter", "Segoe UI", system-ui, "Noto Sans", sans-serif`,
+  serif: `"Cormorant Garamond", "EB Garamond", Garamond, "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Noto Serif", serif`,
 };

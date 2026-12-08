@@ -108,7 +108,7 @@ export type ThemeDefinition = {
      * shadows), "gloss" (shiny highlights, like latex) or "none"
      */
     shadows?: ShadowStyle;
-    /** "rounded" (default), "mono" or "sans" */
+    /** "rounded" (default), "mono", "sans" or "serif" */
     font?: FontStyle;
   };
 };
