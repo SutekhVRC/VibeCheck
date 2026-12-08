@@ -76,7 +76,7 @@ export default function StatusBar({
   return (
     <footer
       aria-label="Status"
-      className="flex h-9 shrink-0 items-center gap-1 rounded-b-[9px] border-t border-theme-border/70 bg-theme-background px-2"
+      className="theme-panel-layer flex h-9 shrink-0 items-center gap-1 rounded-b-[9px] border-t border-theme-border/70 px-2"
     >
       <SavedIcon />
       <span className="mx-1.5 h-4 w-px bg-theme-border/60" />

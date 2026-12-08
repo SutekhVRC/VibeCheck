@@ -266,7 +266,7 @@ export function SettingsSection({
       // scroll under it
       className="settings-section relative mt-7 scroll-mt-1 pb-1 pl-3.5 before:absolute before:bottom-1 before:left-0 before:top-[3.4rem] before:w-[3px] before:rounded-full before:bg-theme-primary/40 first:mt-1.5"
     >
-      <h2 className="sticky top-0 z-[5] -ml-3.5 mb-1.5 flex items-center gap-2.5 rounded-[9px] border-t-2 border-theme-primary/45 bg-theme-background bg-[linear-gradient(rgb(var(--theme-primary)/0.1),rgb(var(--theme-primary)/0.1))] py-2 pl-3.5 pr-3 text-base font-semibold text-theme-text">
+      <h2 className="theme-panel-heading sticky top-0 z-[5] -ml-3.5 mb-1.5 flex items-center gap-2.5 rounded-[9px] border-t-2 border-theme-primary/45 bg-[linear-gradient(rgb(var(--theme-primary)/0.1),rgb(var(--theme-primary)/0.1))] py-2 pl-3.5 pr-3 text-base font-semibold text-theme-text">
         <span className="grid h-6 w-6 place-items-center rounded-md bg-theme-primary/15 text-theme-primary">
           <Icon className="h-3.5 w-3.5" />
         </span>

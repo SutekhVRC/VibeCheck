@@ -32,6 +32,18 @@ export const AppearanceIcon = makeIcon(
   "",
   '<path d="M19 3.4Q19 6 21.6 6Q19 6 19 8.6Q19 6 16.4 6Q19 6 19 3.4z"/><path d="M4.5 7.7Q4.5 9.5 6.3 9.5Q4.5 9.5 4.5 11.3Q4.5 9.5 2.7 9.5Q4.5 9.5 4.5 7.7z"/><path d="M19 14.0Q19 15.5 20.5 15.5Q19 15.5 19 17.0Q19 15.5 17.5 15.5Q19 15.5 19 14.0z"/>',
 );
+export const SeeThroughIcon = makeIcon(
+  "SeeThroughIcon",
+  '<rect x="3.5" y="3.5" width="11" height="11" rx="2"/><rect x="9.5" y="9.5" width="11" height="11" rx="2" stroke-dasharray="2.2 1.8"/>',
+  "",
+  '<rect x="9.5" y="9.5" width="5" height="5" rx="1" opacity=".55"/>',
+);
+export const BackgroundArtIcon = makeIcon(
+  "BackgroundArtIcon",
+  '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/>',
+  "",
+  '<path d="M12 7.5Q12 12 16.5 12Q12 12 12 16.5Q12 12 7.5 12Q12 12 12 7.5z"/>',
+);
 export const TroubleshootingIcon = makeIcon(
   "TroubleshootingIcon",
   '<rect x="2.8" y="8" width="18.4" height="8" rx="4" transform="rotate(-40 12 12)"/><path d="M10 10l4 4"/>',

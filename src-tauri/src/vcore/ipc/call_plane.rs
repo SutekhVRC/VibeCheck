@@ -16,7 +16,7 @@ use crate::{
     },
     util::fs::{build_path_file, get_config_dir},
     vcore::{
-        config::app::{VibeCheckConfig, MAX_SCAN_LENGTH},
+        config::app::{VibeCheckConfig, MAX_SCAN_LENGTH, MIN_PANEL_OPACITY},
         errors::{
             backend::{ToyAlterError, VibeCheckConfigError, VibeCheckFSError},
             frontend::VCFeError,
@@ -290,6 +290,17 @@ pub fn native_get_vibecheck_config(vc_state: tauri::State<'_, VCStateMutex>) -> 
         theme: config.theme,
         auto_enable_on_scan: config.auto_enable_on_scan,
         sidebar_collapsed: config.sidebar_collapsed,
+        panel_opacity: config.panel_opacity,
+        background_art: config.background_art,
+    }
+}
+
+/// `value` kept between `min` and `max`; NaN or infinite gives `max`
+fn within(value: f64, min: f64, max: f64) -> f64 {
+    if value.is_finite() {
+        value.clamp(min, max)
+    } else {
+        max
     }
 }
 
@@ -347,6 +358,8 @@ pub fn native_set_vibecheck_config(
         vc_lock.config.theme = fe_vc_config.theme;
         vc_lock.config.auto_enable_on_scan = fe_vc_config.auto_enable_on_scan;
         vc_lock.config.sidebar_collapsed = fe_vc_config.sidebar_collapsed;
+        vc_lock.config.panel_opacity = within(fe_vc_config.panel_opacity, MIN_PANEL_OPACITY, 1.0);
+        vc_lock.config.background_art = within(fe_vc_config.background_art, 0.0, 1.0);
         // Applies straight away, including to toys that are already running
         vc_lock.safety.set_intensity(master_intensity);
 
