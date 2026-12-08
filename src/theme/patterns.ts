@@ -50,6 +50,15 @@ const BROKEN_HEART = `<path d='M-.9-6-2.1-2 .3 1.5-1.9 5-.9 8.4C-5 5-11 1-11-4A5
 /** Spiderweb: spokes and two rings of thread */
 const WEB = `<g fill='none' stroke='black' stroke-width='1.1'><path d='M-11 0H11M0-11V11M-7.8-7.8 7.8 7.8M-7.8 7.8 7.8-7.8'/><path d='M0-4.5 3.2-3.2 4.5 0 3.2 3.2 0 4.5-3.2 3.2-4.5 0-3.2-3.2z'/><path d='M0-9 6.4-6.4 9 0 6.4 6.4 0 9-6.4 6.4-9 0-6.4-6.4z'/></g>`;
 
+/** Half of a sigil (mirrored by `sigil`): curved barbs off a centre spine */
+const SIGIL_HALF_A = `<path d='M.5-3C4-5 7.5-9 8.5-14 6.8-8.5 4-4.5.7-1z'/><path d='M.5 3.5C5 4 8.5 8 9 13 7 9 3.8 6.6.6 5.5z'/><path d='M.8 0C4.5-1 8.5-.5 12 1.5 8-.2 4.5 .4.8 1.6z'/>`;
+const SIGIL_HALF_B = `<path d='M.8-2.5C5-4 9-7 11-12 8-8 4.5-5.5.8-.8z'/><path d='M.8 2C6 3 10 0 12-4 11 1 6 5.5.8 4z'/><path d='M.8 7C3 8 5 10 5.5 13 4 11 2.5 10 .8 9z'/>`;
+/** A cybersigil: a needle spine with the half mirrored on both sides */
+const sigil = (half: string, spine: string) =>
+  `<path d='${spine}'/>${half}<g transform='scale(-1 1)'>${half}</g>`;
+const SIGIL_A = sigil(SIGIL_HALF_A, "M0-15 1.1-4 .7 6 0 15-.7 6-1.1-4z");
+const SIGIL_B = sigil(SIGIL_HALF_B, "M0-9 1.2 0 0 15-1.2 0z");
+
 /** One placed copy of a shape: [shape, x, y, rotation in degrees, scale] */
 type Placement = [string, number, number, number, number];
 
@@ -202,18 +211,32 @@ export const patterns = {
     [STAR, 150, 160, 0, 0.3],
   ]),
 
-  // Heartache: bows, broken hearts and spiderwebs, with tears and stars
+  // Heartache: bows, broken hearts, spiderwebs and cybersigils, with tears
   heartache: scatter(240, [
     [BOW, 46, 40, -12, 0.95],
     [BROKEN_HEART, 168, 52, 14, 0.9],
     [WEB, 108, 128, 0, 1],
-    [BOW, 200, 172, 16, 0.75],
+    [SIGIL_A, 212, 132, 8, 0.9],
+    [BOW, 186, 206, 16, 0.75],
     [BROKEN_HEART, 48, 186, -16, 0.75],
-    [DROP, 140, 214, 0, 0.45],
+    [SIGIL_B, 108, 46, -6, 0.8],
+    [DROP, 124, 214, 0, 0.45],
     [DROP, 20, 110, 0, 0.4],
-    [STAR, 108, 34, 0, 0.35],
-    [STAR, 224, 104, 0, 0.3],
-    [STAR, 160, 150, 0, 0.3],
+    [STAR, 230, 28, 0, 0.3],
+  ]),
+
+  // Sigil: cybersigils of two kinds, at different sizes, with sparks
+  sigil: scatter(240, [
+    [SIGIL_A, 40, 52, -8, 1.15],
+    [SIGIL_B, 160, 40, 10, 1],
+    [SIGIL_B, 98, 130, -4, 0.8],
+    [SIGIL_A, 206, 150, 14, 0.95],
+    [SIGIL_A, 132, 212, 90, 0.7],
+    [SIGIL_B, 38, 196, -12, 0.85],
+    [STAR, 104, 64, 0, 0.35],
+    [STAR, 226, 92, 0, 0.3],
+    [STAR, 22, 126, 0, 0.3],
+    [STAR, 196, 226, 0, 0.35],
   ]),
 } as const;
 
@@ -234,6 +257,7 @@ const patternOpacity: Partial<Record<PatternName, number>> = {
   latex: 0.08,
   gothic: 0.085,
   heartache: 0.085,
+  sigil: 0.085,
 };
 
 export function patternStrength(name: PatternName) {

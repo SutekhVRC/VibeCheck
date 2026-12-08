@@ -88,7 +88,7 @@ export type ThemeDefinition = {
   text?: Partial<ThemeText>;
   decorations?: {
     /**
-     * Ears on top of the main panels: "cat", "kitten", "fox", "horns" or
+     * Ears on top of the main panels: "cat", "kitten", "fox", "horns", "thorns" or
      * "none" (default).
      * `true` means "cat", `false` means "none".
      */
