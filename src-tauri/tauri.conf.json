@@ -50,7 +50,7 @@
   },
   "productName": "VibeCheck",
   "mainBinaryName": "VibeCheck",
-  "version": "0.8.23",
+  "version": "0.8.24",
   "identifier": "com.vibecheck",
   "plugins": {
     "updater": {

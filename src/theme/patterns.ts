@@ -43,6 +43,13 @@ const ROSE = `<g fill='none' stroke='black' stroke-width='1.6' stroke-linecap='r
 /** Blood drop */
 const DROP = `<path d='M0-10C2.8-5.5 6-2 6 2.5A6 6 0 0 1-6 2.5C-6-2-2.8-5.5 0-10z'/>`;
 
+/** Bow: two hollow loops, a knot and two tails */
+const BOW = `<path fill-rule='evenodd' d='M-2-1C-6-7-12-7-12-1-12 4-6 4-2 1zM-4-.5C-7-4-10-4-10-1-10 2-7 2-4 .6z'/><path fill-rule='evenodd' d='M2-1C6-7 12-7 12-1 12 4 6 4 2 1zM4-.5C7-4 10-4 10-1 10 2 7 2 4 .6z'/><rect x='-2.2' y='-2.6' width='4.4' height='5' rx='1.4'/><path d='M-1.2 2-5.5 10.5-3.2 9.8-2 12 .2 3z'/><path d='M1.2 2 5.5 10.5 3.2 9.8 2 12-.2 3z'/>`;
+/** Broken heart: two halves apart along a jagged crack */
+const BROKEN_HEART = `<path d='M-.9-6-2.1-2 .3 1.5-1.9 5-.9 8.4C-5 5-11 1-11-4A5.5 5.5 0 0 1-.9-6z'/><path d='M.9-6A5.5 5.5 0 0 1 11-4C11 1 5 5 .9 8.4L-.1 5 2.1 1.5-.3-2z'/>`;
+/** Spiderweb: spokes and two rings of thread */
+const WEB = `<g fill='none' stroke='black' stroke-width='1.1'><path d='M-11 0H11M0-11V11M-7.8-7.8 7.8 7.8M-7.8 7.8 7.8-7.8'/><path d='M0-4.5 3.2-3.2 4.5 0 3.2 3.2 0 4.5-3.2 3.2-4.5 0-3.2-3.2z'/><path d='M0-9 6.4-6.4 9 0 6.4 6.4 0 9-6.4 6.4-9 0-6.4-6.4z'/></g>`;
+
 /** One placed copy of a shape: [shape, x, y, rotation in degrees, scale] */
 type Placement = [string, number, number, number, number];
 
@@ -194,6 +201,20 @@ export const patterns = {
     [STAR, 222, 96, 0, 0.3],
     [STAR, 150, 160, 0, 0.3],
   ]),
+
+  // Heartache: bows, broken hearts and spiderwebs, with tears and stars
+  heartache: scatter(240, [
+    [BOW, 46, 40, -12, 0.95],
+    [BROKEN_HEART, 168, 52, 14, 0.9],
+    [WEB, 108, 128, 0, 1],
+    [BOW, 200, 172, 16, 0.75],
+    [BROKEN_HEART, 48, 186, -16, 0.75],
+    [DROP, 140, 214, 0, 0.45],
+    [DROP, 20, 110, 0, 0.4],
+    [STAR, 108, 34, 0, 0.35],
+    [STAR, 224, 104, 0, 0.3],
+    [STAR, 160, 150, 0, 0.3],
+  ]),
 } as const;
 
 export type PatternName = keyof typeof patterns;
@@ -212,6 +233,7 @@ const patternOpacity: Partial<Record<PatternName, number>> = {
   hellfire: 0.08,
   latex: 0.08,
   gothic: 0.085,
+  heartache: 0.085,
 };
 
 export function patternStrength(name: PatternName) {
