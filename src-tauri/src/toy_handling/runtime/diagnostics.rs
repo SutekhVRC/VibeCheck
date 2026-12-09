@@ -18,10 +18,10 @@
 
 use std::time::Duration;
 
+use hedon_core::{Diagnostics, GraphSnapshot, Signal, SignalPlane, SignalSeq};
 use log::error as logerr;
 use tauri::{AppHandle, Emitter};
 use tokio::time::{interval, MissedTickBehavior};
-use vibecheck_core::{Diagnostics, GraphSnapshot, Signal, SignalPlane, SignalSeq};
 
 use crate::{
     frontend::frontend_types::{
@@ -167,7 +167,7 @@ fn fe_toy(toy_id: u32, snapshot: GraphSnapshot) -> FeDiagToy {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vibecheck_core::{ModuleInstanceId, PortId};
+    use hedon_core::{ModuleInstanceId, PortId};
 
     fn osc(addr: &str) -> PortId {
         PortId::new(ModuleInstanceId::new("osc"), addr)

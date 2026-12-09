@@ -25,7 +25,7 @@
  * PenetrationSystemType::processor.
  */
 
-use vibecheck_core::{EventOut, ModuleInstanceId, PortId, PortSpec, Processor, Signal, Watch};
+use hedon_core::{EventOut, ModuleInstanceId, PortId, PortSpec, Processor, Signal, Watch};
 
 use crate::toy_handling::runtime::toy_graph::OSC_MODULE;
 
@@ -121,7 +121,7 @@ impl Processor for InputProcessorNode {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vibecheck_core::{graph::GraphBuilder, EventPlane, SafetyLayer, SignalPlane};
+    use hedon_core::{graph::GraphBuilder, EventPlane, SafetyLayer, SignalPlane};
 
     /// Outputs the latest value it was given, halved.
     #[derive(Default)]

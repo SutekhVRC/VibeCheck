@@ -9,8 +9,8 @@ use crate::{
     config::toy::VCToyConfig,
     frontend::{
         frontend_types::{
-            FeBrowserLink, FeOscQueryStatus, FeToyAlter, FeToyEvent, FeVCFeatureType, FeVCToy,
-            FeVibeCheckConfig,
+            FeBrowserLink, FeHedonConfig, FeOscQueryStatus, FeToyAlter, FeToyEvent,
+            FeVCFeatureType, FeVCToy,
         },
         FromFrontend, ToFrontend,
     },
@@ -40,20 +40,20 @@ fn run_blocking<F: std::future::Future>(task: F) -> F::Output {
 }
 
 /*
- * vibecheck_version
- * Returns the VibeCheck Version as a String
+ * hedon_version
+ * Returns the Hedon Version as a String
  * Args: None
  * Return: String
  */
 /// Whether this build checks for updates. The updater is only registered
 /// when the app's tauri.conf.json configures it (see lib.rs).
 #[tauri::command(async)]
-pub fn vibecheck_updater_enabled(app_handle: tauri::AppHandle) -> bool {
+pub fn hedon_updater_enabled(app_handle: tauri::AppHandle) -> bool {
     app_handle.config().plugins.0.contains_key("updater")
 }
 
 #[tauri::command(async)]
-pub fn vibecheck_version(app_handle: tauri::AppHandle) -> String {
+pub fn hedon_version(app_handle: tauri::AppHandle) -> String {
     #[cfg(target_os = "windows")]
     {
         format!("{} windows", app_handle.package_info().version)
@@ -65,87 +65,87 @@ pub fn vibecheck_version(app_handle: tauri::AppHandle) -> String {
 }
 
 /*
- * vibecheck_enable
- * Enables vibecheck handling runtime
- * Args: VibeCheck State
+ * hedon_enable
+ * Enables hedon handling runtime
+ * Args: Hedon State
  * Return: Result<Ok, Err(VCFeError)>
  */
 #[tauri::command(async)]
-pub fn vibecheck_enable(vc_state: tauri::State<'_, state::VCStateMutex>) -> Result<(), VCFeError> {
-    trace!("vibecheck_enable");
-    run_blocking(async move { call_plane::native_vibecheck_enable(vc_state).await })
+pub fn hedon_enable(vc_state: tauri::State<'_, state::VCStateMutex>) -> Result<(), VCFeError> {
+    trace!("hedon_enable");
+    run_blocking(async move { call_plane::native_hedon_enable(vc_state).await })
 }
 
 /*
- * vibecheck_disable
- * Disables vibecheck handling runtime
- * Args: VibeCheck State
+ * hedon_disable
+ * Disables hedon handling runtime
+ * Args: Hedon State
  * Return: Result<Ok, Err(VCFeError)>
  */
 #[tauri::command(async)]
-pub fn vibecheck_disable(vc_state: tauri::State<'_, state::VCStateMutex>) -> Result<(), VCFeError> {
-    trace!("vibecheck_disable");
-    run_blocking(async move { call_plane::native_vibecheck_disable(vc_state).await })
+pub fn hedon_disable(vc_state: tauri::State<'_, state::VCStateMutex>) -> Result<(), VCFeError> {
+    trace!("hedon_disable");
+    run_blocking(async move { call_plane::native_hedon_disable(vc_state).await })
 }
 
 /*
- * vibecheck_start_bt_scan
+ * hedon_start_bt_scan
  * Starts scanning for BTLE devices
- * Args: VibeCheck State
+ * Args: Hedon State
  * Return: None
  */
 #[tauri::command(async)]
-pub fn vibecheck_start_bt_scan(
+pub fn hedon_start_bt_scan(
     vc_state: tauri::State<'_, state::VCStateMutex>,
 ) -> Result<(), VCFeError> {
-    trace!("vibecheck_start_bt_scan");
-    run_blocking(async move { call_plane::native_vibecheck_start_bt_scan(vc_state).await })
+    trace!("hedon_start_bt_scan");
+    run_blocking(async move { call_plane::native_hedon_start_bt_scan(vc_state).await })
 }
 
 /*
- * vibecheck_stop_bt_scan
+ * hedon_stop_bt_scan
  * Stops scanning for BTLE devices
- * Args: VibeCheck State
+ * Args: Hedon State
  * Return: None
  */
 #[tauri::command(async)]
-pub fn vibecheck_stop_bt_scan(
+pub fn hedon_stop_bt_scan(
     vc_state: tauri::State<'_, state::VCStateMutex>,
 ) -> Result<(), VCFeError> {
-    trace!("vibecheck_stop_bt_scan");
-    run_blocking(async move { call_plane::native_vibecheck_stop_bt_scan(vc_state).await })
+    trace!("hedon_stop_bt_scan");
+    run_blocking(async move { call_plane::native_hedon_stop_bt_scan(vc_state).await })
 }
 
 /*
- * get_vibecheck_config
- * Retreieves the vibecheck config
- * Args: VibeCheck State
+ * get_hedon_config
+ * Retreieves the hedon config
+ * Args: Hedon State
  * Return: HashMap<str, String>
  * Map Config Contents
  * host : string
  * port: string
  */
 #[tauri::command(async)]
-pub fn get_vibecheck_config(vc_state: tauri::State<'_, state::VCStateMutex>) -> FeVibeCheckConfig {
-    trace!("get_vibecheck_config");
-    call_plane::native_get_vibecheck_config(vc_state)
+pub fn get_hedon_config(vc_state: tauri::State<'_, state::VCStateMutex>) -> FeHedonConfig {
+    trace!("get_hedon_config");
+    call_plane::native_get_hedon_config(vc_state)
 }
 
 /*
- * set_vibecheck_config
- * Sets and saves the vibecheck config
- * Args: VibeCheck State, bind map
- * Return: Result<Ok(()), Err(VibeCheckConfigError)>
+ * set_hedon_config
+ * Sets and saves the hedon config
+ * Args: Hedon State, bind map
+ * Return: Result<Ok(()), Err(HedonConfigError)>
  * Map Config Contents
  * bind : HashMap<host, port>
  */
 #[tauri::command(async)]
-pub fn set_vibecheck_config(
+pub fn set_hedon_config(
     vc_state: tauri::State<'_, state::VCStateMutex>,
-    fe_vc_config: FeVibeCheckConfig,
+    fe_vc_config: FeHedonConfig,
 ) -> Result<(), VCFeError> {
-    trace!("set_vibecheck_config({:?})", fe_vc_config);
-    call_plane::native_set_vibecheck_config(vc_state, fe_vc_config)
+    trace!("set_hedon_config({:?})", fe_vc_config);
+    call_plane::native_set_hedon_config(vc_state, fe_vc_config)
 }
 
 /*
@@ -179,11 +179,11 @@ pub fn set_saved_intiface_addresses(
 }
 
 #[tauri::command(async)]
-pub fn reset_vibecheck_config(
+pub fn reset_hedon_config(
     vc_state: tauri::State<'_, state::VCStateMutex>,
 ) -> Result<(), VCFeError> {
-    trace!("reset_vibecheck_config");
-    call_plane::native_reset_vibecheck_config(vc_state)
+    trace!("reset_hedon_config");
+    call_plane::native_reset_hedon_config(vc_state)
 }
 
 /*
@@ -311,17 +311,17 @@ pub fn alter_toy(
 pub fn open_default_browser(link: FeBrowserLink) -> Result<(), VCFeError> {
     let url = match link {
         FeBrowserLink::Discord => "https://discord.gg/C8ACSGSyfq",
-        FeBrowserLink::Github => "https://github.com/SutekhVRC/VibeCheck",
-        FeBrowserLink::GithubWiki => "https://github.com/SutekhVRC/VibeCheck/wiki",
+        FeBrowserLink::Github => "https://github.com/SutekhVRC/Hedon",
+        FeBrowserLink::GithubWiki => "https://github.com/SutekhVRC/Hedon/wiki",
         FeBrowserLink::VRChatGroup => "https://vrc.group/VIBE.9503",
         FeBrowserLink::ToyOptions => {
-            "https://github.com/SutekhVRC/VibeCheck/wiki/Toy-Options-List#toy-options"
+            "https://github.com/SutekhVRC/Hedon/wiki/Toy-Options-List#toy-options"
         }
         FeBrowserLink::FeatureOptions => {
-            "https://github.com/SutekhVRC/VibeCheck/wiki/Toy-Options-List#toy-feature-options"
+            "https://github.com/SutekhVRC/Hedon/wiki/Toy-Options-List#toy-feature-options"
         }
         FeBrowserLink::IntifaceCentral => {
-            "https://github.com/SutekhVRC/VibeCheck/wiki/Intiface-Central"
+            "https://github.com/SutekhVRC/Hedon/wiki/Intiface-Central"
         }
     };
     open::that(url).map_err(|e| {
@@ -331,12 +331,12 @@ pub fn open_default_browser(link: FeBrowserLink) -> Result<(), VCFeError> {
 }
 
 /*
- * Opens the folder with VibeCheck's log files, for bug reports
+ * Opens the folder with Hedon's log files, for bug reports
  */
 #[tauri::command(async)]
 pub fn open_log_folder() -> Result<(), VCFeError> {
     let dir = crate::util::log_file::log_dir().ok_or(VCFeError::NoLogFolder)?;
-    // It may have been deleted while VibeCheck was running; the file manager
+    // It may have been deleted while Hedon was running; the file manager
     // would show its own error for a missing folder
     std::fs::create_dir_all(dir).map_err(|e| {
         logerr!("Couldn't recreate the log folder: {}", e);
@@ -354,7 +354,7 @@ pub fn open_log_folder() -> Result<(), VCFeError> {
  * and on Linux (Proton). Returns the OSC folders that were cleared.
  */
 #[tauri::command(async)]
-pub fn clear_osc_config() -> Result<Vec<String>, backend::VibeCheckFSError> {
+pub fn clear_osc_config() -> Result<Vec<String>, backend::HedonFSError> {
     trace!("clear_osc_config");
     call_plane::native_clear_osc_config()
 }

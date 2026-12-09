@@ -1,6 +1,6 @@
 /*
  * Bluetooth scans stop themselves after the configured scan length
- * (`VibeCheckConfig::scan_length`, 0 for never).
+ * (`HedonConfig::scan_length`, 0 for never).
  *
  * The backend owns the timer, so every scan is covered: the scan button and
  * scans started by "Scan on disconnect". When the timer stops a scan, the
@@ -24,7 +24,7 @@ use parking_lot::Mutex;
 
 use crate::frontend::frontend_types::{FeCoreEvent, FeScanEvent};
 use crate::vcore::ipc::emit_plane::emit_core_event;
-use crate::vcore::state::VibeCheckState;
+use crate::vcore::state::HedonState;
 
 static SCAN_GENERATION: AtomicU64 = AtomicU64::new(0);
 static SCANNING: AtomicBool = AtomicBool::new(false);
@@ -43,7 +43,7 @@ pub fn is_scanning() -> bool {
 /// Call after a scan starts: stops it once the scan length has passed,
 /// unless it was stopped or another scan started first. Uses the scan length
 /// configured now.
-pub fn stop_after_scan_length(vc_lock: &VibeCheckState, state: Arc<Mutex<VibeCheckState>>) {
+pub fn stop_after_scan_length(vc_lock: &HedonState, state: Arc<Mutex<HedonState>>) {
     let generation = SCAN_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
     SCANNING.store(true, Ordering::SeqCst);
     let seconds = vc_lock.config.scan_length;

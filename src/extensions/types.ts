@@ -8,9 +8,9 @@ import type { ComponentType } from "react";
 export type { StatusMark, ValueDecoration };
 
 /*
- * What an app built on VibeCheck can add to its frontend. The VibeCheck app
+ * What an app built on Hedon can add to its frontend. The Hedon app
  * adds nothing (none.ts). A build can point the `@extensions` import at its
- * own module with the VIBECHECK_EXTENSIONS environment variable (see
+ * own module with the HEDON_EXTENSIONS environment variable (see
  * vite.config.ts); that module's default export is an AppExtensions.
  */
 

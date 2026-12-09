@@ -1,13 +1,13 @@
 use buttplug_client::ButtplugClientDevice;
 use buttplug_core::message::OutputType;
 use core::fmt;
+use hedon_core::modules::buttplug::LegacyLayout;
 use log::{debug, error as logerr, info, warn};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 use std::{collections::HashMap, fs, sync::Arc};
 use tauri::AppHandle;
 use ts_rs::TS;
-use vibecheck_core::modules::buttplug::LegacyLayout;
 
 use crate::{
     config::toy::{VCToyAnatomy, VCToyConfig},
@@ -21,7 +21,7 @@ use crate::{
     vcore::config::toy_location::toy_settings_path,
     vcore::errors::{
         self,
-        backend::{VibeCheckFSError, VibeCheckToyConfigError},
+        backend::{HedonFSError, HedonToyConfigError},
     },
 };
 
@@ -231,7 +231,7 @@ impl VCToy {
         }
     }
 
-    pub fn load_toy_config(&mut self) -> Result<(), VibeCheckToyConfigError> {
+    pub fn load_toy_config(&mut self) -> Result<(), HedonToyConfigError> {
         let config_path = toy_settings_path(&self.app_handle, &self.toy_name)?;
 
         if !file_exists(&config_path) {
@@ -244,7 +244,7 @@ impl VCToy {
                 Err(e) => {
                     warn!("Couldn't read toy config {}: {}", config_path, e);
                     self.config = None;
-                    return Err(errors::backend::VibeCheckToyConfigError::ReadFailure);
+                    return Err(errors::backend::HedonToyConfigError::ReadFailure);
                 }
             };
 
@@ -256,10 +256,10 @@ impl VCToy {
                     // The toy is about to be saved with defaults: keep the
                     // old file rather than overwrite it
                     return Err(match set_aside_bad_file(Path::new(&config_path)) {
-                        Ok(_) => errors::backend::VibeCheckToyConfigError::CorruptSetAside,
+                        Ok(_) => errors::backend::HedonToyConfigError::CorruptSetAside,
                         Err(e) => {
                             warn!("Couldn't keep the unreadable toy config: {}", e);
-                            errors::backend::VibeCheckToyConfigError::DeserializeError
+                            errors::backend::HedonToyConfigError::DeserializeError
                         }
                     });
                 }
@@ -271,7 +271,7 @@ impl VCToy {
     }
 
     // Save Toy config by name
-    pub fn save_toy_config(&self) -> Result<(), VibeCheckToyConfigError> {
+    pub fn save_toy_config(&self) -> Result<(), HedonToyConfigError> {
         let config_path = toy_settings_path(&self.app_handle, &self.toy_name)?;
         info!("Saving toy config to: {}", config_path);
 
@@ -283,14 +283,14 @@ impl VCToy {
                     }
                     Err(e) => {
                         logerr!("Failed to write to file: {}", e);
-                        return Err(VibeCheckToyConfigError::FSFailure(
-                            VibeCheckFSError::FileWriteFailure,
+                        return Err(HedonToyConfigError::FSFailure(
+                            HedonFSError::FileWriteFailure,
                         ));
                     }
                 }
             } else {
                 warn!("Failed to serialize config to json");
-                return Err(VibeCheckToyConfigError::SerializeError);
+                return Err(HedonToyConfigError::SerializeError);
             }
         } else {
             warn!("save_toy_config() called while toy config is None");

@@ -7,7 +7,7 @@ use ts_rs::TS;
 
 use crate::{
     frontend::frontend_types::{
-        FeOscMode, FeOscQueryStatus, FeToyEvent, FeVCFeatureType, FeVibeCheckConfig,
+        FeHedonConfig, FeOscMode, FeOscQueryStatus, FeToyEvent, FeVCFeatureType,
     },
     osc::{OSCNetworking, OscMode},
     toy_handling::{
@@ -16,15 +16,15 @@ use crate::{
     },
     util::fs::{build_path_file, get_config_dir},
     vcore::{
-        config::app::{VibeCheckConfig, MAX_SCAN_LENGTH, MIN_PANEL_OPACITY},
+        config::app::{HedonConfig, MAX_SCAN_LENGTH, MIN_PANEL_OPACITY},
         errors::{
-            backend::{ToyAlterError, VibeCheckConfigError, VibeCheckFSError},
+            backend::{HedonConfigError, HedonFSError, ToyAlterError},
             frontend::VCFeError,
             VcoreError,
         },
         ipc::emit_plane::emit_toy_event,
         scan,
-        state::{RunningState, VCStateMutex, VibeCheckState},
+        state::{HedonState, RunningState, VCStateMutex},
     },
 };
 
@@ -54,7 +54,7 @@ pub enum ToyManagementEvent {
     Sig(TmSig),
 }
 
-pub async fn native_vibecheck_disable(
+pub async fn native_hedon_disable(
     vc_state: tauri::State<'_, VCStateMutex>,
 ) -> Result<(), VCFeError> {
     let mut vc_lock = vc_state.0.lock();
@@ -108,7 +108,7 @@ pub async fn native_vibecheck_disable(
     Ok(())
 }
 
-pub async fn native_vibecheck_enable(
+pub async fn native_hedon_enable(
     vc_state: tauri::State<'_, VCStateMutex>,
 ) -> Result<(), VCFeError> {
     let mut vc_lock = vc_state.0.lock();
@@ -126,7 +126,7 @@ pub async fn native_vibecheck_enable(
 
     let result = start_session(&mut vc_lock).await;
     if result.is_err() {
-        // Still off: listen for the avatar turning VibeCheck on, and keep
+        // Still off: listen for the avatar turning Hedon on, and keep
         // the port held
         info!("Couldn't turn on: starting the DOL again");
         vc_lock.restart_disabled_listener();
@@ -134,8 +134,8 @@ pub async fn native_vibecheck_enable(
     result
 }
 
-/// Starts listening for OSC, which turns VibeCheck on.
-async fn start_session(vc_lock: &mut VibeCheckState) -> Result<(), VCFeError> {
+/// Starts listening for OSC, which turns Hedon on.
+async fn start_session(vc_lock: &mut HedonState) -> Result<(), VCFeError> {
     if vc_lock
         .tme_send_tx
         .send(ToyManagementEvent::Sig(TmSig::StartListening(
@@ -209,7 +209,7 @@ pub async fn native_set_default_port_let_go(
     native_get_oscquery_status(vc_state)
 }
 
-pub async fn native_vibecheck_start_bt_scan(
+pub async fn native_hedon_start_bt_scan(
     vc_state: tauri::State<'_, VCStateMutex>,
 ) -> Result<(), VCFeError> {
     let vc_lock = vc_state.0.lock();
@@ -245,7 +245,7 @@ pub async fn native_vibecheck_start_bt_scan(
     Ok(())
 }
 
-pub async fn native_vibecheck_stop_bt_scan(
+pub async fn native_hedon_stop_bt_scan(
     vc_state: tauri::State<'_, VCStateMutex>,
 ) -> Result<(), VCFeError> {
     let vc_lock = vc_state.0.lock();
@@ -272,13 +272,13 @@ pub async fn native_vibecheck_stop_bt_scan(
 /// main.rs sets the app handle before the window opens, so before any command.
 const APP_HANDLE_SET: &str = "the app handle is set at startup, before any command";
 
-pub fn native_get_vibecheck_config(vc_state: tauri::State<'_, VCStateMutex>) -> FeVibeCheckConfig {
+pub fn native_get_hedon_config(vc_state: tauri::State<'_, VCStateMutex>) -> FeHedonConfig {
     let config = {
         let vc_lock = vc_state.0.lock();
         vc_lock.config.clone()
     };
 
-    FeVibeCheckConfig {
+    FeHedonConfig {
         networking: config.networking.to_fe(),
         scan_on_disconnect: config.scan_on_disconnect,
         minimize_on_exit: config.minimize_on_exit,
@@ -304,9 +304,9 @@ fn within(value: f64, min: f64, max: f64) -> f64 {
     }
 }
 
-pub fn native_set_vibecheck_config(
+pub fn native_set_hedon_config(
     vc_state: tauri::State<'_, VCStateMutex>,
-    fe_vc_config: FeVibeCheckConfig,
+    fe_vc_config: FeHedonConfig,
 ) -> Result<(), VCFeError> {
     info!("Got fe_vc_config: {:?}", fe_vc_config);
     let bind = match SocketAddrV4::from_str(&fe_vc_config.networking.bind) {
@@ -335,7 +335,7 @@ pub fn native_set_vibecheck_config(
         vc_lock.config.networking.settle();
         // Applies straight away: OSCQuery advertising starts or stops, and
         // the off-state listener moves to the new address (while on, the
-        // frontend turns VibeCheck off first, so the next session uses it)
+        // frontend turns Hedon off first, so the next session uses it)
         let new_listen = vc_lock.config.networking.listen_addr();
         if vc_lock.config.networking.mode() != old_mode || new_listen != old_listen {
             vc_lock.apply_oscquery();
@@ -374,9 +374,9 @@ pub fn native_set_vibecheck_config(
     match save_config(config, &app_handle) {
         Ok(()) => Ok(()),
         Err(e) => match e {
-            VibeCheckConfigError::SerializeError => Err(VCFeError::SerializeFailure),
-            VibeCheckConfigError::WriteFailure => Err(VCFeError::WriteFailure),
-            VibeCheckConfigError::ConfigDirFail => Err(VCFeError::ConfigDirFailure),
+            HedonConfigError::SerializeError => Err(VCFeError::SerializeFailure),
+            HedonConfigError::WriteFailure => Err(VCFeError::WriteFailure),
+            HedonConfigError::ConfigDirFail => Err(VCFeError::ConfigDirFailure),
         },
     }
 }
@@ -418,9 +418,9 @@ pub fn native_set_saved_intiface_addresses(
         )
     };
     save_config(config, &app_handle).map_err(|e| match e {
-        VibeCheckConfigError::SerializeError => VCFeError::SerializeFailure,
-        VibeCheckConfigError::WriteFailure => VCFeError::WriteFailure,
-        VibeCheckConfigError::ConfigDirFail => VCFeError::ConfigDirFailure,
+        HedonConfigError::SerializeError => VCFeError::SerializeFailure,
+        HedonConfigError::WriteFailure => VCFeError::WriteFailure,
+        HedonConfigError::ConfigDirFail => VCFeError::ConfigDirFailure,
     })?;
     Ok(addresses)
 }
@@ -446,9 +446,9 @@ pub fn native_set_toy_connection(
         )
     };
     save_config(config, &app_handle).map_err(|e| match e {
-        VibeCheckConfigError::SerializeError => VCFeError::SerializeFailure,
-        VibeCheckConfigError::WriteFailure => VCFeError::WriteFailure,
-        VibeCheckConfigError::ConfigDirFail => VCFeError::ConfigDirFailure,
+        HedonConfigError::SerializeError => VCFeError::SerializeFailure,
+        HedonConfigError::WriteFailure => VCFeError::WriteFailure,
+        HedonConfigError::ConfigDirFail => VCFeError::ConfigDirFailure,
     })?;
     Ok(connection)
 }
@@ -458,11 +458,11 @@ pub fn native_set_toy_connection(
 ///
 /// The OSCQuery port is kept: VRChat ignores mDNS goodbyes and keeps sending
 /// to a port it has found, so moving it would leave VRChat sending to a
-/// closed port. The frontend turns VibeCheck off first, like a port change.
-pub fn native_reset_vibecheck_config(
+/// closed port. The frontend turns Hedon off first, like a port change.
+pub fn native_reset_hedon_config(
     vc_state: tauri::State<'_, VCStateMutex>,
 ) -> Result<(), VCFeError> {
-    info!("Resetting VibeCheck settings to defaults");
+    info!("Resetting Hedon settings to defaults");
     let (config, app_handle) = {
         let mut vc_lock = vc_state.0.lock();
         let old_listen = vc_lock.config.networking.listen_addr();
@@ -491,16 +491,16 @@ pub fn native_reset_vibecheck_config(
     };
 
     save_config(config, &app_handle).map_err(|e| match e {
-        VibeCheckConfigError::SerializeError => VCFeError::SerializeFailure,
-        VibeCheckConfigError::WriteFailure => VCFeError::WriteFailure,
-        VibeCheckConfigError::ConfigDirFail => VCFeError::ConfigDirFailure,
+        HedonConfigError::SerializeError => VCFeError::SerializeFailure,
+        HedonConfigError::WriteFailure => VCFeError::WriteFailure,
+        HedonConfigError::ConfigDirFail => VCFeError::ConfigDirFailure,
     })
 }
 
 /// The default config, keeping `current`'s OSCQuery port (and picking one if
 /// there's none yet)
-fn reset_config(current: &VibeCheckConfig) -> VibeCheckConfig {
-    let mut config = VibeCheckConfig::default();
+fn reset_config(current: &HedonConfig) -> HedonConfig {
+    let mut config = HedonConfig::default();
     config.networking.oscquery_port = current.networking.oscquery_port;
     // A list to pick from, not a setting: kept, so nobody types them again
     config.intiface_addresses = current.intiface_addresses.clone();
@@ -509,20 +509,20 @@ fn reset_config(current: &VibeCheckConfig) -> VibeCheckConfig {
 }
 
 pub(crate) fn save_config(
-    config: VibeCheckConfig,
+    config: HedonConfig,
     app_handle: &tauri::AppHandle,
-) -> Result<(), VibeCheckConfigError> {
+) -> Result<(), HedonConfigError> {
     let json_config_str = match serde_json::to_string(&config) {
         Ok(s) => s,
         Err(_e) => {
-            logerr!("[!] Failed to serialize VibeCheckConfig into a String.");
-            return Err(VibeCheckConfigError::SerializeError);
+            logerr!("[!] Failed to serialize HedonConfig into a String.");
+            return Err(HedonConfigError::SerializeError);
         }
     };
 
     let config_dir = match get_config_dir(app_handle) {
         Ok(d) => d,
-        Err(_) => return Err(VibeCheckConfigError::ConfigDirFail),
+        Err(_) => return Err(HedonConfigError::ConfigDirFail),
     };
 
     let vc_config_file = build_path_file(&[&config_dir, "Config.json"]);
@@ -530,8 +530,8 @@ pub(crate) fn save_config(
     match fs::write(vc_config_file, json_config_str) {
         Ok(()) => {}
         Err(_e) => {
-            logerr!("[!] Failure writing VibeCheck config.");
-            return Err(VibeCheckConfigError::WriteFailure);
+            logerr!("[!] Failure writing Hedon config.");
+            return Err(HedonConfigError::WriteFailure);
         }
     }
     Ok(())
@@ -549,7 +549,7 @@ pub fn native_alter_toy(
             "toys",
             "save_toy_config",
             format!(
-                "Couldn't save {}'s settings: {e} The change applies until VibeCheck restarts.",
+                "Couldn't save {}'s settings: {e} The change applies until Hedon restarts.",
                 altered.toy_name
             ),
         );
@@ -608,7 +608,7 @@ pub fn native_reload_toy_settings(app_handle: &tauri::AppHandle) {
 
 /// Clears VRChat's saved avatar OSC configs. Returns the OSC folders that
 /// were cleared (see util/vrchat_osc.rs).
-pub fn native_clear_osc_config() -> Result<Vec<String>, VibeCheckFSError> {
+pub fn native_clear_osc_config() -> Result<Vec<String>, HedonFSError> {
     crate::util::vrchat_osc::clear_osc_configs()
 }
 
@@ -714,7 +714,7 @@ mod reset_tests {
 
     #[test]
     fn reset_restores_defaults_but_keeps_the_oscquery_port() {
-        let mut current = VibeCheckConfig::default();
+        let mut current = HedonConfig::default();
         current.networking.mode = Some(OscMode::Manual);
         current.networking.bind = "127.0.0.1:9101".parse().unwrap();
         current.networking.oscquery_port = Some(10042);
@@ -726,17 +726,17 @@ mod reset_tests {
         assert_eq!(reset.networking.mode(), OscMode::OscQuery);
         assert_eq!(
             reset.networking.bind,
-            VibeCheckConfig::default().networking.bind
+            HedonConfig::default().networking.bind
         );
         assert_eq!(reset.networking.oscquery_port, Some(10042));
         assert_eq!(reset.master_intensity, 1.0);
-        assert_eq!(reset.theme, VibeCheckConfig::default().theme);
+        assert_eq!(reset.theme, HedonConfig::default().theme);
         assert!(!reset.sidebar_collapsed);
     }
 
     #[test]
     fn reset_keeps_the_saved_intiface_addresses() {
-        let mut current = VibeCheckConfig::default();
+        let mut current = HedonConfig::default();
         current.toy_connection = ToyConnection::Intiface {
             address: "ws://192.168.1.20:12345".into(),
         };

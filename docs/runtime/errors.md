@@ -5,8 +5,8 @@ frontend asked for the work.
 
 ## Command errors
 
-A Tauri command that fails returns `Err`. VibeCheck's command errors
-(`VCFeError`, and `VibeCheckFSError` for `clear_osc_config`, in
+A Tauri command that fails returns `Err`. Hedon's command errors
+(`VCFeError`, and `HedonFSError` for `clear_osc_config`, in
 `src-tauri/src/vcore/errors.rs`) serialize as:
 
 ```json
@@ -40,18 +40,18 @@ reporter.warning("toys", "battery_socket", format!("Couldn't send battery levels
 ```
 
 - `module` says where it happened. It's also the module shown in the
-  [diagnostics](vibecheck-core.md) log.
+  [diagnostics](hedon-core.md) log.
 - `code` names the problem. The same module and code are shown at most once
   per 30 seconds, so a failure inside a loop can't flood the screen; put
   details that change in the message, not the code.
 - `error` is for something that stopped working; `warning` for something
-  VibeCheck worked around (defaults, a retry).
+  Hedon worked around (defaults, a retry).
 
 Every notice is logged when reported. The notice handler then adds it to the
 diagnostics log (while the Diagnostics page is open) and emits `fe_error`,
 which the frontend shows as a toast.
 
-`VibeCheckState::reporter` exists from the moment the state is created, so
+`HedonState::reporter` exists from the moment the state is created, so
 startup code can report before the window opens: notices wait until
 `notice_handler_start` runs. Tasks get a clone of it.
 
@@ -64,28 +64,28 @@ where it happened, then runs the default hook.
 
 ## The log file
 
-`util/log_file.rs` sends the `log` crate's output to `VibeCheck.log` in the
-app's log folder (`~/.local/share/com.vibecheck/logs` on Linux,
-`%LOCALAPPDATA%\com.vibecheck\logs` on Windows). Settings > Troubleshooting
+`util/log_file.rs` sends the `log` crate's output to `Hedon.log` in the
+app's log folder (`~/.local/share/com.hedon/logs` on Linux,
+`%LOCALAPPDATA%\com.hedon\logs` on Windows). Settings > Troubleshooting
 has an **Open log folder** button for bug reports.
 
-- **Levels:** VibeCheck's own crates at info, everything else (Buttplug,
+- **Levels:** Hedon's own crates at info, everything else (Buttplug,
   mDNS, Tauri) at warning. Debug builds log everything at debug and also
   print to stderr. Don't log at info or above for every OSC message or tick:
   use `debug!`/`trace!` for anything per packet.
 - **Performance:** logging formats the line and queues it; a background
   thread writes and flushes. A full queue drops lines (and notes how many)
   instead of blocking. The panic hook flushes before reporting.
-- **Size:** `VibeCheck.log` is this session, `VibeCheck.old.log` the one
+- **Size:** `Hedon.log` is this session, `Hedon.old.log` the one
   before; past 5 MB the current file becomes the old one.
-- **A second start:** the running app holds a lock on `VibeCheck.lock` in
-  the log folder. Starting VibeCheck again while it runs (which hands over
+- **A second start:** the running app holds a lock on `Hedon.lock` in
+  the log folder. Starting Hedon again while it runs (which hands over
   to the running one and quits) can't take the lock, so it leaves the log
   files alone; without it, the running app's log was moved aside and a
   third start overwrote it. The OS lets go of the lock however the app
   ends, crashes included.
 - **Updates:** the log folder is in the same folder as the webview's data,
-  which is cleared when VibeCheck starts as a new version
+  which is cleared when Hedon starts as a new version
   (`util/webview_data.rs`). The log folder is on its `KEEP` list, so the
   first run after an update keeps its own log and the one before it.
 - **Privacy:** every line is redacted before it's written: the home folder
@@ -104,13 +104,13 @@ Use `unwrap` only in tests. In app code:
   command, or reported.
 - Something that is always set by that point (the toy manager after startup,
   a connected toy's config, the app handle) uses a helper such as
-  `VibeCheckState::toy_manager()` or `VCToy::config_mut()`, or an `expect`
+  `HedonState::toy_manager()` or `VCToy::config_mut()`, or an `expect`
   whose message says why it can't fail.
 
 ## Settings files that can't be read
 
 `Config.json` and toy configs that aren't valid are renamed to `*.json.bad`
 before defaults are written over them, and the user is told. A config file
-that can't be opened at all is left alone, and VibeCheck runs on defaults.
+that can't be opened at all is left alone, and Hedon runs on defaults.
 See `load_config_file` in `vcore/config/app.rs` and `load_toy_config` in
 `toy_handling/toyops.rs`.

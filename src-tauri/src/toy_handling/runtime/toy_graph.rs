@@ -1,12 +1,12 @@
 /*
- * Builds each toy's vibecheck-core Graph from its config.
+ * Builds each toy's hedon-core Graph from its config.
  *
  * For every enabled feature (motor), one chain per source:
  *
  *   OSC parameter:    osc/<address> -> round -> mode -> levels -> motor
  *   Input processor:  input_processor -> mode -> levels -> motor
  *
- * - "round" rounds OSC floats to hundredths as f32, exactly as VibeCheck
+ * - "round" rounds OSC floats to hundredths as f32, exactly as Hedon
  *   always has.
  * - "input_processor" is the feature's SPS/TPS processor (see
  *   input_processor/mod.rs). It watches its OSC parameters itself, so it
@@ -25,7 +25,7 @@
 
 use std::{collections::HashSet, time::Duration};
 
-use vibecheck_core::{
+use hedon_core::{
     graph::{Graph, GraphBuilder},
     modules::{
         levels::OutputLevels,
@@ -65,7 +65,7 @@ fn to_core_mode(mode: &ProcessingMode) -> Mode {
     }
 }
 
-/// Rounds OSC floats to hundredths in f32 before widening, as VibeCheck
+/// Rounds OSC floats to hundredths in f32 before widening, as Hedon
 /// always has (so 0.4 arrives as 0.4f32 widened). Booleans pass through.
 struct OscRounding;
 
@@ -218,7 +218,7 @@ mod tests {
     use crate::toy_handling::{
         input_processor::penetration_systems::PenetrationSystemType, toyops::ToyParameter,
     };
-    use vibecheck_core::{EventPlane, SafetyLayer, SignalPlane};
+    use hedon_core::{EventPlane, SafetyLayer, SignalPlane};
 
     const BOOP: &str = "/avatar/parameters/Boop";
 

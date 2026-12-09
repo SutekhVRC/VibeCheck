@@ -3,7 +3,7 @@ import Tooltip from "@/layout/Tooltip";
 import { RefreshCw } from "lucide-react";
 
 /**
- * A quiet line saying whether VibeCheck can see the current avatar's
+ * A quiet line saying whether Hedon can see the current avatar's
  * parameters (for the picker and warnings), with a refresh button.
  */
 export default function AvatarStatus() {
@@ -22,8 +22,8 @@ export default function AvatarStatus() {
 
   const tooltip =
     catalog.status === "Searching"
-      ? "VibeCheck reads your avatar's parameters from VRChat to help with setup. Start VRChat with OSC on (Action Menu > Options > OSC)."
-      : "Read from VRChat over OSCQuery. VibeCheck notices avatar changes on its own; refresh if something looks out of date.";
+      ? "Hedon reads your avatar's parameters from VRChat to help with setup. Start VRChat with OSC on (Action Menu > Options > OSC)."
+      : "Read from VRChat over OSCQuery. Hedon notices avatar changes on its own; refresh if something looks out of date.";
 
   return (
     <div className="flex min-w-0 items-center gap-1.5 text-xs font-normal normal-case tracking-normal text-theme-muted">

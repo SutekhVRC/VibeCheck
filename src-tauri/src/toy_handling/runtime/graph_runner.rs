@@ -20,15 +20,15 @@ use std::{
     time::Duration,
 };
 
+use hedon_core::{
+    graph::Graph, ClampedCmd, CommandSlots, Diagnostics, EventPlane, GraphShape, GraphSnapshot,
+    ModuleInstanceId, PortId, SafetyLayer, SignalPlane, Watch,
+};
 use log::info;
 use parking_lot::Mutex;
 use tokio::{
     sync::{mpsc::UnboundedReceiver, oneshot, watch},
     time::{interval, Instant, MissedTickBehavior},
-};
-use vibecheck_core::{
-    graph::Graph, ClampedCmd, CommandSlots, Diagnostics, EventPlane, GraphShape, GraphSnapshot,
-    ModuleInstanceId, PortId, SafetyLayer, SignalPlane, Watch,
 };
 
 /// How often graphs run.
@@ -269,8 +269,8 @@ mod tests {
         runtime::toy_graph::{build_toy_graph, OSC_MODULE},
         toyops::{ProcessingMode, ToyParameter, VCFeatureType, VCToyFeature, VCToyFeatures},
     };
+    use hedon_core::{ModuleInstanceId, Signal};
     use tokio::{sync::mpsc::unbounded_channel, time::sleep};
-    use vibecheck_core::{ModuleInstanceId, Signal};
 
     fn graph() -> Graph {
         graph_with(true)

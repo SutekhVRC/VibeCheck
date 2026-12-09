@@ -5,16 +5,16 @@
  * Parameter values don't need routing: OscInput writes them to the signal
  * plane, and each toy's graph reads the ones it uses from there (including
  * input processors, which watch their address prefixes). The router only
- * handles VibeCheck OSC API messages.
+ * handles Hedon OSC API messages.
  */
 
-use log::{debug, info, warn};
-use tauri::{AppHandle, Manager};
-use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
-use vibecheck_core::{
+use hedon_core::{
     modules::osc::rosc::OscMessage, Diagnostics, Event, EventKind, EventReceiver, ModuleInstanceId,
     SafetyLayer, SignalPlane, Value,
 };
+use log::{debug, info, warn};
+use tauri::{AppHandle, Manager};
+use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 
 use crate::{
     osc::{avatar_catalog::AvatarCatalog, avatar_query::AvatarQuery, data_watch::Received},
@@ -28,7 +28,7 @@ use crate::{
     },
 };
 
-const API_PREFIX: &str = "/avatar/parameters/vibecheck/api/";
+const API_PREFIX: &str = "/avatar/parameters/hedon/api/";
 
 /// The module diagnostics log entries about events are logged under.
 pub const EVENTS_LOG_MODULE: &str = "events";
@@ -180,7 +180,7 @@ async fn stop_all_devices(app_handle: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vibecheck_core::{EventId, PortId};
+    use hedon_core::{EventId, PortId};
 
     fn event(kind: EventKind, value: Value) -> Event {
         Event {

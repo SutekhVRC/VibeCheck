@@ -3,15 +3,15 @@ import type { FeOscMode } from "./FeOscMode";
 
 export type FeOSCNetworking = { 
 /**
- * Manual mode: where VibeCheck listens.
+ * Manual mode: where Hedon listens.
  */
 bind: string, 
 /**
- * Manual mode: where VibeCheck sends.
+ * Manual mode: where Hedon sends.
  */
 remote: string, mode: FeOscMode, 
 /**
- * OSCQuery mode: the port VibeCheck listens on (picked once, kept).
+ * OSCQuery mode: the port Hedon listens on (picked once, kept).
  * Read-only: the backend picks it.
  */
 oscquery_port: number | null, };

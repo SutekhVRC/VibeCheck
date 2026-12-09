@@ -1,41 +1,41 @@
 /*
- * What an app built on this crate can add to VibeCheck.
+ * What an app built on this crate can add to Hedon.
  *
- * The VibeCheck app (main.rs) runs the library with no extensions. Another
- * app can depend on this crate, call `vibecheck_lib::run` with its own Tauri
+ * The Hedon app (main.rs) runs the library with no extensions. Another
+ * app can depend on this crate, call `hedon_lib::run` with its own Tauri
  * context (its own tauri.conf.json and frontend) and add:
  *
- * - Tauri commands, next to VibeCheck's own (`commands`);
+ * - Tauri commands, next to Hedon's own (`commands`);
  * - anything else on the Tauri builder: plugins, managed state
  *   (`builder`);
- * - work to start once VibeCheck is running (`on_start`);
+ * - work to start once Hedon is running (`on_start`);
  * - its own tray icon (`tray_icon`), as the app icon comes from its own
  *   tauri.conf.json;
  * - its own graphs and outputs in every listening session (`session`):
- *   each time VibeCheck turns on, `SessionExtension::start` gets the
+ *   each time Hedon turns on, `SessionExtension::start` gets the
  *   session's signal and event planes, the safety layer and a way to add
  *   graphs to the session's graph runner; `stop` runs just before the
- *   session ends (VibeCheck turned off or reset), while its tasks still run;
+ *   session ends (Hedon turned off or reset), while its tasks still run;
  * - where toys' settings are kept (`toy_settings_location`), e.g. per
- *   avatar: VibeCheck loads and saves a toy's settings there instead of its
+ *   avatar: Hedon loads and saves a toy's settings there instead of its
  *   default file, and loads them again when the avatar changes.
  *
  * Tauri only takes one command handler, built at compile time by
  * `generate_handler!`, so an app's commands come with their names: a call
  * for one of those names goes to the app's handler, anything else to
- * VibeCheck's. An app's command with the same name as one of VibeCheck's
+ * Hedon's. An app's command with the same name as one of Hedon's
  * replaces it.
  */
 
 use std::{net::SocketAddrV4, path::PathBuf, sync::Arc};
 
+use hedon_core::{
+    graph::Graph, CommandSlots, Diagnostics, EventPlane, ModuleInstanceId, SafetyLayer, SignalPlane,
+};
 use log::warn;
 use tauri::{image::Image, ipc::Invoke, AppHandle, Builder, Manager, Wry};
 use tauri_plugin_notification::NotificationExt;
 use tokio::{runtime::Handle, sync::mpsc::UnboundedSender};
-use vibecheck_core::{
-    graph::Graph, CommandSlots, Diagnostics, EventPlane, ModuleInstanceId, SafetyLayer, SignalPlane,
-};
 
 use crate::{
     toy_handling::runtime::graph_runner::{GraphControl, GraphKey, GraphView},
@@ -47,7 +47,7 @@ pub(crate) type Handler = Box<dyn Fn(Invoke<Wry>) -> bool + Send + Sync>;
 type BuilderHook = Box<dyn FnOnce(Builder<Wry>) -> Builder<Wry>>;
 type StartHook = Box<dyn FnOnce(&AppHandle) + Send>;
 
-/// What an app adds to VibeCheck; see the top of this file. The default adds
+/// What an app adds to Hedon; see the top of this file. The default adds
 /// nothing.
 #[derive(Default)]
 pub struct Extensions {
@@ -79,14 +79,14 @@ impl Extensions {
         self
     }
 
-    /// Runs `start` once VibeCheck's own services have started, before the
+    /// Runs `start` once Hedon's own services have started, before the
     /// event loop.
     pub fn on_start(mut self, start: impl FnOnce(&AppHandle) + Send + 'static) -> Self {
         self.on_start.push(Box::new(start));
         self
     }
 
-    /// Uses `icon` in the tray instead of VibeCheck's, e.g.
+    /// Uses `icon` in the tray instead of Hedon's, e.g.
     /// `tauri::include_image!("icons/tray.png")`. 64 px reads well on both
     /// Windows and Linux trays.
     pub fn tray_icon(mut self, icon: Image<'static>) -> Self {
@@ -120,12 +120,12 @@ impl Extensions {
 
 /// An app's part in each listening session.
 pub trait SessionExtension: Send {
-    /// VibeCheck was turned on: a new session started. Add graphs with
+    /// Hedon was turned on: a new session started. Add graphs with
     /// [`SessionContext::set_graph`] and spawn output tasks on
     /// [`SessionContext::runtime`]; they're stopped with the session.
     fn start(&mut self, ctx: &SessionContext);
 
-    /// The session is about to end (VibeCheck turned off or reset). Its
+    /// The session is about to end (Hedon turned off or reset). Its
     /// runtime still runs; stop devices here. A panic stop doesn't end the
     /// session: outputs check [`SafetyLayer::is_panicked`] themselves.
     fn stop(&mut self) {}
@@ -176,7 +176,7 @@ impl SessionContext {
         &self.diagnostics
     }
 
-    /// Where VibeCheck sends OSC to VRChat right now: the address set in
+    /// Where Hedon sends OSC to VRChat right now: the address set in
     /// Settings, or in Automatic mode the one VRChat advertises (it can
     /// change while the session runs, so ask again rather than keeping it).
     /// Send from your own socket bound to port 0; never bind or advertise

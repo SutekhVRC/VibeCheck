@@ -20,7 +20,7 @@ flowchart LR
     TRAY["Tray menu<br/>(tray.rs)"]
     PAN["Panic stop<br/>(vcore/panic.rs: button, hotkey,<br/>tray, OSC API)"]
     CAT["Avatar catalog<br/>(osc/avatar_catalog.rs, via vcore/state.rs)"]
-    CTL["Control<br/>(control.rs, for apps built on VibeCheck)"]
+    CTL["Control<br/>(control.rs, for apps built on Hedon)"]
     DIA["Diagnostics task<br/>(toy_handling/runtime/diagnostics.rs)"]
   end
 
@@ -47,8 +47,8 @@ flowchart LR
   BCE -- "Scan(Start)<br/>scan-on-disconnect" --> ECE
   BAT -- "Update (battery level)" --> ETE
   ALT -- "Update (settings changed)" --> ETE
-  OSCL -- "State(EnableAndScan)<br/>vibecheck/api/state = true" --> ECE
-  API -- "State(Disable)<br/>vibecheck/api/state = false" --> ECE
+  OSCL -- "State(EnableAndScan)<br/>hedon/api/state = true" --> ECE
+  API -- "State(Disable)<br/>hedon/api/state = false" --> ECE
   SCN -- "Scan(Stop)<br/>scan length ran out" --> ECE
   TRAY -- "State(Enable / Disable /<br/>Scan / EnableAndScan)" --> ECE
   PAN -- "Safety(Panicked / Resumed)" --> ECE
@@ -66,7 +66,7 @@ flowchart LR
   EDI --> DG
 
   UT -. "on Remove: sync_offline_toys" .-> CMDS
-  CE -. "EnableAndScan: enable + start_bt_scan<br/>Enable: enable · Scan: start_bt_scan<br/>Disable: stop_bt_scan + disable<br/>Config(Changed): get_vibecheck_config" .-> CMDS
+  CE -. "EnableAndScan: enable + start_bt_scan<br/>Enable: enable · Scan: start_bt_scan<br/>Disable: stop_bt_scan + disable<br/>Config(Changed): get_hedon_config" .-> CMDS
 ```
 
 ## Event payloads

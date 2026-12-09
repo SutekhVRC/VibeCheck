@@ -5,7 +5,7 @@ import { errorText } from "./errors";
  * Whether settings saved, for the status bar's saved icon: every save goes
  * through `trackSave`, which notes success (the icon draws a tick) or
  * failure (it turns red with the reason, until the next save works).
- * Apps built on VibeCheck can track their own saves the same way.
+ * Apps built on Hedon can track their own saves the same way.
  */
 
 export type SaveStatus = {

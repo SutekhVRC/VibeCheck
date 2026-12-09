@@ -3,7 +3,7 @@
  * and the OSC API parameter, so they all behave the same.
  *
  * Panicking tells the app-wide safety layer to refuse every command and drop
- * any not yet sent (see vibecheck-core's SafetyLayer::panic), stops every
+ * any not yet sent (see hedon-core's SafetyLayer::panic), stops every
  * device, and tells the frontend. Toys stay stopped until resume, and after
  * resume each toy waits for its next new input rather than jumping back to
  * where it was.

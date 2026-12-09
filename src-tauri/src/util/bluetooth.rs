@@ -35,7 +35,7 @@ pub async fn detect_btle_adapter() -> bool {
     true
 }
 
-/// Starts VibeCheck's own Buttplug server in-process (Bluetooth LE, plus the
+/// Starts Hedon's own Buttplug server in-process (Bluetooth LE, plus the
 /// Lovense USB dongle on Windows and Linux) and connects a client to it.
 pub async fn vc_toy_client_server_init(client_name: &str) -> Result<ButtplugClient, UtilError> {
     // Buttplug's built-in device list, no user config
@@ -71,9 +71,9 @@ pub async fn vc_toy_client_server_init(client_name: &str) -> Result<ButtplugClie
     };
 
     /*
-     * Possibly add support to mutate the VibeCheck internal state to use websocket connector for Intiface Central / other websocket server implementations.
-     * Adding support for this would involve shutting down all handlers and completely recreating the internal VibeCheck state with a new ButtplugClient
-     * Making VibeCheckState initialization modular would probably be a good idea.
+     * Possibly add support to mutate the Hedon internal state to use websocket connector for Intiface Central / other websocket server implementations.
+     * Adding support for this would involve shutting down all handlers and completely recreating the internal Hedon state with a new ButtplugClient
+     * Making HedonState initialization modular would probably be a good idea.
      */
 
     let connector = ButtplugInProcessClientConnectorBuilder::default()

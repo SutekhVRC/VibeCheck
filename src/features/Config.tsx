@@ -29,10 +29,10 @@ import {
 import { StatusIcon } from "@/components/StatusIcon";
 import { errorCode, errorText } from "@/lib/errors";
 import { trackSave } from "@/lib/saveStatus";
+import type { FeHedonConfig } from "@bindings/FeHedonConfig";
 import type { FeOscData } from "@bindings/FeOscData";
 import type { FeOscMode } from "@bindings/FeOscMode";
 import type { FeOscQueryStatus } from "@bindings/FeOscQueryStatus";
-import type { FeVibeCheckConfig } from "@bindings/FeVibeCheckConfig";
 import { invoke } from "@tauri-apps/api/core";
 import { FolderOpen, Puzzle } from "lucide-react";
 import { type ComponentType, FormEvent, useEffect, useState } from "react";
@@ -105,7 +105,7 @@ type GeneralKey =
   | "show_toy_advanced"
   | "show_feature_advanced";
 
-type GeneralSettings = Pick<FeVibeCheckConfig, GeneralKey>;
+type GeneralSettings = Pick<FeHedonConfig, GeneralKey>;
 
 // The app's own toggles, in General (scan on disconnect is in Toys)
 const GENERAL_TOGGLES: {
@@ -140,7 +140,7 @@ const GENERAL_TOGGLES: {
   },
 ];
 
-function pickGeneral(config: FeVibeCheckConfig): GeneralSettings {
+function pickGeneral(config: FeHedonConfig): GeneralSettings {
   return {
     scan_on_disconnect: config.scan_on_disconnect,
     minimize_on_exit: config.minimize_on_exit,
@@ -177,7 +177,7 @@ function useOscQueryStatus(enabled: boolean) {
   return [status, setStatus] as const;
 }
 
-/** Automatic mode's rows: VibeCheck's port, VRChat, and port 9001 */
+/** Automatic mode's rows: Hedon's port, VRChat, and port 9001 */
 function OscQueryRows({
   status,
   onStatus,
@@ -201,7 +201,7 @@ function OscQueryRows({
       onStatus(next);
       if (!value && !next.holding_default_port) {
         toast.info(
-          "Another app is using port 9001\nVibeCheck will hold it once it's free",
+          "Another app is using port 9001\nHedon will hold it once it's free",
         );
       }
     } catch (e) {
@@ -217,10 +217,10 @@ function OscQueryRows({
       <SettingsRow
         icon={ListeningOnIcon}
         label="Listening"
-        tip="VibeCheck's own port, on all network interfaces (reachable from your local network). VRChat finds it on its own and sends there, so it doesn't clash with other OSC apps."
+        tip="Hedon's own port, on all network interfaces (reachable from your local network). VRChat finds it on its own and sends there, so it doesn't clash with other OSC apps."
         sub={
           status?.error
-            ? `Couldn't advertise VibeCheck: ${status.error}`
+            ? `Couldn't advertise Hedon: ${status.error}`
             : undefined
         }
         subTone="danger"
@@ -258,7 +258,7 @@ function OscQueryRows({
       <SettingsRow
         icon={PortIcon}
         label="Port 9001"
-        tip="VRChat's default port. VibeCheck holds it so VRChat's sends there don't fail."
+        tip="VRChat's default port. Hedon holds it so VRChat's sends there don't fail."
       >
         {status?.advertising && (
           <StatusIcon
@@ -266,13 +266,13 @@ function OscQueryRows({
               ? {
                   Icon: StatusHeldIcon,
                   tone: "success",
-                  tip: "Held by VibeCheck",
+                  tip: "Held by Hedon",
                 }
               : status.default_port_let_go
                 ? {
                     Icon: StatusOffIcon,
                     tone: "muted",
-                    tip: "Let go until VibeCheck restarts",
+                    tip: "Let go until Hedon restarts",
                   }
                 : {
                     Icon: StatusOffIcon,
@@ -291,7 +291,7 @@ function OscQueryRows({
               {...tipAttrs(
                 status.default_port_let_go
                   ? "Hold port 9001 again, so VRChat's sends there don't fail."
-                  : "Lets another app use port 9001, until VibeCheck restarts. Start that app soon: while nothing uses the port, VRChat's sends there fail, and on Linux (Proton) VRChat can stop sending OSC until it restarts.",
+                  : "Lets another app use port 9001, until Hedon restarts. Start that app soon: while nothing uses the port, VRChat's sends there fail, and on Linux (Proton) VRChat can stop sending OSC until it restarts.",
               )}
               className="m-0 whitespace-nowrap px-3 py-0.5 text-[13px]"
             >
@@ -303,7 +303,7 @@ function OscQueryRows({
   );
 }
 
-/** Whether VRChat's OSC data reaches VibeCheck, as a light */
+/** Whether VRChat's OSC data reaches Hedon, as a light */
 function oscLight(
   isEnabled: boolean,
   reconnecting: boolean,
@@ -311,7 +311,7 @@ function oscLight(
 ): { light: StatusLight; text: string } {
   if (reconnecting) return { light: "partial", text: "Reconnecting…" };
   if (!isEnabled || data === "Off")
-    return { light: "off", text: "VibeCheck is off" };
+    return { light: "off", text: "Hedon is off" };
   if (data === "Receiving")
     return { light: "ok", text: "VRChat's data is arriving" };
   if (data === "NotArriving")
@@ -357,12 +357,12 @@ export default function Config({
   appName,
   disableOnPortChange,
 }: {
-  config: FeVibeCheckConfig;
+  config: FeHedonConfig;
   refreshConfig: () => Promise<void>;
   canUpdate: boolean;
   updateStatus: UpdateStatus;
   version: string;
-  /** The app's product name, e.g. VibeCheck */
+  /** The app's product name, e.g. Hedon */
   appName: string;
   disableOnPortChange: () => Promise<void>;
 }) {
@@ -461,7 +461,7 @@ export default function Config({
   );
 
   // Switching mode applies straight away, like changing the addresses does.
-  // If VibeCheck is on, it reconnects.
+  // If Hedon is on, it reconnects.
   async function switchMode(next: FeOscMode) {
     if (next === mode) return;
     try {
@@ -536,7 +536,7 @@ export default function Config({
   }
 
   // Every app setting back to its default; toy settings stay. Turns
-  // VibeCheck off first, since the connection settings reset too.
+  // Hedon off first, since the connection settings reset too.
   async function openLogFolder() {
     try {
       await invoke(INVOKE.OPEN_LOG_FOLDER);
@@ -557,7 +557,7 @@ export default function Config({
     try {
       await disableOnPortChange();
       await trackSave(invoke(INVOKE.RESET_CONFIG));
-      const fresh = await invoke<FeVibeCheckConfig>(INVOKE.GET_CONFIG);
+      const fresh = await invoke<FeHedonConfig>(INVOKE.GET_CONFIG);
       // The page keeps its own copies of these, so bring them back in line
       setGeneral(pickGeneral(fresh));
       setIntensity(fresh.master_intensity);
@@ -567,7 +567,7 @@ export default function Config({
       });
       await refreshConfig();
       setResets((n) => n + 1);
-      toast.info("Settings reset to defaults. Turn VibeCheck back on.");
+      toast.info("Settings reset to defaults. Turn Hedon back on.");
     } catch (e) {
       toast.error(`Could not reset settings!\n${errorText(e)}`);
     }
@@ -683,7 +683,7 @@ export default function Config({
                   value: "OscQuery",
                   label: "Automatic",
                   Icon: AutomaticIcon,
-                  tip: "VRChat finds VibeCheck (OSCQuery)",
+                  tip: "VRChat finds Hedon (OSCQuery)",
                 },
                 {
                   value: "Manual",
@@ -750,7 +750,7 @@ export default function Config({
                       disabled={isReconnecting}
                       {...(isEnabled
                         ? tipAttrs(
-                            "VibeCheck reconnects when you apply. Toys stop briefly.",
+                            "Hedon reconnects when you apply. Toys stop briefly.",
                           )
                         : {})}
                     >
@@ -803,8 +803,8 @@ export default function Config({
           </SettingsRow>
           <SettingsRow
             icon={ResetIcon}
-            label="Reset VibeCheck settings"
-            tip="Puts every setting on this page back to its default and turns VibeCheck off."
+            label="Reset Hedon settings"
+            tip="Puts every setting on this page back to its default and turns Hedon off."
             sub="your toys' settings are kept"
             keywords="defaults"
           >
@@ -821,7 +821,7 @@ export default function Config({
             icon={LogFilesIcon}
             label="Logs"
             tip={
-              "Attach VibeCheck.log to bug reports (VibeCheck.old.log is the session before).\nYour home folder, computer name, IP and Bluetooth addresses and VRChat IDs are left out."
+              "Attach Hedon.log to bug reports (Hedon.old.log is the session before).\nYour home folder, computer name, IP and Bluetooth addresses and VRChat IDs are left out."
             }
             keywords="logs bug report"
           >

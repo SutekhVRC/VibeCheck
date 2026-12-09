@@ -24,7 +24,7 @@ OPTIONS:
     --stats          Print one summary line per second instead of every message.
     -h, --help       Show this help.
 
-Close VibeCheck first: it holds the same port, even while switched off.";
+Close Hedon first: it holds the same port, even while switched off.";
 
 #[derive(Debug, PartialEq)]
 pub struct ListenOptions {
@@ -76,7 +76,7 @@ fn bind(addr: SocketAddr) -> Result<UdpSocket, String> {
     UdpSocket::bind(addr).map_err(|e| match e.kind() {
         ErrorKind::AddrInUse => format!(
             "{addr} is already in use.\n\
-             VibeCheck holds this port while it's open, even when switched off. Close it fully \
+             Hedon holds this port while it's open, even when switched off. Close it fully \
              (including the tray icon) and try again."
         ),
         ErrorKind::AddrNotAvailable => format!(

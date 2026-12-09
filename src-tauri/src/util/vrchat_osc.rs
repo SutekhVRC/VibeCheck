@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 
 use log::{info, warn};
 
-use crate::vcore::errors::backend::VibeCheckFSError;
+use crate::vcore::errors::backend::HedonFSError;
 
 /// VRChat's Steam app id
 const VRCHAT_APP_ID: &str = "438100";
@@ -40,14 +40,14 @@ const STEAM_ROOTS: [&str; 4] = [
 
 /// Clears every VRChat OSC folder found. Returns the folders that were
 /// cleared, or `VRChatOscNotFound` if there's none.
-pub fn clear_osc_configs() -> Result<Vec<String>, VibeCheckFSError> {
+pub fn clear_osc_configs() -> Result<Vec<String>, HedonFSError> {
     let home = directories::BaseDirs::new()
         .map(|dirs| dirs.home_dir().to_path_buf())
-        .ok_or(VibeCheckFSError::ReadDirFailure)?;
+        .ok_or(HedonFSError::ReadDirFailure)?;
     let dirs = osc_dirs(&home);
     if dirs.is_empty() {
         warn!("No VRChat OSC folder found");
-        return Err(VibeCheckFSError::VRChatOscNotFound);
+        return Err(HedonFSError::VRChatOscNotFound);
     }
     for dir in &dirs {
         clear_user_folders(dir)?;
@@ -155,15 +155,15 @@ fn library_paths(vdf: &str) -> Vec<String> {
 
 /// Deletes the `usr_*` folders in an OSC folder. Links are skipped, so nothing
 /// outside the OSC folder can be deleted.
-fn clear_user_folders(osc_dir: &Path) -> Result<(), VibeCheckFSError> {
-    let entries = fs::read_dir(osc_dir).map_err(|_| VibeCheckFSError::ReadDirFailure)?;
+fn clear_user_folders(osc_dir: &Path) -> Result<(), HedonFSError> {
+    let entries = fs::read_dir(osc_dir).map_err(|_| HedonFSError::ReadDirFailure)?;
     for entry in entries {
-        let entry = entry.map_err(|_| VibeCheckFSError::ReadDirPathFailure)?;
+        let entry = entry.map_err(|_| HedonFSError::ReadDirPathFailure)?;
         let is_user_folder = entry.file_name().to_string_lossy().starts_with("usr_");
         let is_real_dir = entry.file_type().map(|t| t.is_dir()).unwrap_or(false);
         if is_user_folder && is_real_dir {
             info!("Clearing {}", entry.path().display());
-            fs::remove_dir_all(entry.path()).map_err(|_| VibeCheckFSError::RemoveDirsFailure)?;
+            fs::remove_dir_all(entry.path()).map_err(|_| HedonFSError::RemoveDirsFailure)?;
         }
     }
     Ok(())
@@ -175,8 +175,7 @@ mod tests {
 
     /// A fresh, empty folder for one test
     fn scratch(name: &str) -> PathBuf {
-        let dir =
-            std::env::temp_dir().join(format!("vibecheck-test-{}-{}", name, std::process::id()));
+        let dir = std::env::temp_dir().join(format!("hedon-test-{}-{}", name, std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir

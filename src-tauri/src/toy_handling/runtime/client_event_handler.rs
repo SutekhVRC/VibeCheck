@@ -10,25 +10,25 @@ use crate::{
         toyops::{VCToy, VCToyFeatures},
         ToyPower,
     },
-    vcore::errors::backend::VibeCheckToyConfigError,
+    vcore::errors::backend::HedonToyConfigError,
     vcore::{
         ipc::{
             call_plane::{ToyManagementEvent, ToyUpdate},
             emit_plane::{emit_core_event, emit_toy_event},
         },
         scan,
-        state::VibeCheckState,
+        state::HedonState,
     },
 };
 use buttplug_client::{ButtplugClientDevice, ButtplugClientEvent};
 use futures::StreamExt;
 use futures_timer::Delay;
+use hedon_core::modules::buttplug::LegacyLayout;
 use log::{error as logerr, info, trace, warn};
 use parking_lot::Mutex;
 use tauri::AppHandle;
 use tauri_plugin_notification::NotificationExt;
 use tokio::sync::mpsc::UnboundedSender;
-use vibecheck_core::modules::buttplug::LegacyLayout;
 
 /// How long a new toy gets to settle before its battery is read
 const BATTERY_SETTLE: Duration = Duration::from_secs(3);
@@ -53,7 +53,7 @@ fn fe_toy(toy: &VCToy) -> FeVCToy {
 /// the state and the frontend, and shows the "Toy Connected" notification.
 /// Does nothing if the toy disconnected in the meantime.
 async fn read_battery_later(
-    state: Arc<Mutex<VibeCheckState>>,
+    state: Arc<Mutex<HedonState>>,
     device: Arc<ButtplugClientDevice>,
     app_handle: AppHandle,
 ) {
@@ -100,7 +100,7 @@ async fn read_battery_later(
 // Uses CEH send channel
 pub async fn client_event_handler(
     mut event_stream: impl futures::Stream<Item = ButtplugClientEvent> + std::marker::Unpin,
-    vibecheck_state_pointer: Arc<Mutex<VibeCheckState>>,
+    hedon_state_pointer: Arc<Mutex<HedonState>>,
     app_handle: AppHandle,
     tme_send: UnboundedSender<ToyManagementEvent>,
     reporter: ErrorReporter,
@@ -119,7 +119,7 @@ pub async fn client_event_handler(
                     let toy_power = ToyPower::unread(&dev);
 
                     let sub_id = {
-                        let vc_lock = vibecheck_state_pointer.lock();
+                        let vc_lock = hedon_state_pointer.lock();
                         let mut toy_dup_count = 0;
                         vc_lock.toy_manager().online_toys.iter().for_each(|toy| {
                             if &toy.1.toy_name == dev.name() {
@@ -152,9 +152,9 @@ pub async fn client_event_handler(
                         // The toy starts on defaults, which are saved over
                         // the file (a corrupt one was kept as .bad first)
                         Err(
-                            e @ (VibeCheckToyConfigError::CorruptSetAside
-                            | VibeCheckToyConfigError::DeserializeError
-                            | VibeCheckToyConfigError::ReadFailure),
+                            e @ (HedonToyConfigError::CorruptSetAside
+                            | HedonToyConfigError::DeserializeError
+                            | HedonToyConfigError::ReadFailure),
                         ) => reporter.warning(
                             "toys",
                             "toy_config_unreadable",
@@ -166,7 +166,7 @@ pub async fn client_event_handler(
                     if toy.config.is_none() {
                         // First time toy load
                         toy.populate_toy_config();
-                        let mut vc_lock = vibecheck_state_pointer.lock();
+                        let mut vc_lock = hedon_state_pointer.lock();
                         if let Err(e) = vc_lock.toy_manager_mut().populate_configs() {
                             reporter.warning(
                                 "toys",
@@ -179,13 +179,13 @@ pub async fn client_event_handler(
                     }
 
                     {
-                        let mut vc_lock = vibecheck_state_pointer.lock();
+                        let mut vc_lock = hedon_state_pointer.lock();
                         vc_lock
                             .toy_manager_mut()
                             .online_toys
                             .insert(toy.toy_id, toy.clone());
                     }
-                    trace!("Toy inserted into VibeCheckState toys");
+                    trace!("Toy inserted into HedonState toys");
 
                     if tme_send
                         .send(ToyManagementEvent::Tu(ToyUpdate::AddToy(toy.clone())))
@@ -196,7 +196,7 @@ pub async fn client_event_handler(
 
                     emit_toy_event(&app_handle, FeToyEvent::Add(fe_toy(&toy)));
 
-                    let state = vibecheck_state_pointer.clone();
+                    let state = hedon_state_pointer.clone();
                     let device = toy.device_handle.clone();
                     let app = app_handle.clone();
                     tokio::spawn(async move { read_battery_later(state, device, app).await });
@@ -206,7 +206,7 @@ pub async fn client_event_handler(
                 ButtplugClientEvent::DeviceRemoved(dev) => {
                     // Get scan on disconnect and toy
                     let (sod, toy) = {
-                        let mut vc_lock = vibecheck_state_pointer.lock();
+                        let mut vc_lock = hedon_state_pointer.lock();
                         (
                             vc_lock.config.scan_on_disconnect,
                             vc_lock.toy_manager_mut().online_toys.remove(&dev.index()),
@@ -215,7 +215,7 @@ pub async fn client_event_handler(
 
                     // Check if toy is valid
                     if let Some(toy) = toy {
-                        trace!("Removed toy from VibeCheckState toys");
+                        trace!("Removed toy from HedonState toys");
                         if tme_send
                             .send(ToyManagementEvent::Tu(ToyUpdate::RemoveToy(dev.index())))
                             .is_err()
@@ -226,7 +226,7 @@ pub async fn client_event_handler(
                         emit_toy_event(&app_handle, FeToyEvent::Remove(dev.index()));
 
                         {
-                            let vc_lock = vibecheck_state_pointer.lock();
+                            let vc_lock = hedon_state_pointer.lock();
                             if vc_lock.config.desktop_notifications {
                                 if let Err(e) = app_handle
                                     .notification()
@@ -242,7 +242,7 @@ pub async fn client_event_handler(
 
                         if sod {
                             info!("Scan on disconnect is enabled.. Starting scan.");
-                            let vc_lock = vibecheck_state_pointer.lock();
+                            let vc_lock = hedon_state_pointer.lock();
                             if vc_lock.bp_client.is_some() && vc_lock.config.scan_on_disconnect {
                                 vc_lock.async_rt.spawn(
                                     vc_lock
@@ -251,10 +251,7 @@ pub async fn client_event_handler(
                                         .expect("checked above")
                                         .start_scanning(),
                                 );
-                                scan::stop_after_scan_length(
-                                    &vc_lock,
-                                    vibecheck_state_pointer.clone(),
-                                );
+                                scan::stop_after_scan_length(&vc_lock, hedon_state_pointer.clone());
                             }
 
                             emit_core_event(&app_handle, FeCoreEvent::Scan(FeScanEvent::Start));
@@ -290,11 +287,11 @@ pub async fn client_event_handler(
 }
 
 /// The toy runtime task (toy_management_handler) has stopped, so toys can't
-/// be started or stopped until VibeCheck restarts.
+/// be started or stopped until Hedon restarts.
 fn report_runtime_stopped(reporter: &ErrorReporter, toy_name: &str) {
     reporter.error(
         "toys",
         "toy_runtime_stopped",
-        format!("VibeCheck's toy runtime has stopped, so {toy_name} can't be updated. Restart VibeCheck."),
+        format!("Hedon's toy runtime has stopped, so {toy_name} can't be updated. Restart Hedon."),
     );
 }

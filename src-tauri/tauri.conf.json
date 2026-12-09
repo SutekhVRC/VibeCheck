@@ -21,8 +21,8 @@
     ],
     "windows": {
       "wix": {
-        "bannerPath": "wix/VibeCheck_BANNER.bmp",
-        "dialogImagePath": "wix/VibeCheck_Dialog.bmp"
+        "bannerPath": "wix/Hedon_BANNER.bmp",
+        "dialogImagePath": "wix/Hedon_Dialog.bmp"
       },
       "certificateThumbprint": null,
       "digestAlgorithm": "sha256",
@@ -48,15 +48,15 @@
     },
     "createUpdaterArtifacts": true
   },
-  "productName": "VibeCheck",
-  "mainBinaryName": "VibeCheck",
-  "version": "0.8.28",
-  "identifier": "com.vibecheck",
+  "productName": "Hedon",
+  "mainBinaryName": "Hedon",
+  "version": "0.9.0",
+  "identifier": "com.hedon",
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDFFMzkzMDUxQjM4QTBDRDAKUldUUURJcXpVVEE1SG1tS0ZxWjJ3SWU3aWJncjdLeGVlcCt1MWwwTWoyRkdUTGk1TGZoVWw5d3EK",
       "endpoints": [
-        "https://github.com/SutekhVRC/VibeCheck/releases/latest/download/latest.json"
+        "https://github.com/SutekhVRC/Hedon/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"
@@ -68,7 +68,7 @@
       {
         "fullscreen": false,
         "resizable": true,
-        "title": "VibeCheck",
+        "title": "Hedon",
         "width": 900,
         "height": 600,
         "minWidth": 620,

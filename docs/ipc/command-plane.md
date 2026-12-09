@@ -22,13 +22,13 @@ flowchart LR
   end
 
   subgraph CMD["Tauri commands (frontend_native.rs) → what they call"]
-    c_en["vibecheck_enable<br/>native_vibecheck_enable"]
-    c_dis["vibecheck_disable<br/>native_vibecheck_disable"]
-    c_ss["vibecheck_start_bt_scan<br/>native_vibecheck_start_bt_scan"]
-    c_st["vibecheck_stop_bt_scan<br/>native_vibecheck_stop_bt_scan"]
-    c_gc["get_vibecheck_config<br/>native_get_vibecheck_config"]
-    c_sc["set_vibecheck_config<br/>native_set_vibecheck_config"]
-    c_rc["reset_vibecheck_config<br/>native_reset_vibecheck_config"]
+    c_en["hedon_enable<br/>native_hedon_enable"]
+    c_dis["hedon_disable<br/>native_hedon_disable"]
+    c_ss["hedon_start_bt_scan<br/>native_hedon_start_bt_scan"]
+    c_st["hedon_stop_bt_scan<br/>native_hedon_stop_bt_scan"]
+    c_gc["get_hedon_config<br/>native_get_hedon_config"]
+    c_sc["set_hedon_config<br/>native_set_hedon_config"]
+    c_rc["reset_hedon_config<br/>native_reset_hedon_config"]
     c_gtc["get_toy_connection<br/>native_get_toy_connection"]
     c_stc["set_toy_connection<br/>native_set_toy_connection"]
     c_sia["set_saved_intiface_addresses<br/>native_set_saved_intiface_addresses"]
@@ -43,7 +43,7 @@ flowchart LR
     c_gac["get_avatar_catalog<br/>refresh_avatar_catalog<br/>(inline)"]
     c_chk["check_feature<br/>avatar_catalog::check_feature"]
     c_log["open_log_folder<br/>(inline)"]
-    c_ver["vibecheck_version<br/>vibecheck_updater_enabled<br/>(inline)"]
+    c_ver["hedon_version<br/>hedon_updater_enabled<br/>(inline)"]
     c_br["open_default_browser<br/>(inline)"]
     c_oq["get_oscquery_status<br/>native_get_oscquery_status"]
   end
@@ -121,8 +121,8 @@ runs (or waits for a lock), the window can't respond. So every command in
 `frontend_native.rs` is `#[tauri::command(async)]`, which runs it in a task
 on Tauri's async runtime instead.
 
-- **Blocking on async work:** `vibecheck_enable`, `vibecheck_disable`,
-  `vibecheck_start_bt_scan` and `vibecheck_stop_bt_scan` wait for their
+- **Blocking on async work:** `hedon_enable`, `hedon_disable`,
+  `hedon_start_bt_scan` and `hedon_stop_bt_scan` wait for their
   call plane function with `run_blocking`, which hands the worker thread
   over (`block_in_place`) before `block_on`: a plain `block_on` inside a
   runtime task panics.
@@ -136,7 +136,7 @@ on Tauri's async runtime instead.
 
 ## Control: the same actions without the window
 
-An app built on VibeCheck can read the app's state and use its main actions
+An app built on Hedon can read the app's state and use its main actions
 from Rust, without a command, through `Control` (`src/control.rs`, exported
 in `embed`). It goes through the same paths as the window, so the window
 follows every change:
@@ -144,11 +144,11 @@ follows every change:
 | `Control` | Same path as |
 |---|---|
 | `state()` | a snapshot: on, panic, master intensity, scanning (`vcore/scan.rs`), connected toys (name, battery), VRChat found, toy service status, and an opaque key for the avatar VRChat loaded last (a hash of its id, never the id; kept while VRChat is gone) and its name once VRChat has written its OSC config (read from `usr_*/Avatars/<id>.json`, cached, retried every 10 s while missing; never logged) |
-| `turn_on()`, `turn_off()` | the tray menu: `State(Enable)` / `State(Disable)` to the window, which then calls `vibecheck_enable` / `vibecheck_disable` (stopping a scan first) |
+| `turn_on()`, `turn_off()` | the tray menu: `State(Enable)` / `State(Disable)` to the window, which then calls `hedon_enable` / `hedon_disable` (stopping a scan first) |
 | `scan()` | the scan button: `State(Scan)` to the window while on, or `State(EnableAndScan)` while off if "Turn on when scanning" is set (otherwise an error, nothing happens) |
 | `stop_scan()` | what the scan length's timer does: stop the scan, then `Scan(Stop)` so the window's button follows |
 | `panic()`, `resume()` | `panic_stop` / `panic_resume` (`vcore/panic.rs`) |
-| `set_master_intensity()` | the master intensity part of `set_vibecheck_config`; then `Config(Changed)` so the window reloads the settings |
+| `set_master_intensity()` | the master intensity part of `set_hedon_config`; then `Config(Changed)` so the window reloads the settings |
 | `reload_toy_settings()` | what an avatar change does for toy settings (below): every toy's settings loaded again, applied like `alter_toy` (without saving), `Update` toy events for connected and saved toys, then `Reloaded` (the toy page starts its open forms over with the new settings) |
 
 ### Where toy settings are kept

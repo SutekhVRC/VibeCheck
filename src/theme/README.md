@@ -1,4 +1,4 @@
-# VibeCheck themes
+# Hedon themes
 
 ## Making a theme
 
@@ -45,7 +45,7 @@ Colours must be 6-digit hex (`#rrggbb`). A typo throws an error naming the
 bad value when the app starts.
 
 The default theme for new users is set by `DEFAULT_THEME_ID` in
-`registry.ts` (currently `vibecheck`).
+`registry.ts` (currently `hedon`).
 
 ## Colour roles
 
@@ -128,7 +128,7 @@ logo: {
 
 For full control, pass your own `stops` list. The logo's brightness bands are:
 outlines ~0.03-0.09, "VIBE" ~0.15-0.29, lip shadows from ~0.36, lips and
-"check" ~0.44-0.68, highlights ~0.97. See `vibecheck.ts` for an example that
+"check" ~0.44-0.68, highlights ~0.97. See `hedon.ts` for an example that
 keeps the logo's original colours.
 
 ### Adding a background pattern
@@ -146,7 +146,7 @@ Shadow styles and font stacks live in `styles.ts`. Add an entry to
 
 | Theme | Shows off |
 |---|---|
-| `vibecheck.ts` | **The default.** Colours taken from the logo, logo kept in its own colours (custom stops), neon glows, kisses pattern |
+| `hedon.ts` | **The default.** Colours taken from the logo, logo kept in its own colours (custom stops), neon glows, kisses pattern |
 | `comfy.ts` | Warm and neutral: colours, an icon and a knit texture (the simplest template) |
 | `cute.ts` | Pastel colours, cat ears, paws-and-sparkles pattern, paw icon |
 | `midnight.ts` | Minimal: no ears, faint starfield |
@@ -168,4 +168,4 @@ Shadow styles and font stacks live in `styles.ts`. Add an entry to
 - In components, `useTheme()` gives the active theme (for colours computed in
   code, like toasts and the battery icon), and `<ThemeIcon />` draws the
   theme's accent icon.
-- The chosen theme id is saved in `localStorage` under `vibecheck-theme`.
+- The chosen theme id is saved in `localStorage` under `hedon-theme`.

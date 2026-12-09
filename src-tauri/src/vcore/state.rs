@@ -9,7 +9,7 @@ use tokio::sync::{mpsc::unbounded_channel, mpsc::UnboundedReceiver, mpsc::Unboun
 use tokio::task::JoinHandle;
 
 use crate::error_signal_handler::reporter::{notice_handler, ErrorReporter, Notice};
-use crate::error_signal_handler::{ErrorSource, VibeCheckError};
+use crate::error_signal_handler::{ErrorSource, HedonError};
 use crate::osc::avatar_catalog::AvatarCatalog;
 use crate::osc::data_watch::OscDataWatch;
 use crate::osc::logic::{toy_refresh, vc_disabled_osc_command_listen};
@@ -20,22 +20,22 @@ use crate::toy_handling::toy_manager::ToyManager;
 use crate::vcore::config::toy_location::ToySettingsLocations;
 use crate::vcore::errors::VcoreError;
 
-use super::config::app::VibeCheckConfig;
+use super::config::app::HedonConfig;
 use super::ipc::call_plane::ToyManagementEvent;
-use vibecheck_core::{Diagnostics, SafetyLayer};
+use hedon_core::{Diagnostics, SafetyLayer};
 
-pub struct VCStateMutex(pub Arc<Mutex<VibeCheckState>>);
+pub struct VCStateMutex(pub Arc<Mutex<HedonState>>);
 
 pub enum RunningState {
     Running,
     Stopped,
 }
 
-pub struct VibeCheckState {
+pub struct HedonState {
     pub app_handle: Option<AppHandle>,
     pub identifier: String,
 
-    pub config: VibeCheckConfig,
+    pub config: HedonConfig,
     /// Shared by every listening session and the Test button, so the master
     /// intensity applies everywhere and can change while toys are running.
     pub safety: SafetyLayer,
@@ -43,7 +43,7 @@ pub struct VibeCheckState {
     pub diagnostics: Diagnostics,
     /// OSCQuery mode's advertising and VRChat lookup (see osc/oscquery.rs).
     pub oscquery: OscQuery,
-    /// Whether VRChat's OSC data reaches VibeCheck (see osc/data_watch.rs).
+    /// Whether VRChat's OSC data reaches Hedon (see osc/data_watch.rs).
     pub osc_data: OscDataWatch,
     /// The current avatar's parameters from VRChat's OSCQuery, for setup
     /// help (see osc/avatar_catalog.rs). Runs for the life of the app.
@@ -80,14 +80,14 @@ pub struct VibeCheckState {
     // Disabled listener thread handle
     pub disabled_osc_listener_h_thread: Option<JoinHandle<()>>,
 
-    // These stay in VibeCheckState
+    // These stay in HedonState
     pub tme_recv_rx: UnboundedReceiver<ToyManagementEvent>,
     pub tme_send_tx: UnboundedSender<ToyManagementEvent>,
     // These go in TMH. Wrapped in Option so they can be moved into TMH.
     pub tme_recv_tx: Option<UnboundedSender<ToyManagementEvent>>,
     pub tme_send_rx: Option<UnboundedReceiver<ToyManagementEvent>>,
     //================================================
-    pub vibecheck_state_pointer: Option<Arc<Mutex<VibeCheckState>>>,
+    pub hedon_state_pointer: Option<Arc<Mutex<HedonState>>>,
     //================================================
     //pub toy_input_h_thread: Option<JoinHandle<()>>,
     //================================================
@@ -96,13 +96,13 @@ pub struct VibeCheckState {
     //================================================
 }
 
-impl VibeCheckState {
-    pub fn new(config: VibeCheckConfig) -> Self {
+impl HedonState {
+    pub fn new(config: HedonConfig) -> Self {
         // Toys hashmap
         //let core_toy_manager = ToyHandler::new();
 
         // Create async runtime for toy handling routines
-        let async_rt = Runtime::new().expect("couldn't start VibeCheck's async runtime");
+        let async_rt = Runtime::new().expect("couldn't start Hedon's async runtime");
 
         // Setup channels
         let (tme_recv_tx, tme_recv_rx): (
@@ -163,7 +163,7 @@ impl VibeCheckState {
             tme_recv_tx: Some(tme_recv_tx),
             tme_send_rx: Some(tme_send_rx),
 
-            vibecheck_state_pointer: None,
+            hedon_state_pointer: None,
 
             //======================================
             // Async runtime
@@ -210,10 +210,10 @@ impl VibeCheckState {
     }
 
     /// Starts showing reported problems in the app. Needs the app handle.
-    pub fn notice_handler_start(&mut self) -> Result<(), VibeCheckError> {
+    pub fn notice_handler_start(&mut self) -> Result<(), HedonError> {
         let Some(app_handle) = self.app_handle.clone() else {
             logerr!("notice_handler_start() called but no app_handle was set");
-            return Err(VibeCheckError::new(
+            return Err(HedonError::new(
                 ErrorSource::Vcore(VcoreError::NoAppHandle),
                 None,
             ));
@@ -235,10 +235,10 @@ impl VibeCheckState {
     pub fn start_tmh(
         &mut self,
         session_extensions: Vec<Box<dyn crate::extensions::SessionExtension>>,
-    ) -> Result<(), VibeCheckError> {
+    ) -> Result<(), HedonError> {
         if self.app_handle.is_none() {
             logerr!("start_tmh() called but no app_handle was set");
-            return Err(VibeCheckError::new(
+            return Err(HedonError::new(
                 ErrorSource::Vcore(VcoreError::NoAppHandle),
                 None,
             ));
@@ -246,7 +246,7 @@ impl VibeCheckState {
 
         if self.core_toy_manager.is_none() {
             logerr!("start_tmh() called but no core_toy_manager was set");
-            return Err(VibeCheckError::new(
+            return Err(HedonError::new(
                 ErrorSource::Vcore(VcoreError::NoToyManager),
                 None,
             ));
@@ -275,9 +275,9 @@ impl VibeCheckState {
         Ok(())
     }
 
-    pub fn start_disabled_listener(&mut self) -> Result<(), VibeCheckError> {
+    pub fn start_disabled_listener(&mut self) -> Result<(), HedonError> {
         if self.disabled_osc_listener_h_thread.is_some() {
-            return Err(VibeCheckError::new(
+            return Err(HedonError::new(
                 ErrorSource::Vcore(VcoreError::DisabledOscListenerThreadRunning),
                 None,
             ));
@@ -305,19 +305,19 @@ impl VibeCheckState {
         }
     }
 
-    pub fn set_state_pointer(&mut self, vibecheck_state_pointer: Arc<Mutex<VibeCheckState>>) {
-        self.vibecheck_state_pointer = Some(vibecheck_state_pointer);
+    pub fn set_state_pointer(&mut self, hedon_state_pointer: Arc<Mutex<HedonState>>) {
+        self.hedon_state_pointer = Some(hedon_state_pointer);
     }
 
     pub fn set_app_handle(&mut self, app_handle: &AppHandle) {
         self.app_handle = Some(app_handle.clone());
     }
 
-    /// Creates the toy manager. If the saved toys can't be read, VibeCheck
+    /// Creates the toy manager. If the saved toys can't be read, Hedon
     /// starts without them and says so.
-    pub fn init_toy_manager(&mut self) -> Result<(), VibeCheckError> {
+    pub fn init_toy_manager(&mut self) -> Result<(), HedonError> {
         let Some(app_handle) = self.app_handle.clone() else {
-            return Err(VibeCheckError::new(
+            return Err(HedonError::new(
                 ErrorSource::Vcore(VcoreError::NoAppHandle),
                 None,
             ));
@@ -327,7 +327,7 @@ impl VibeCheckState {
             self.reporter.warning(
                 "toys",
                 "load_saved_toys",
-                format!("{e} Toys you connected before won't show under Saved until VibeCheck can read its ToyConfigs folder."),
+                format!("{e} Toys you connected before won't show under Saved until Hedon can read its ToyConfigs folder."),
             );
         }
         self.core_toy_manager = Some(toy_manager);
@@ -337,22 +337,22 @@ impl VibeCheckState {
     /// Starts the toy service supervisor (util/toy_service.rs), which
     /// connects to the toy server the config names, runs the client event
     /// handler, and reconnects or switches as needed.
-    pub fn init_ceh(&mut self) -> Result<(), VibeCheckError> {
+    pub fn init_ceh(&mut self) -> Result<(), HedonError> {
         // Is there a supplied state pointer?
-        if self.vibecheck_state_pointer.is_none() {
-            return Err(VibeCheckError::new(
+        if self.hedon_state_pointer.is_none() {
+            return Err(HedonError::new(
                 ErrorSource::Vcore(VcoreError::NoStatePointer),
                 None,
             ));
         }
         if self.client_eh_thread.is_some() {
-            return Err(VibeCheckError::new(
+            return Err(HedonError::new(
                 ErrorSource::Vcore(VcoreError::CehAlreadyInitialized),
                 None,
             ));
         }
         let Some(app_handle) = self.app_handle.clone() else {
-            return Err(VibeCheckError::new(
+            return Err(HedonError::new(
                 ErrorSource::Vcore(VcoreError::NoAppHandle),
                 None,
             ));
@@ -361,7 +361,7 @@ impl VibeCheckState {
         let (tx, rx) = tokio::sync::watch::channel(self.config.toy_connection.clone());
         self.toy_connection_tx = Some(tx);
         let ctx = toy_service::ToyServiceContext {
-            state: self.vibecheck_state_pointer.clone().expect("checked above"),
+            state: self.hedon_state_pointer.clone().expect("checked above"),
             status: self.toy_service_status.clone(),
             app_handle,
             tme_send: self.tme_send_tx.clone(),
@@ -403,7 +403,7 @@ impl VibeCheckState {
     */
     pub async fn init_toy_update_handler(&mut self) {
         // Is there a supplied state pointer?
-        if self.vibecheck_state_pointer.is_none() {
+        if self.hedon_state_pointer.is_none() {
             return;
         }
 
@@ -417,7 +417,7 @@ impl VibeCheckState {
         }
 
         self.toy_update_h_thread = Some(self.async_rt.spawn(toy_refresh(
-            self.vibecheck_state_pointer.clone().expect("checked above"),
+            self.hedon_state_pointer.clone().expect("checked above"),
             self.app_handle.clone().expect("checked above"),
         )));
         info!("TUH thread started");
@@ -436,7 +436,7 @@ impl VibeCheckState {
 
     /// Starts OSCQuery mode's advertising if the config is in OSCQuery mode,
     /// or stops it otherwise. Runs for the life of the app, whether
-    /// VibeCheck is on or off.
+    /// Hedon is on or off.
     pub fn apply_oscquery(&self) {
         let networking = &self.config.networking;
         match (networking.mode(), networking.oscquery_port) {
@@ -450,14 +450,14 @@ impl VibeCheckState {
         }
     }
 
-    /// Where VibeCheck sends OSC to VRChat right now: the manual remote
+    /// Where Hedon sends OSC to VRChat right now: the manual remote
     /// address, or in OSCQuery mode the port VRChat advertises.
     pub fn osc_remote(&self) -> std::net::SocketAddrV4 {
         self.config.networking.remote_addr(self.oscquery.vrchat())
     }
 
     /// Starts the off-state listener again (or for the first time), unless
-    /// VibeCheck is on: on the current address, e.g. after the connection
+    /// Hedon is on: on the current address, e.g. after the connection
     /// settings changed or turning on failed. The new listener retries
     /// binding while the old one, or another app, has the port.
     pub fn restart_disabled_listener(&mut self) {

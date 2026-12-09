@@ -13,7 +13,7 @@
 //!   (e.g. `osc//avatar/parameters/Boop`).
 //! - Every message except avatar changes is also passed to the optional
 //!   *tap*, in arrival order. The tap is for consumers that need every message
-//!   rather than the latest value, such as VibeCheck's per-toy processing.
+//!   rather than the latest value, such as Hedon's per-toy processing.
 //!
 //! Bundles are unpacked into their messages.
 

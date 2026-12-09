@@ -9,7 +9,7 @@ import { INVOKE, LISTEN } from "../data/constants";
 /*
  * Live values for the toy page, from the diagnostics feed (the backend
  * sends it about 10 times a second while something asks for it and
- * VibeCheck is on): what VRChat last sent for each parameter, and the
+ * Hedon is on): what VRChat last sent for each parameter, and the
  * level each motor was really sent: after master intensity, and 0 while
  * stopped (src-tauri toy_emitter_thread.rs SentLevels).
  */

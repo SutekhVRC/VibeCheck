@@ -1,13 +1,13 @@
-# `vibecheck-core`
+# `hedon-core`
 
-A library crate at `src-tauri/crates/vibecheck-core` that holds the module runtime. The app (`src-tauri`) depends on it by path.
+A library crate at `src-tauri/crates/hedon-core` that holds the module runtime. The app (`src-tauri`) depends on it by path.
 
 The Cargo workspace is rooted at `src-tauri/Cargo.toml`:
 
 | Member | Path | What it is |
 |---|---|---|
-| `vibecheck` | `src-tauri` | The Tauri app: the `vibecheck_lib` library (`src/lib.rs`, everything the app does) and a small `src/main.rs` that runs it with VibeCheck's own `tauri.conf.json`. Another app can run the library with its own config and frontend and add Tauri commands, services, its own tray icon, where toys' settings are kept (`toy_settings_location`, e.g. per avatar), and its own graphs and outputs in every listening session (a `SessionExtension`, with the session's planes, safety layer and graph runner, and `embed::add_feature_inputs` to build inputs the way toys get them) through `Extensions` (`src/extensions.rs`), with `SessionContext::notify` for desktop notifications that follow the user's setting; and through the frontend's `src/extensions` (the `VIBECHECK_EXTENSIONS` build variable; none in VibeCheck itself): pages (tiles in the sidebar's tools row, or cards in the device list with a group title, a status and their items), Settings sections, lines in Settings > About, content under a toy feature's Processor and Input Filter rows (`featureForm`, with the avatar check's tag matches), and something small in a toy page's header (`ToyHeader`) |
-| `vibecheck-core` | `src-tauri/crates/vibecheck-core` | This crate |
+| `hedon` | `src-tauri` | The Tauri app: the `hedon_lib` library (`src/lib.rs`, everything the app does) and a small `src/main.rs` that runs it with Hedon's own `tauri.conf.json`. Another app can run the library with its own config and frontend and add Tauri commands, services, its own tray icon, where toys' settings are kept (`toy_settings_location`, e.g. per avatar), and its own graphs and outputs in every listening session (a `SessionExtension`, with the session's planes, safety layer and graph runner, and `embed::add_feature_inputs` to build inputs the way toys get them) through `Extensions` (`src/extensions.rs`), with `SessionContext::notify` for desktop notifications that follow the user's setting; and through the frontend's `src/extensions` (the `HEDON_EXTENSIONS` build variable; none in Hedon itself): pages (tiles in the sidebar's tools row, or cards in the device list with a group title, a status and their items), Settings sections, lines in Settings > About, content under a toy feature's Processor and Input Filter rows (`featureForm`, with the avatar check's tag matches), and something small in a toy page's header (`ToyHeader`) |
+| `hedon-core` | `src-tauri/crates/hedon-core` | This crate |
 | `osc-tool` | `src-tauri/crates/osc-tool` | Debug CLI to listen for, send and sweep OSC ([README](../../src-tauri/crates/osc-tool/README.md)). Not part of the app or installers |
 
 The goal is a pipeline of modules:
@@ -20,7 +20,7 @@ The app runs on it: OSC comes in through `OscInput`, each toy's processing is a 
 
 The app only uses graphs generated from toy settings; there's no way to build graphs by hand yet.
 
-**Writing a module?** Start with [Writing modules](writing-modules.md). Every public item has rustdoc (`cargo doc -p vibecheck-core --open` from `src-tauri/`), and the `Input`, `Processor` and `Output` traits each have a complete, tested example.
+**Writing a module?** Start with [Writing modules](writing-modules.md). Every public item has rustdoc (`cargo doc -p hedon-core --open` from `src-tauri/`), and the `Input`, `Processor` and `Output` traits each have a complete, tested example.
 
 ## Layout
 
@@ -228,7 +228,7 @@ toy pattern ─▶ Acted (rule A) ─▶ output reports it ─▶ rule A reacts 
                                                    └▶ rule B reacts ✓ allowed (depth permitting)
 ```
 
-Nothing in VibeCheck itself acts in response to events yet, so the guard is ready for modules that will.
+Nothing in Hedon itself acts in response to events yet, so the guard is ready for modules that will.
 
 ### Panic stop
 
@@ -245,7 +245,7 @@ Stopping the devices themselves is the caller's job (the app calls Buttplug's st
 - `arm(module)` (refused while panicked), `disarm(module)`, `disarm_all()`, `is_armed(module)`.
 - Arming lasts until disarmed or a panic. Nothing is armed by default.
 
-Nothing in VibeCheck itself has a policy yet; this is ready for outputs that need it.
+Nothing in Hedon itself has a policy yet; this is ready for outputs that need it.
 
 | `SafetyCaps` | Default |
 |---|---|
@@ -325,11 +325,11 @@ It also publishes `EventKind::Activity` on its `activity` port: `true` as soon a
 
 ```
 cd src-tauri
-cargo test -p vibecheck-core
+cargo test -p hedon-core
 ```
 
 The doctests on `Input`, `Processor` and `Output` (`module.rs`) are the worked examples from [Writing modules](writing-modules.md), so they run too.
 
 Covers address formatting, latest-value-wins on the signal plane, event order and causality, clamping and the depth limit, tracing event chains through the remembered history, refusing a module that reacts to the result of its own action, that motors on one toy don't overwrite each other in `CommandSlots`, `OscInput` over real UDP (tapping in order, bundles, avatar change events, signal writes, stopping when the tap closes, reporting a busy port), each processing mode's behaviour, `LegacyLayout` numbering actuators like spec v3, `OutputLevels`, `ButtplugOutput`'s error events firing only on change and its activity events (started at once, stopped after a second at 0, a stop from outside), and the graph (publishing processor events from their node, dependency order, holding values until inputs exist, outputs keeping their last value, sinks only firing on change, durations and the safety layer, rejecting bad wiring, and watching nodes seeing ports that were never wired), `changed_since` returning each new value once, in write order, `write_if_absent` never overwriting, a late reset replaying what's still on the plane, and `OscInput` clearing the old avatar's values. Diagnostics: `changed_since_all` covering every module with write counts and counting clears, graph snapshots before and after input, the log only formatting while on, returning only newer entries and dropping the oldest when full, and `OscInput` logging every message, including an Int the plane never sees.
 
-The app's tests (`cargo test -p vibecheck`) cover `InputProcessorNode` (reading only its prefixes, input filter tags), the graph runner task, and the generated toy graphs end to end: nothing before the first input, modes loaded from config, one parameter driving several motors, Range and Idle after the mode, the first matching parameter winning, disabled features, Linear speed, the f32 rounding, Smooth following over its window, Rate winding down after the input stops, and input processor chains next to parameter chains.
+The app's tests (`cargo test -p hedon`) cover `InputProcessorNode` (reading only its prefixes, input filter tags), the graph runner task, and the generated toy graphs end to end: nothing before the first input, modes loaded from config, one parameter driving several motors, Range and Idle after the mode, the first matching parameter winning, disabled features, Linear speed, the f32 rounding, Smooth following over its window, Rate winding down after the input stops, and input processor chains next to parameter chains.

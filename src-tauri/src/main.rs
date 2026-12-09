@@ -4,8 +4,5 @@
 )]
 
 fn main() {
-    vibecheck_lib::run(
-        tauri::generate_context!(),
-        vibecheck_lib::Extensions::default(),
-    );
+    hedon_lib::run(tauri::generate_context!(), hedon_lib::Extensions::default());
 }

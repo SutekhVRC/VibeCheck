@@ -14,11 +14,11 @@ use thiserror::Error;
 
 #[derive(Debug, Serialize, Error, IntoStaticStr)]
 pub enum VcoreError {
-    #[error("VibeCheck isn't fully started yet.")]
+    #[error("Hedon isn't fully started yet.")]
     NoAppHandle,
-    #[error("VibeCheck's toy list isn't ready yet.")]
+    #[error("Hedon's toy list isn't ready yet.")]
     NoToyManager,
-    #[error("VibeCheck isn't fully started yet.")]
+    #[error("Hedon isn't fully started yet.")]
     NoStatePointer,
     #[error("The toy event handler is already running.")]
     CehAlreadyInitialized,
@@ -61,15 +61,13 @@ pub mod frontend {
         #[error(transparent)]
         AlterToyFailure(ToyAlterError),
         // App State Errors
-        #[error(
-            "Couldn't turn VibeCheck on. Try again, or restart VibeCheck if it keeps happening."
-        )]
+        #[error("Couldn't turn Hedon on. Try again, or restart Hedon if it keeps happening.")]
         EnableFailure,
-        #[error("Couldn't turn VibeCheck on: another app is using its OSC port. Close the other app, or change the port in Settings > Connection.")]
+        #[error("Couldn't turn Hedon on: another app is using its OSC port. Close the other app, or change the port in Settings > Connection.")]
         EnableBindFailure,
-        #[error("VibeCheck is already off.")]
+        #[error("Hedon is already off.")]
         DisableFailure,
-        #[error("VibeCheck isn't connected to its toy service, so toys can't connect. Settings > Toys > Toy connection says why.")]
+        #[error("Hedon isn't connected to its toy service, so toys can't connect. Settings > Toys > Toy connection says why.")]
         ToyServiceNotRunning,
         #[error("Couldn't start looking for toys: {0}")]
         StartScanFailure(String),
@@ -87,18 +85,20 @@ pub mod frontend {
         InvalidRemoteEndpoint,
         #[error("Couldn't save settings: they couldn't be converted for saving.")]
         SerializeFailure,
-        #[error("Couldn't save settings: VibeCheck couldn't write its config file.")]
+        #[error("Couldn't save settings: Hedon couldn't write its config file.")]
         WriteFailure,
-        #[error("Couldn't save settings: VibeCheck couldn't find its config folder.")]
+        #[error("Couldn't save settings: Hedon couldn't find its config folder.")]
         ConfigDirFailure,
         #[error("Couldn't save this toy's settings.")]
         SaveOfflineToyConfig,
         #[error("Couldn't open your web browser. The link is {0}")]
         OpenBrowserFailure(String),
-        #[error("Couldn't open the log folder. VibeCheck may not have been able to create its log file.")]
+        #[error(
+            "Couldn't open the log folder. Hedon may not have been able to create its log file."
+        )]
         NoLogFolder,
         //InvalidIpv4Host,
-        #[error("VibeCheck's toy list isn't ready yet. Try again in a moment.")]
+        #[error("Hedon's toy list isn't ready yet. Try again in a moment.")]
         ToyManagerNotReady,
         #[error(transparent)]
         ToyManager(ToyHandlingError),
@@ -135,19 +135,19 @@ pub mod backend {
     use super::serialize_command_error;
 
     #[derive(Serialize, Debug, Error, IntoStaticStr)]
-    pub enum VibeCheckConfigError {
+    pub enum HedonConfigError {
         //ReadFailure,
         //DeserializeError,
-        #[error("VibeCheck's settings couldn't be converted for saving.")]
+        #[error("Hedon's settings couldn't be converted for saving.")]
         SerializeError,
-        #[error("VibeCheck couldn't write its config file.")]
+        #[error("Hedon couldn't write its config file.")]
         WriteFailure,
-        #[error("VibeCheck couldn't find its config folder.")]
+        #[error("Hedon couldn't find its config folder.")]
         ConfigDirFail,
     }
 
     #[derive(Serialize, Debug, Error, IntoStaticStr)]
-    pub enum VibeCheckToyConfigError {
+    pub enum HedonToyConfigError {
         #[error("The toy's saved settings file couldn't be opened.")]
         ReadFailure,
         #[error("The toy's saved settings couldn't be read.")]
@@ -160,14 +160,14 @@ pub mod backend {
         #[error("The toy's settings couldn't be converted for saving.")]
         SerializeError,
         //WriteFailure,
-        #[error("VibeCheck couldn't find its config folder.")]
+        #[error("Hedon couldn't find its config folder.")]
         ConfigDirFail,
         #[error(transparent)]
-        FSFailure(VibeCheckFSError),
+        FSFailure(HedonFSError),
     }
 
     #[derive(Debug, Error, IntoStaticStr)]
-    pub enum VibeCheckFSError {
+    pub enum HedonFSError {
         #[error("Couldn't read the folder.")]
         ReadDirFailure,
         #[error("Couldn't read a file's location in the folder.")]
@@ -182,7 +182,7 @@ pub mod backend {
         VRChatOscNotFound,
     }
 
-    impl Serialize for VibeCheckFSError {
+    impl Serialize for HedonFSError {
         fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
             serialize_command_error(self.into(), self, serializer)
         }
@@ -194,7 +194,7 @@ pub mod backend {
         NoFeatureIndex,
         #[error("That toy isn't connected any more.")]
         NoToyIndex,
-        #[error("Couldn't pass the change to the running toy. Turn VibeCheck off and on again.")]
+        #[error("Couldn't pass the change to the running toy. Turn Hedon off and on again.")]
         TMESendFailure,
         #[error("The toy is connected, so this change has to go to the connected toy.")]
         ToyConnected,
@@ -236,7 +236,7 @@ mod tests {
     #[test]
     fn fs_errors_serialize_the_same_way() {
         assert_eq!(
-            json(&VibeCheckFSError::VRChatOscNotFound)["code"],
+            json(&HedonFSError::VRChatOscNotFound)["code"],
             "VRChatOscNotFound"
         );
     }

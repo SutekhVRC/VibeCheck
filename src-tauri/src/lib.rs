@@ -1,5 +1,5 @@
 /*
- * VibeCheck as a library. The VibeCheck app (main.rs) is `run` with its own
+ * Hedon as a library. The Hedon app (main.rs) is `run` with its own
  * Tauri context and no extensions; another app can run it with its own
  * context and add commands, services and its own tray icon (see
  * extensions.rs).
@@ -13,7 +13,7 @@ use tauri::Manager;
 
 pub use crate::extensions::Extensions;
 
-/// What an app built on VibeCheck needs for its own session graphs and
+/// What an app built on Hedon needs for its own session graphs and
 /// outputs (see extensions.rs).
 pub mod embed {
     /// The app's state and main actions, for code outside the window.
@@ -38,7 +38,7 @@ use crate::{
     frontend::frontend_native,
     vcore::config::{
         self,
-        app::{config_load, VibeCheckConfig},
+        app::{config_load, HedonConfig},
     },
 };
 
@@ -53,13 +53,13 @@ mod tray;
 mod util;
 mod vcore;
 
-/// Runs VibeCheck until the app exits. `context` is the app's
+/// Runs Hedon until the app exits. `context` is the app's
 /// `tauri::generate_context!()`: its tauri.conf.json, icons and frontend.
 pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
     // On Wayland the taskbar finds the app's icon through its app ID, which
     // GTK takes from the binary's name, matched against the .desktop file the
     // packages install. That file is named after productName
-    // ("VibeCheck.desktop"), but dev builds' binary is named after the crate
+    // ("Hedon.desktop"), but dev builds' binary is named after the crate
     // and showed a generic icon. Use the product name everywhere.
     #[cfg(target_os = "linux")]
     {
@@ -68,28 +68,35 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
             .product_name
             .as_deref()
             .or(config.main_binary_name.as_deref())
-            .unwrap_or("VibeCheck");
+            .unwrap_or("Hedon");
         glib::set_prgname(Some(name));
     }
+
+    // Before anything opens them: the folders of the app's old name
+    // (com.vibecheck) move to the new one
+    let moved = util::renamed_folders::move_old_folders(&context.config().identifier);
 
     // First, so everything after is in the log file (and stderr in debug
     // builds); see util/log_file.rs for what's kept out of it
     util::log_file::init(&context.config().identifier);
+    for line in moved {
+        info!("{line}");
+    }
 
-    let vibecheck_state_pointer = Arc::new(Mutex::new(vcore::state::VibeCheckState::new(
-        VibeCheckConfig::default(),
+    let hedon_state_pointer = Arc::new(Mutex::new(vcore::state::HedonState::new(
+        HedonConfig::default(),
     )));
-    trace!("VibeCheckState created");
+    trace!("HedonState created");
     // From here on, panics are shown in the app instead of silently ending a task
-    error_signal_handler::panic_hook::install(vibecheck_state_pointer.lock().reporter.clone());
+    error_signal_handler::panic_hook::install(hedon_state_pointer.lock().reporter.clone());
 
     // Only apps that configure the updater get it (it needs a key and an
     // endpoint)
     let has_updater = context.config().plugins.0.contains_key("updater");
     let tray_icon = extensions.tray_icon;
     let toy_settings = extensions.toy_settings;
-    // Both read without VibeCheck's state lock (toy_location.rs)
-    let avatar_catalog = vibecheck_state_pointer.lock().avatar_catalog.clone();
+    // Both read without Hedon's state lock (toy_location.rs)
+    let avatar_catalog = hedon_state_pointer.lock().avatar_catalog.clone();
 
     let mut builder = tauri::Builder::default()
         //.plugin(tauri_plugin_os::init())
@@ -121,7 +128,7 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
             tray::build(app, tray_icon)?;
             Ok(())
         })
-        .manage(vcore::state::VCStateMutex(vibecheck_state_pointer.clone()))
+        .manage(vcore::state::VCStateMutex(hedon_state_pointer.clone()))
         .manage(vcore::config::toy_location::ToySettingsLocations(
             toy_settings,
         ))
@@ -133,20 +140,20 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
         builder = hook(builder);
     }
 
-    let vibecheck_commands: Box<dyn Fn(tauri::ipc::Invoke) -> bool + Send + Sync> =
+    let hedon_commands: Box<dyn Fn(tauri::ipc::Invoke) -> bool + Send + Sync> =
         Box::new(tauri::generate_handler![
-            frontend_native::vibecheck_version,
-            frontend_native::vibecheck_updater_enabled,
-            frontend_native::vibecheck_enable,
-            frontend_native::vibecheck_disable,
-            frontend_native::get_vibecheck_config,
-            frontend_native::set_vibecheck_config,
-            frontend_native::reset_vibecheck_config,
+            frontend_native::hedon_version,
+            frontend_native::hedon_updater_enabled,
+            frontend_native::hedon_enable,
+            frontend_native::hedon_disable,
+            frontend_native::get_hedon_config,
+            frontend_native::set_hedon_config,
+            frontend_native::reset_hedon_config,
             frontend_native::get_toy_connection,
             frontend_native::set_toy_connection,
             frontend_native::set_saved_intiface_addresses,
-            frontend_native::vibecheck_start_bt_scan,
-            frontend_native::vibecheck_stop_bt_scan,
+            frontend_native::hedon_start_bt_scan,
+            frontend_native::hedon_stop_bt_scan,
             frontend_native::alter_toy,
             frontend_native::open_default_browser,
             frontend_native::clear_osc_config,
@@ -170,7 +177,7 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
         .invoke_handler(move |invoke| {
             match extensions::handler_for(&app_commands, invoke.message.command()) {
                 Some(handler) => handler(invoke),
-                None => vibecheck_commands(invoke),
+                None => hedon_commands(invoke),
             }
         })
         .build(context)
@@ -181,9 +188,9 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
     let identifier = app.config().identifier.clone();
     info!("Got bundle id: {}", identifier);
 
-    let vc_state_pointer = vibecheck_state_pointer.clone();
+    let vc_state_pointer = hedon_state_pointer.clone();
     {
-        let mut vc_state = vibecheck_state_pointer.lock();
+        let mut vc_state = hedon_state_pointer.lock();
 
         let reporter = vc_state.reporter.clone();
         vc_state.config = match config_load(app.app_handle(), &reporter) {
@@ -193,11 +200,9 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
                 reporter.error(
                     "config",
                     "config_folder",
-                    format!(
-                        "{e} VibeCheck is using its default settings, and changes won't be saved."
-                    ),
+                    format!("{e} Hedon is using its default settings, and changes won't be saved."),
                 );
-                VibeCheckConfig::default()
+                HedonConfig::default()
             }
         };
         // Older configs get a connection mode, and OSCQuery mode a port. The
@@ -234,7 +239,7 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
             .start_tmh(extensions.sessions)
             .expect("the app handle and toy manager are set just above");
         trace!("Started TMH");
-        // Without the toy service VibeCheck still runs (OSC, settings); the
+        // Without the toy service Hedon still runs (OSC, settings); the
         // toy commands check for it and say it isn't running
         match vc_state.init_ceh() {
             Ok(()) => trace!("Started CEH"),
@@ -243,7 +248,7 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
                 reporter.error(
                     "bluetooth",
                     "toy_service",
-                    format!("{e} Toys can't connect until VibeCheck restarts."),
+                    format!("{e} Toys can't connect until Hedon restarts."),
                 )
             }
         }
@@ -251,7 +256,7 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
             .start_disabled_listener()
             .expect("nothing has started the off-state listener yet");
         trace!("Started DOL");
-        // OSCQuery mode: advertise VibeCheck for as long as the app runs
+        // OSCQuery mode: advertise Hedon for as long as the app runs
         vc_state.apply_oscquery();
         // Setup help: the current avatar's parameters, also while off
         vc_state.start_avatar_catalog();

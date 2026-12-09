@@ -2405,6 +2405,71 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "hedon"
+version = "0.9.0"
+dependencies = [
+ "btleplug 0.11.8",
+ "buttplug_client",
+ "buttplug_client_in_process",
+ "buttplug_core",
+ "buttplug_server",
+ "buttplug_server_device_config",
+ "buttplug_server_hwmgr_btleplug",
+ "buttplug_server_hwmgr_lovense_dongle",
+ "buttplug_transport_websocket_tungstenite",
+ "chrono",
+ "directories",
+ "dyn-clone",
+ "futures",
+ "futures-timer",
+ "futures-util",
+ "glib",
+ "hedon-core",
+ "log",
+ "open",
+ "parking_lot",
+ "regex",
+ "reqwest 0.12.28",
+ "rosc",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "strum 0.27.2",
+ "sysinfo",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-clipboard-manager",
+ "tauri-plugin-dialog",
+ "tauri-plugin-fs",
+ "tauri-plugin-global-shortcut",
+ "tauri-plugin-http",
+ "tauri-plugin-notification",
+ "tauri-plugin-os",
+ "tauri-plugin-process",
+ "tauri-plugin-shell",
+ "tauri-plugin-single-instance",
+ "tauri-plugin-updater",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "ts-rs",
+ "vrcoscquery",
+]
+
+[[package]]
+name = "hedon-core"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "buttplug_client",
+ "buttplug_core",
+ "parking_lot",
+ "rosc",
+ "tokio",
+]
+
+[[package]]
 name = "hermit-abi"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6756,71 +6821,6 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
-name = "vibecheck"
-version = "0.8.28"
-dependencies = [
- "btleplug 0.11.8",
- "buttplug_client",
- "buttplug_client_in_process",
- "buttplug_core",
- "buttplug_server",
- "buttplug_server_device_config",
- "buttplug_server_hwmgr_btleplug",
- "buttplug_server_hwmgr_lovense_dongle",
- "buttplug_transport_websocket_tungstenite",
- "chrono",
- "directories",
- "dyn-clone",
- "futures",
- "futures-timer",
- "futures-util",
- "glib",
- "log",
- "open",
- "parking_lot",
- "regex",
- "reqwest 0.12.28",
- "rosc",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "strum 0.27.2",
- "sysinfo",
- "tauri",
- "tauri-build",
- "tauri-plugin-clipboard-manager",
- "tauri-plugin-dialog",
- "tauri-plugin-fs",
- "tauri-plugin-global-shortcut",
- "tauri-plugin-http",
- "tauri-plugin-notification",
- "tauri-plugin-os",
- "tauri-plugin-process",
- "tauri-plugin-shell",
- "tauri-plugin-single-instance",
- "tauri-plugin-updater",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "ts-rs",
- "vibecheck-core",
- "vrcoscquery",
-]
-
-[[package]]
-name = "vibecheck-core"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "buttplug_client",
- "buttplug_core",
- "parking_lot",
- "rosc",
- "tokio",
-]
 
 [[package]]
 name = "vrcoscquery"

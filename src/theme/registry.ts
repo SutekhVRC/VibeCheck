@@ -1,7 +1,7 @@
 import type { Theme } from "./types";
 
 /** Theme used on first launch, or if the saved theme no longer exists */
-export const DEFAULT_THEME_ID = "vibecheck";
+export const DEFAULT_THEME_ID = "hedon";
 
 /*
  * Every file in ./themes/ is picked up automatically (Vite import.meta.glob),
@@ -40,9 +40,13 @@ function loadThemes(): Theme[] {
 
 export const themes: Theme[] = loadThemes();
 
+/** Theme ids that were renamed: the old id saved in a config, and the new */
+const RENAMED: Record<string, string> = { vibecheck: "hedon" };
+
 export function getTheme(id: string | null | undefined): Theme {
+  const wanted = (id && RENAMED[id]) ?? id;
   return (
-    themes.find((t) => t.id === id) ??
+    themes.find((t) => t.id === wanted) ??
     themes.find((t) => t.id === DEFAULT_THEME_ID) ??
     themes[0]
   );

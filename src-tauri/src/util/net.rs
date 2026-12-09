@@ -1,6 +1,6 @@
 use std::net::{Ipv4Addr, UdpSocket};
 
-/// Ports VibeCheck picks from for OSCQuery mode. Below the ephemeral ranges
+/// Ports Hedon picks from for OSCQuery mode. Below the ephemeral ranges
 /// (Linux 32768+, Windows 49152+), so the OS won't hand the port out for
 /// outgoing traffic later.
 const PORT_RANGE: std::ops::Range<u16> = 10000..11000;

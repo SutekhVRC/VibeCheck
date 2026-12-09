@@ -1,8 +1,8 @@
 /*
- * Notices when VRChat is running but none of its OSC data reaches VibeCheck.
+ * Notices when VRChat is running but none of its OSC data reaches Hedon.
  *
- * OSCQuery can look fine (VRChat finds VibeCheck, VibeCheck finds VRChat)
- * while nothing arrives on VibeCheck's port, e.g. because VRChat only sends
+ * OSCQuery can look fine (VRChat finds Hedon, Hedon finds VRChat)
+ * while nothing arrives on Hedon's port, e.g. because VRChat only sends
  * to its default port. Each listening session starts a watch. Once a message
  * arrives, the state is Receiving until VRChat goes away; a VRChat that was
  * never found over OSCQuery can't be seen going away.
@@ -19,18 +19,18 @@
  *
  * After SIGNS_NEEDED of those, with nothing received, the state becomes
  * NotArriving and the app shows a warning. It clears when a
- * message arrives, VRChat goes away, or VibeCheck is turned off.
+ * message arrives, VRChat goes away, or Hedon is turned off.
  */
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
+use hedon_core::{Diagnostics, ModuleInstanceId};
 use log::{info, warn};
 use parking_lot::Mutex;
 use tauri::AppHandle;
 use tokio::time::Instant;
-use vibecheck_core::{Diagnostics, ModuleInstanceId};
 use vrcoscquery::{discovery, Endpoint};
 
 use super::avatar_catalog::AvatarCatalog;
@@ -46,7 +46,7 @@ const LOG_LABEL: &str = "OSC data";
 const CHECK_EVERY: Duration = Duration::from_secs(1);
 
 /// How long VRChat must have been found before silence is looked into (it
-/// may still be finding VibeCheck, or loading).
+/// may still be finding Hedon, or loading).
 const GRACE: Duration = Duration::from_secs(15);
 
 /// How often to look for a sign that VRChat has data to send.

@@ -84,7 +84,7 @@ export default function Sidebar({
 
   return (
     <nav
-      aria-label="VibeCheck"
+      aria-label="Hedon"
       className="theme-panel-layer flex min-h-0 min-w-0 flex-col rounded-tl-[9px] border-r border-theme-border/70"
     >
       {collapsed ? (
@@ -229,8 +229,8 @@ function ControlBand({ stacked }: { stacked: boolean }) {
     : isPanicked
       ? "Resume the toys first"
       : isEnabled
-        ? "VibeCheck is on: click to turn off"
-        : "VibeCheck is off: click to turn on";
+        ? "Hedon is on: click to turn off"
+        : "Hedon is off: click to turn on";
   const stopTip = isPanicked
     ? "All toys are stopped: click to resume"
     : `Stop all toys (${PANIC_HOTKEY})`;
@@ -243,7 +243,7 @@ function ControlBand({ stacked }: { stacked: boolean }) {
         disabled={isReconnecting || isPanicked}
         aria-busy={isReconnecting}
         aria-pressed={isEnabled}
-        aria-label={isEnabled ? "Turn VibeCheck off" : "Turn VibeCheck on"}
+        aria-label={isEnabled ? "Turn Hedon off" : "Turn Hedon on"}
         {...tipAttrs(powerTip, { side })}
         className={cn(
           "band-half band-power",

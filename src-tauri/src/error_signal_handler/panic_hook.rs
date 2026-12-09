@@ -1,6 +1,6 @@
 /*
  * Reports panics. A panic in a background task only ends that task, so
- * without this a part of VibeCheck (the graph runner, OSC input) could stop
+ * without this a part of Hedon (the graph runner, OSC input) could stop
  * with nothing on screen. Each panic is logged and reported like any other
  * problem (see reporter.rs): shown in the app and added to the diagnostics
  * log, with where it happened.
@@ -23,7 +23,7 @@ pub fn install(reporter: ErrorReporter) {
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         let what = describe(info.payload(), info.location());
-        logerr!("VibeCheck panicked: {}", what);
+        logerr!("Hedon panicked: {}", what);
         // So the panic is in the log file even if the app goes down with it
         log::logger().flush();
         if let Some(reporter) = REPORTER.get() {
@@ -31,7 +31,7 @@ pub fn install(reporter: ErrorReporter) {
                 "app",
                 "panic",
                 format!(
-                    "Something went wrong inside VibeCheck ({what}). If something stops working, restart VibeCheck, and please report this on the Discord or GitHub."
+                    "Something went wrong inside Hedon ({what}). If something stops working, restart Hedon, and please report this on the Discord or GitHub."
                 ),
             );
         }

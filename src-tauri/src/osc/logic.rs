@@ -19,7 +19,7 @@ use crate::frontend::ToFrontend;
 use crate::toy_handling::ToyPower;
 use crate::vcore::ipc::emit_plane::emit_core_event;
 use crate::vcore::ipc::emit_plane::emit_toy_event;
-use crate::vcore::state::VibeCheckState;
+use crate::vcore::state::HedonState;
 
 use super::OSCNetworking;
 
@@ -65,7 +65,7 @@ pub async fn vc_disabled_osc_command_listen(app_handle: AppHandle, vc_config: OS
     // for the session. If the session's OSC input is still letting go of the
     // port, retry quickly so the gap stays short.
     // The same address the session listens on (all interfaces in OSCQuery
-    // mode), so the port stays held while VibeCheck is off.
+    // mode), so the port stays held while Hedon is off.
     let addr = vc_config.listen_addr();
     let sock = bind_when_free(addr, BIND_RETRIES, BIND_RETRY_EVERY, BIND_RETRY_SLOW).await;
     info!("Listening while disabled on {}", addr);
@@ -95,9 +95,9 @@ pub async fn vc_disabled_osc_command_listen(app_handle: AppHandle, vc_config: OS
 
             match pkt.1 {
                 OscPacket::Message(mut msg) => {
-                    // The same parameter turns VibeCheck off while it's on
+                    // The same parameter turns Hedon off while it's on
                     // (osc_api). A message without a value is ignored.
-                    if msg.addr == "/avatar/parameters/vibecheck/api/state" {
+                    if msg.addr == "/avatar/parameters/hedon/api/state" {
                         if let Some(state_bool) = msg.args.pop().and_then(|arg| arg.bool()) {
                             if state_bool {
                                 info!("Sending EnableAndScan event");
@@ -122,15 +122,12 @@ pub async fn vc_disabled_osc_command_listen(app_handle: AppHandle, vc_config: OS
  * ATM this only sends a battery life OSC address/value.
  */
 
-pub async fn toy_refresh(
-    vibecheck_state_pointer: Arc<Mutex<VibeCheckState>>,
-    app_handle: AppHandle,
-) {
+pub async fn toy_refresh(hedon_state_pointer: Arc<Mutex<HedonState>>, app_handle: AppHandle) {
     loop {
         Delay::new(Duration::from_secs(15)).await;
 
         let (toys, remote, reporter) = {
-            let vc_lock = vibecheck_state_pointer.lock();
+            let vc_lock = hedon_state_pointer.lock();
             let toys = &vc_lock.toy_manager().online_toys;
             if toys.is_empty() {
                 continue;
@@ -182,7 +179,7 @@ pub async fn toy_refresh(
 
                 let battery_level_msg = match encoder::encode(&OscPacket::Message(OscMessage {
                     addr: format!(
-                        "/avatar/parameters/vibecheck/osc_data/{}/{}/battery",
+                        "/avatar/parameters/hedon/osc_data/{}/{}/battery",
                         toy.toy_name.replace(" ", "_").to_lowercase(),
                         toy.sub_id
                     ),

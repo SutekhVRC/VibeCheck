@@ -20,7 +20,7 @@ import { KeyboardEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 /*
- * Settings > Toys > Toy connection: this computer's Bluetooth (VibeCheck's
+ * Settings > Toys > Toy connection: this computer's Bluetooth (Hedon's
  * own toy service), or Intiface Central on this computer or a phone, for
  * computers without Bluetooth (src-tauri util/toy_service.rs). Switching
  * applies at once: toys on the old connection disconnect.

@@ -42,7 +42,7 @@ import ToySettings from "./ToySettings";
 
 /*
  * A toy's page. The title bar: the toy's icon with its connection light,
- * its name, battery and (in apps built on VibeCheck) which settings it
+ * its name, battery and (in apps built on Hedon) which settings it
  * uses; on the right, Test, Toy settings, and the rare actions behind ⋯.
  * Under it the motors as tabs, each with its on/off light, its parameter
  * count and a line showing its level live. Then the selected motor's
@@ -191,7 +191,7 @@ export default function Toy({
             />
           ) : (
             <div className="py-10 text-center text-theme-muted">
-              This toy has no motors VibeCheck can drive.
+              This toy has no motors Hedon can drive.
             </div>
           )}
           <div className="h-6" />
@@ -392,7 +392,7 @@ function FeatureTab({
 }: {
   feature: FeVCToyFeature;
   label: string;
-  /** What the motor was really sent, 0 to 1, while VibeCheck runs */
+  /** What the motor was really sent, 0 to 1, while Hedon runs */
   level: number | undefined;
   selected: boolean;
   onClick: () => void;

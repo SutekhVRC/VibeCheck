@@ -1,7 +1,7 @@
-//! `osc-tool send` and `osc-tool sweep`: send OSC to VibeCheck as if it came
+//! `osc-tool send` and `osc-tool sweep`: send OSC to Hedon as if it came
 //! from VRChat.
 //!
-//! Sending uses a temporary local port, so it works while VibeCheck is running.
+//! Sending uses a temporary local port, so it works while Hedon is running.
 
 use std::net::{SocketAddr, UdpSocket};
 use std::thread;
@@ -25,7 +25,7 @@ ARGS:
     VALUE            true / false, a number (sent as a float), or typed: f:0.5 i:3 b:true s:text
 
 OPTIONS:
-    --to ADDRESS     host:port or port to send to [default: 127.0.0.1:9001, VibeCheck's OSC Bind]
+    --to ADDRESS     host:port or port to send to [default: 127.0.0.1:9001, Hedon's OSC Bind]
     --repeat N       Send N times [default: 1]
     --every MS       Milliseconds between repeats [default: 1000]
     -h, --help       Show this help.
@@ -33,9 +33,9 @@ OPTIONS:
 EXAMPLES:
     osc-tool send Boop true                 drive a Constant-mode parameter
     osc-tool send Boop 0.5                  drive a Raw-mode parameter at 50%
-    osc-tool send vibecheck/state true      turn VibeCheck on (OSC API)
-    osc-tool send vibecheck/api/state false turn VibeCheck off (OSC API)
-    osc-tool send vibecheck/api/anatomy/Vagina/enabled false
+    osc-tool send hedon/state true      turn Hedon on (OSC API)
+    osc-tool send hedon/api/state false turn Hedon off (OSC API)
+    osc-tool send hedon/api/anatomy/Vagina/enabled false
                                             disable toys tagged Vagina (OSC API)";
 
 pub const SWEEP_USAGE: &str = "\
@@ -185,8 +185,8 @@ pub fn parse_sweep_args(
 }
 
 /// The values a sweep sends, in order, ending exactly on `until` (and on
-/// `from` again with `back`). Values are rounded to hundredths, like VibeCheck
-/// does on receipt, so the printout shows what VibeCheck actually sees.
+/// `from` again with `back`). Values are rounded to hundredths, like Hedon
+/// does on receipt, so the printout shows what Hedon actually sees.
 pub fn sweep_values(opts: &SweepOptions) -> Vec<f32> {
     let steps = ((opts.seconds * opts.rate).round() as usize).max(1);
     let ramp = |a: f32, b: f32| -> Vec<f32> {
@@ -286,8 +286,8 @@ pub fn run_sweep(opts: SweepOptions) -> Result<(), String> {
 fn print_delivery_note() {
     eprintln!(
         "\nOSC over UDP has no delivery receipt: \"sent\" doesn't mean anything was listening.\n\
-         If VibeCheck didn't react, check it's switched on, the toy has a feature using this \
-         parameter, and --to matches VibeCheck's OSC Bind."
+         If Hedon didn't react, check it's switched on, the toy has a feature using this \
+         parameter, and --to matches Hedon's OSC Bind."
     );
 }
 

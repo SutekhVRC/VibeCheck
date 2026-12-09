@@ -1,16 +1,16 @@
 # Toy command path: OSC message → toy motor
 
-How an avatar parameter from VRChat ends up as a Bluetooth command, while VibeCheck is on.
+How an avatar parameter from VRChat ends up as a Bluetooth command, while Hedon is on.
 
 ```mermaid
 flowchart LR
-  VRC[["VRChat"]] -- "UDP OSC" --> IN["OscInput<br/>(vibecheck-core)"]
+  VRC[["VRChat"]] -- "UDP OSC" --> IN["OscInput<br/>(hedon-core)"]
 
   IN -- "parameter values<br/>(latest wins)" --> SIG[("Signal plane")]
   IN -- "/avatar/change<br/>AvatarChange event" --> EV["core_event_handler<br/>runtime/osc_routing.rs<br/>stops all toys, resets graphs"]
   CAT["AvatarCatalog<br/>(is VRChat running?)"] -- "Connection event<br/>runtime/presence.rs" --> EV
   IN -- "every other message<br/>(tap, in order)" --> RT["osc_router<br/>runtime/osc_routing.rs"]
-  RT -- "vibecheck/api/..." --> API["handle_api_message<br/>osc_api/mod.rs"]
+  RT -- "hedon/api/..." --> API["handle_api_message<br/>osc_api/mod.rs"]
 
   subgraph GR["Graph runner, 100 Hz<br/>runtime/graph_runner.rs"]
     direction TB
@@ -27,16 +27,16 @@ flowchart LR
   end
 
   SLOTS --> TICK
-  TICK -- "changed commands" --> BP["ButtplugOutput::apply<br/>(vibecheck-core)"]
+  TICK -- "changed commands" --> BP["ButtplugOutput::apply<br/>(hedon-core)"]
   BP -- "scalar / rotate / linear" --> TOY[["Toy (Bluetooth)"]]
 ```
 
 ## Step by step
 
-1. **`OscInput`** (`vibecheck-core/src/modules/osc.rs`) receives OSC from VRChat and unpacks bundles. Every parameter value is written to the session's **signal plane**, which keeps only the latest value per address. `/avatar/change` becomes an `AvatarChange` event. Every other message is also passed, in order, to the OSC router through the input's *tap*.
-2. **OSC router** (`osc_routing.rs`) handles VibeCheck OSC API messages (`/avatar/parameters/vibecheck/api/...`). Nothing else needs routing (see [Routing](#routing)).
+1. **`OscInput`** (`hedon-core/src/modules/osc.rs`) receives OSC from VRChat and unpacks bundles. Every parameter value is written to the session's **signal plane**, which keeps only the latest value per address. `/avatar/change` becomes an `AvatarChange` event. Every other message is also passed, in order, to the OSC router through the input's *tap*.
+2. **OSC router** (`osc_routing.rs`) handles Hedon OSC API messages (`/avatar/parameters/hedon/api/...`). Nothing else needs routing (see [Routing](#routing)).
 3. **Graph runner** (`graph_runner.rs`) ticks every toy's [graph](#the-graph) 100 times a second. Each tick reads the latest values from the signal plane, runs the chains, and for every motor whose value changed, passes it through `SafetyLayer::clamp` into the toy's `CommandSlots`. Commands are routed by their target's module: every toy registers its slots with the runner (`GraphControl::SetOutput`, removed when it disconnects), and an app registers its own outputs (`SessionContext::set_output`), so any graph can drive any registered output, several at once. A command for a module nothing registered goes to its graph's own slots. If two graphs drive the same motor, the newest value wins each tick.
-4. **Emitter task** (`toy_emitter_thread.rs`) wakes at the toy's Update Rate, takes every command that changed since its last run, drops any the safety layer no longer `admits` (a panic since it was made), and hands the rest to `ButtplugOutput::apply`, which sends one Buttplug command per motor. What was sent is written back to the signal plane under the toy's module and the motor's port (`toy:<name>:<sub id>` / `Vibrate_0`), so other graphs and Diagnostics can read what each motor is doing: the intensity after the safety layer, before Flip Input. A panic shows as 0, and so does a toy that stopped (disconnected, or VibeCheck turned off), so anything following it doesn't keep its last level.
+4. **Emitter task** (`toy_emitter_thread.rs`) wakes at the toy's Update Rate, takes every command that changed since its last run, drops any the safety layer no longer `admits` (a panic since it was made), and hands the rest to `ButtplugOutput::apply`, which sends one Buttplug command per motor. What was sent is written back to the signal plane under the toy's module and the motor's port (`toy:<name>:<sub id>` / `Vibrate_0`), so other graphs and Diagnostics can read what each motor is doing: the intensity after the safety layer, before Flip Input. A panic shows as 0, and so does a toy that stopped (disconnected, or Hedon turned off), so anything following it doesn't keep its last level.
 
 ## The graph
 
@@ -48,8 +48,8 @@ Each toy's `Graph` is built from its config by `build_toy_graph` (`runtime/toy_g
 | The feature's input processor (SPS/TPS), if it has one | input processor → mode → levels → motor |
 
 - **input processor** (`InputProcessorNode`): see [Input processors](#input-processors).
-- **round** (`OscRounding`): rounds floats to hundredths as `f32`, exactly as VibeCheck always has (see [Values](#values)).
-- **mode**: the parameter's (or input processor's) processing mode, from `vibecheck-core` `modules::modes`, built with the feature's Smooth Level, Rate Level, Constant Level and Flip Input.
+- **round** (`OscRounding`): rounds floats to hundredths as `f32`, exactly as Hedon always has (see [Values](#values)).
+- **mode**: the parameter's (or input processor's) processing mode, from `hedon-core` `modules::modes`, built with the feature's Smooth Level, Rate Level, Constant Level and Flip Input.
 - **levels**: `OutputLevels` from `modules::levels`: exactly 0 becomes Idle Speed, anything else is clamped to the Range. Flip Input is **not** applied in the graph (see [Master intensity and Flip Input](#master-intensity-and-flip-input)).
 - **motor**: a sink to the motor's port, with Linear Speed as the duration for Linear features.
 
@@ -87,7 +87,7 @@ An input processor (`toy_handling/input_processor/mod.rs`) turns a family of OSC
 
 Each one runs inside the toy's graph as an `InputProcessorNode`, which:
 
-1. **watches** the processor's address prefixes (`InputProcessor::prefixes`, e.g. `/avatar/parameters/OGB/`) on the signal plane, through the core's `Watch` (see [vibecheck-core](vibecheck-core.md#watching-ports)). Nothing has to be wired per parameter;
+1. **watches** the processor's address prefixes (`InputProcessor::prefixes`, e.g. `/avatar/parameters/OGB/`) on the signal plane, through the core's `Watch` (see [hedon-core](hedon-core.md#watching-ports)). Nothing has to be wired per parameter;
 2. each tick, passes every watched parameter that changed since the last tick through the feature's **input filter** tags (`InputProcessor::input_filter`, by default "the address contains a tag"; no tags lets everything through) and gives the rest to `InputProcessor::update`, oldest change first;
 3. calls `InputProcessor::tick(dt)`; a returned level goes on to the chain's mode, `None` leaves the motor as it is.
 
@@ -132,7 +132,7 @@ When `/avatar/change` arrives, `OscInput` first clears every OSC value from the 
 
 ### Starting state
 
-VRChat only sends a parameter over OSC when it changes. So when VibeCheck turns on mid-session, or a new avatar loads, toys would wait for the next change; and some parameters are set once when the avatar loads and never change at all, such as an SPS plug's `LengthMult2` and a socket's `DepthRadius`, so they would never arrive.
+VRChat only sends a parameter over OSC when it changes. So when Hedon turns on mid-session, or a new avatar loads, toys would wait for the next change; and some parameters are set once when the avatar loads and never change at all, such as an SPS plug's `LengthMult2` and a socket's `DepthRadius`, so they would never arrive.
 
 `AvatarQuery` (`osc/avatar_query.rs`) reads every parameter's current value from VRChat's OSCQuery server:
 
@@ -147,7 +147,7 @@ SPS treats its settings as not being contact, so they don't make the processor s
 
 ## Avatar catalog
 
-`AvatarCatalog` (`osc/avatar_catalog.rs`) keeps the current avatar's parameters for setup help (the parameter picker and the warnings in a feature's settings). It runs for the life of the app, also while VibeCheck is off, and only reads from VRChat (mDNS lookup and HTTP); it never advertises or opens an OSC port.
+`AvatarCatalog` (`osc/avatar_catalog.rs`) keeps the current avatar's parameters for setup help (the parameter picker and the warnings in a feature's settings). It runs for the life of the app, also while Hedon is off, and only reads from VRChat (mDNS lookup and HTTP); it never advertises or opens an OSC port.
 
 - **Finding VRChat:** `discovery::find_vrchat` every 10 s while it isn't found. It's the one place that looks VRChat up: `AvatarQuery` and OSCQuery mode use `AvatarCatalog::vrchat()`. While a world loads, VRChat can be found but not answer, so it's found again every second or so; "found VRChat's OSCQuery server" is logged once until a lookup finds nothing.
 - **Noticing avatar changes:** `GET /avatar/change` every 3 s. On a change it reads `/avatar/parameters`, and again 1, 4 and 10 s later while the avatar loads. `refresh_avatar_catalog` reads it again at once. The avatar id is only compared, never shown or logged.
@@ -158,13 +158,13 @@ SPS treats its settings as not being contact, so they don't make the processor s
 
 ### SPS enable switch
 
-Newer SPS avatars send no haptics parameters until an app sets their enable switch to true: `OGB/Enabled` (SPS 3) or `OGB_ENABLED` (newer legacy SPS). It's false whenever the avatar loads. `osc/sps_switch.rs` runs in each listening session and, while some graph watches SPS parameters (`wants_sps`: a watch on the OSC module under `OGB/` or `VFH/`), sends `true` to each switch the current avatar has (from the avatar catalog): at once when that starts or the avatar changes, then every 5 s. It never sends false. The graph runner reports every graph's watches on a `watch` channel (`GraphControl::ReportWatches`). Sent like battery levels, from a socket on port 0 to `osc_remote()`. A toy feature using SPS shows a line naming the switch while VibeCheck keeps it on.
+Newer SPS avatars send no haptics parameters until an app sets their enable switch to true: `OGB/Enabled` (SPS 3) or `OGB_ENABLED` (newer legacy SPS). It's false whenever the avatar loads. `osc/sps_switch.rs` runs in each listening session and, while some graph watches SPS parameters (`wants_sps`: a watch on the OSC module under `OGB/` or `VFH/`), sends `true` to each switch the current avatar has (from the avatar catalog): at once when that starts or the avatar changes, then every 5 s. It never sends false. The graph runner reports every graph's watches on a `watch` channel (`GraphControl::ReportWatches`). Sent like battery levels, from a socket on port 0 to `osc_remote()`. A toy feature using SPS shows a line naming the switch while Hedon keeps it on.
 
 The fixtures in `src-tauri/src/osc/fixtures/` are real trees captured with `osc-tool avatar` (asset and avatar names replaced). Capture new ones the same way when VRChat or a penetration system changes its parameters.
 
 ## Connection and activity events
 
-Events for rules and apps built on VibeCheck to react to. VibeCheck itself only reacts to them as listed. While the diagnostics view is open, the core event handler logs each one under the `events` module (label: the source module, value: `connected`, `disconnected`, `started`, `stopped`, `failing: …` or `working again`), and the log shows them in italics.
+Events for rules and apps built on Hedon to react to. Hedon itself only reacts to them as listed. While the diagnostics view is open, the core event handler logs each one under the `events` module (label: the source module, value: `connected`, `disconnected`, `started`, `stopped`, `failing: …` or `working again`), and the log shows them in italics.
 
 - **VRChat** (`Connection` from `vrchat/connection`, value true or false). Plain OSC can't tell when VRChat goes away: it just stops sending. The avatar catalog already asks VRChat's OSCQuery server for `/avatar/change` every 3 s, so it also keeps whether VRChat is running (`AvatarCatalog::presence`, a `watch` channel). VRChat counts as gone after two failed requests in a row (the poll, then the lookup: about 6 to 9 s), so one slow answer doesn't count. Each session's `vrchat_presence` task (`runtime/presence.rs`) publishes "connected" when the session starts if VRChat is already running, then every change. Without OSCQuery (VRChat's OSC off, or mDNS not working) VRChat is never found, so it never "disconnects" either.
   - **When VRChat disconnects**, `core_event_handler` stops everything as on an avatar change: clears the OSC values from the signal plane (no OSC is arriving, so nothing races the clear), stops every device, resets the graphs, and disarms every risky output. Before, toys kept their last level after VRChat crashed or closed.
@@ -176,15 +176,15 @@ Events for rules and apps built on VibeCheck to react to. VibeCheck itself only 
 
 `OSCNetworking` (`osc/mod.rs`) has a `mode`:
 
-- **Manual:** VibeCheck listens on `bind` and sends to `remote` (127.0.0.1:9001 and :9000 by default), as before.
-- **OscQuery** (the default): VibeCheck listens on `0.0.0.0:<oscquery_port>` and advertises that port over OSCQuery, so VRChat sends to it alongside its usual 9001. Battery levels go to the port VRChat advertises (`HOST_INFO`), or 127.0.0.1:9000 until VRChat is found.
+- **Manual:** Hedon listens on `bind` and sends to `remote` (127.0.0.1:9001 and :9000 by default), as before.
+- **OscQuery** (the default): Hedon listens on `0.0.0.0:<oscquery_port>` and advertises that port over OSCQuery, so VRChat sends to it alongside its usual 9001. Battery levels go to the port VRChat advertises (`HOST_INFO`), or 127.0.0.1:9000 until VRChat is found.
 
-`listen_addr()` is what both the session's `OscInput` and the off-state listener bind, and `remote_addr()` (via `VibeCheckState::osc_remote`) is where `toy_refresh` sends battery levels.
+`listen_addr()` is what both the session's `OscInput` and the off-state listener bind, and `remote_addr()` (via `HedonState::osc_remote`) is where `toy_refresh` sends battery levels.
 
 Why OSCQuery mode works the way it does (tested against VRChat on Linux/Proton; details in VRCOSCQuery's `VRChatOSCQueryBugs.md`):
 
 - **Every interface:** VRChat ignores the OSC address in `HOST_INFO` and sends to the machine's LAN address on the advertised port, so a socket on 127.0.0.1 only would get nothing.
-- **A kept port:** VRChat ignores the mDNS goodbye and keeps sending to a port it has found, so the port is picked once (10000–10999, below the ephemeral ranges) and saved in `Config.json`, and it's held for the whole run: by `OscInput` while on, by the off-state listener while off. `settle()` (also run on every settings save) never changes a saved port, since VibeCheck may be holding it itself. Only at startup, `claim_saved_port()` checks it: if it's busy it waits up to 5 s (a previous VibeCheck still closing), and moves to a new port only if another app keeps it.
+- **A kept port:** VRChat ignores the mDNS goodbye and keeps sending to a port it has found, so the port is picked once (10000–10999, below the ephemeral ranges) and saved in `Config.json`, and it's held for the whole run: by `OscInput` while on, by the off-state listener while off. `settle()` (also run on every settings save) never changes a saved port, since Hedon may be holding it itself. Only at startup, `claim_saved_port()` checks it: if it's busy it waits up to 5 s (a previous Hedon still closing), and moves to a new port only if another app keeps it.
 - **9001 held too:** VRChat keeps sending to its default 127.0.0.1:9001 whatever it finds over OSCQuery. With nothing there those sends fail, which through Proton makes VRChat stop sending OSC for the session. So the OSCQuery task holds 9001 while it's free (bound, never read; the OS drops the data, VRChat doesn't notice), retrying every 10 s if another app has it.
 - **The fixed mdns-sd:** VRChat browses with ANY questions and only accepts the PTR in Answers with SRV/TXT/A in Additionals. VRCOSCQuery uses mdns-sd from the SutekhVRC fork, which answers those questions.
 
@@ -194,31 +194,31 @@ Older configs have no `mode`: `settle()` keeps them on Manual if `bind` or `remo
 
 ## OSC API
 
-`/avatar/parameters/vibecheck/api/...` messages go to `handle_api_message` (`osc_api/mod.rs`). They never reach toys. The router runs the handler with `block_in_place`, because it locks the global state and may save config, so API messages are handled in arrival order without stalling the async workers.
+`/avatar/parameters/hedon/api/...` messages go to `handle_api_message` (`osc_api/mod.rs`). They never reach toys. The router runs the handler with `block_in_place`, because it locks the global state and may save config, so API messages are handled in arrival order without stalling the async workers.
 
-`/avatar/parameters/vibecheck/api/state = true` (turn on) is not on this path: it's handled by the listener that runs while VibeCheck is **off** (`vc_disabled_osc_command_listen` in `osc/logic.rs`). The same parameter set to false while VibeCheck is on is handled here, and turns it off.
+`/avatar/parameters/hedon/api/state = true` (turn on) is not on this path: it's handled by the listener that runs while Hedon is **off** (`vc_disabled_osc_command_listen` in `osc/logic.rs`). The same parameter set to false while Hedon is on is handled here, and turns it off.
 
 ## Toy connection
 
 `ButtplugOutput` sends to devices through the `ButtplugClient` in the app state. Where that client connects is the **toy connection** (`util/toy_service.rs`, saved as `toy_connection` in `Config.json`):
 
-- **Local** (the default, and for older configs): VibeCheck's own Buttplug server, in-process, using this computer's Bluetooth and the Lovense USB dongle (`util/bluetooth.rs`).
+- **Local** (the default, and for older configs): Hedon's own Buttplug server, in-process, using this computer's Bluetooth and the Lovense USB dongle (`util/bluetooth.rs`).
 - **Intiface** `{ address }`: Intiface Central (desktop, or the phone app) over websocket, through `ButtplugRemoteClientConnector` and `buttplug_transport_websocket_tungstenite`. For computers without Bluetooth: toys pair with the phone.
 
 Everything after the client (scanning, outputs, battery, saved toys) is the same either way.
 
-A supervisor (`toy_service::run`, started by `VibeCheckState::init_ceh`) runs for the life of the app: connect, put the client in the state, run the client event handler, then wait.
+A supervisor (`toy_service::run`, started by `HedonState::init_ceh`) runs for the life of the app: connect, put the client in the state, run the client event handler, then wait.
 
 - **The connection drops** (Intiface closed, phone asleep, Wi-Fi): the client has already removed every device, so the client event handler stops and removes those toys as on any disconnect. The user gets one warning (`toys/toy_service_lost`), the status says why, and it retries every 5 s.
-- **The setting changes** (`set_toy_connection`, or Reset VibeCheck settings back to Local): the old client is disconnected (its toys leave the same way) and the new one connects. A change while still connecting stops that attempt at once.
+- **The setting changes** (`set_toy_connection`, or Reset Hedon settings back to Local): the old client is disconnected (its toys leave the same way) and the new one connects. A change while still connecting stops that attempt at once.
 - **Status** (`get_toy_connection`): `Connecting`, `Connected`, or `Failed(why)`, shown in Settings > Toys > Toy connection.
-- **Saved addresses:** an Intiface address the user chose (typed or picked: `set_toy_connection`) is remembered once it connects, not when VibeCheck starts or reconnects, so a forgotten address stays forgotten (`remember`, saved as `intiface_addresses` in `Config.json`, newest first, up to 8, with a name the user can give it). Settings offers them under the address field; `set_saved_intiface_addresses` saves renames and removals (`tidy_saved`). Switching back to Intiface reconnects to the newest one, and Reset VibeCheck settings keeps the list.
+- **Saved addresses:** an Intiface address the user chose (typed or picked: `set_toy_connection`) is remembered once it connects, not when Hedon starts or reconnects, so a forgotten address stays forgotten (`remember`, saved as `intiface_addresses` in `Config.json`, newest first, up to 8, with a name the user can give it). Settings offers them under the address field; `set_saved_intiface_addresses` saves renames and removals (`tidy_saved`). Switching back to Intiface reconnects to the newest one, and Reset Hedon settings keeps the list.
 
 An address without a scheme gets `ws://` (`ToyConnection::normalized`). The client speaks Buttplug message spec v4, so Intiface Central needs to be a version that does too.
 
 ## Session lifetime
 
-Turning VibeCheck on creates a `Session` (`toy_management_handler.rs`): a tokio runtime, a signal plane, an event plane and the graph runner. On it run the core event handler, the graph runner, `OscInput`, the router, and one task plus one emitter per toy. Everything in the session publishes on the same event plane: `OscInput` (avatar change), the presence task (VRChat connecting), the session itself (toys connecting), graph processors, and each toy's output (errors and activity). An app built on the library can add its own graphs (ticked by the same graph runner, under its own names) and output tasks to each session through a `SessionExtension` (`src/extensions.rs`): `start` runs once the OSC input is set up, `stop` before anything else when the session ends. Its `SessionContext` gives the session's planes, safety layer and runtime, `set_graph`/`set_output` (and their removal), `graphs()` for views, `osc_remote()` (where to send OSC to VRChat right now), and `notify(title, body)`, a desktop notification shown only while Settings > Desktop notifications is on. Turning off (or a reset) aborts the toy tasks and shuts the runtime down, which closes the OSC socket and frees the port for the "off" listener.
+Turning Hedon on creates a `Session` (`toy_management_handler.rs`): a tokio runtime, a signal plane, an event plane and the graph runner. On it run the core event handler, the graph runner, `OscInput`, the router, and one task plus one emitter per toy. Everything in the session publishes on the same event plane: `OscInput` (avatar change), the presence task (VRChat connecting), the session itself (toys connecting), graph processors, and each toy's output (errors and activity). An app built on the library can add its own graphs (ticked by the same graph runner, under its own names) and output tasks to each session through a `SessionExtension` (`src/extensions.rs`): `start` runs once the OSC input is set up, `stop` before anything else when the session ends. Its `SessionContext` gives the session's planes, safety layer and runtime, `set_graph`/`set_output` (and their removal), `graphs()` for views, `osc_remote()` (where to send OSC to VRChat right now), and `notify(title, body)`, a desktop notification shown only while Settings > Desktop notifications is on. Turning off (or a reset) aborts the toy tasks and shuts the runtime down, which closes the OSC socket and frees the port for the "off" listener.
 
 If the port can't be bound, `OscInput::bind` fails, the error is logged, and `TmSig::BindError` is sent.
 
@@ -247,7 +247,7 @@ Commands and signals are addressed with stable names rather than Buttplug device
 
 ## Feature type → Buttplug command
 
-VibeCheck uses Buttplug's version 12 release (message spec v4), where a device is a list of numbered **features**, each with **outputs** such as vibrate, rotate or position-with-duration. VibeCheck's toy configs predate that and number features the spec v3 way: scalars, rotators and linears each counted from 0. `LegacyLayout` (`vibecheck-core` `modules::buttplug`) rebuilds that numbering from the device's features, matching how Buttplug 9 listed devices, so saved configs keep matching their toys:
+Hedon uses Buttplug's version 12 release (message spec v4), where a device is a list of numbered **features**, each with **outputs** such as vibrate, rotate or position-with-duration. Hedon's toy configs predate that and number features the spec v3 way: scalars, rotators and linears each counted from 0. `LegacyLayout` (`hedon-core` `modules::buttplug`) rebuilds that numbering from the device's features, matching how Buttplug 9 listed devices, so saved configs keep matching their toys:
 
 - **scalars**: every vibrate, rotate, oscillate, constrict and position output, in feature order, except rotators that can turn both ways. Temperature, LED and spray outputs are skipped;
 - **rotators**: features whose rotate output can turn both ways;
@@ -271,7 +271,7 @@ Levels are sent as a percentage of the output's steps; Buttplug rounds up to the
 
 - `alter_toy` from the frontend reaches the toy management handler, which builds a fresh graph from the new config (input processors included) and hands it to the runner, and sends the new config down the toy task's **control channel**, which updates the toy's output (Flip Input) and emitter.
 - If the Update Rate changed, the toy task sends `ToyEmitterThreadSignal::UpdateRate` to the emitter.
-- When a toy is removed (it disconnected), its graph is removed from the runner and its task is aborted. The emitter exits when its channel closes (or on `StopExecution`, if the task ends on its own). Turning VibeCheck off does the same for every toy.
+- When a toy is removed (it disconnected), its graph is removed from the runner and its task is aborted. The emitter exits when its channel closes (or on `StopExecution`, if the task ends on its own). Turning Hedon off does the same for every toy.
 
 ## Errors
 
@@ -285,7 +285,7 @@ Levels are sent as a percentage of the output's steps; Buttplug rounds up to the
 
 ## Testing this path
 
-[`osc-tool`](../../src-tauri/crates/osc-tool/README.md) sends OSC to VibeCheck as if VRChat sent it, so the whole path can be exercised without VRChat. VibeCheck can stay open while sending.
+[`osc-tool`](../../src-tauri/crates/osc-tool/README.md) sends OSC to Hedon as if VRChat sent it, so the whole path can be exercised without VRChat. Hedon can stay open while sending.
 
 | To check | Run (from `src-tauri/`) | Expect |
 |---|---|---|
@@ -295,20 +295,20 @@ Levels are sent as a percentage of the output's steps; Buttplug rounds up to the
 | Rate mode | `cargo run -p osc-tool -- sweep Boop 0 1 --seconds 0.3 --back` | A burst that winds down after the stroke |
 | Rate doesn't stick | Rate mode, then `send Boop 0.6` once and wait | A burst that winds down to Idle Speed on its own |
 | Constant mode | `send Boop true`, then `send Boop false` | Constant Level, then Idle Speed (off if Idle Speed is 0) |
-| Saved modes after a restart | Set a parameter to Constant, restart VibeCheck, then `send Boop true` without touching any setting | Constant Level straight away |
+| Saved modes after a restart | Set a parameter to Constant, restart Hedon, then `send Boop true` without touching any setting | Constant Level straight away |
 | One slot per motor | Map one parameter to two motors on one toy, then `sweep` it | Both motors follow the ramp |
 | Avatar change stops toys | `send Boop 0.5`, then `cargo run -p osc-tool -- send /avatar/change s:avtr_test` | The toy stops, and changing a setting afterwards doesn't start it again |
-| OSC API anatomy toggle | `cargo run -p osc-tool -- send vibecheck/api/anatomy/Vagina/enabled false` | Toys tagged Vagina are disabled (and the UI shows it) |
+| OSC API anatomy toggle | `cargo run -p osc-tool -- send hedon/api/anatomy/Vagina/enabled false` | Toys tagged Vagina are disabled (and the UI shows it) |
 | Master intensity | `send Boop 1.0`, then set Settings > Toys > Master intensity to 50% | The motor drops to half straight away; with Flip Input on, it also gets weaker, not stronger |
 | Panic stop | `sweep Boop 0 1 --seconds 5`, press **Stop all toys** (or Ctrl+Alt+P) mid-sweep | The toy stops at once and stays stopped while the sweep finishes; the sidebar shows "All toys stopped" |
-| Panic from VRChat | `send vibecheck/api/panic true` | Same as the button; `send vibecheck/api/panic false` does **not** resume |
+| Panic from VRChat | `send hedon/api/panic true` | Same as the button; `send hedon/api/panic false` does **not** resume |
 | Resume | Press **Resume**, then `send Boop 0.4` | Nothing happens until the new value arrives, then the toy runs at 0.4 |
 | Config changes apply at once | `send Boop 0.8`, then lower the top of Range in the app | The motor drops to the new maximum straight away |
 | Activity events | Diagnostics open, Log tab: `send Boop 0.5`, then `send Boop 0` (Idle Speed 0) | `toy:… started` at once, `toy:… stopped` about a second after the 0 |
 | Toy connection events | Diagnostics open, turn a toy off and on | `toy:… disconnected`, then `toy:… connected` |
 | VRChat leaving stops toys | In VRChat, make a toy run, then close VRChat (or kill it) | Within about 10 s: `vrchat disconnected` in the log and the toy stops. Starting VRChat again logs `vrchat connected` |
 
-If the toy doesn't react, `osc-tool listen` (with VibeCheck closed) shows whether VRChat or the tool is reaching the port at all.
+If the toy doesn't react, `osc-tool listen` (with Hedon closed) shows whether VRChat or the tool is reaching the port at all.
 
 ## Values
 
@@ -320,8 +320,8 @@ OSC floats arrive as `f32`. The graph's `OscRounding` node rounds them to hundre
 
 **Master intensity** (Settings > Toys) scales every toy's level, keeping the full range: at 60%, full power becomes 60% and half power becomes 30%. It's saved as `master_intensity` in the app config (default 1.0; config files from before it existed load as 1.0).
 
-- `VibeCheckState` holds one `SafetyLayer`, created with the saved intensity. Each session's graph runner and the Test button use clones of it, which share their caps.
-- `set_vibecheck_config` saves the new intensity and calls `set_intensity` on that layer, so it applies straight away, including to toys already running.
+- `HedonState` holds one `SafetyLayer`, created with the saved intensity. Each session's graph runner and the Test button use clones of it, which share their caps.
+- `set_hedon_config` saves the new intensity and calls `set_intensity` on that layer, so it applies straight away, including to toys already running.
 
 **Flip Input** is applied last, by each toy's `ButtplugOutput` (`ActuatorSpec.flip`, set from the feature by `toy_actuators` in `toy_output.rs`). Everything before it, the graph and the safety layer, works in intensities where 0 is always off. That's what makes the master intensity correct for toys whose motors run backwards: capping before the flip limits their power, where capping after it would do the opposite. When a toy's config changes, the toy task sends the new mapping to its emitter (`ToyEmitterThreadSignal::UpdateActuators`).
 
@@ -335,7 +335,7 @@ Three ways in, all ending in `trigger_panic` (`vcore/panic.rs`):
 |---|---|
 | **Stop all toys** button, at the top of the sidebar | `panic_stop` command (`frontend_native.rs`) |
 | Global hotkey **Ctrl+Alt+P** (`PANIC_HOTKEY`) | `register_panic_hotkey` (`main.rs`) |
-| Avatar parameter `vibecheck/api/panic` set to true | `osc_api/mod.rs` (only while VibeCheck is on, like the rest of the OSC API) |
+| Avatar parameter `hedon/api/panic` set to true | `osc_api/mod.rs` (only while Hedon is on, like the rest of the OSC API) |
 
 `trigger_panic`:
 
@@ -349,9 +349,9 @@ One command can still be in flight: one the emitter had already checked and was 
 
 **Resume** (`panic_resume` → `resume_from_panic`) is only possible from the app, on purpose: neither the hotkey nor the OSC parameter can resume. After resuming, nothing is replayed: values that arrived during the panic count as already seen by each graph sink, so each motor waits for its next change. On load, the frontend asks `get_panic_state`, in case a panic happened before the window opened.
 
-The hotkey is registered after the app is built, through `AppHandle::plugin`. If global shortcuts aren't available (e.g. under some Wayland setups) or the combo is taken, VibeCheck logs a warning and runs without the hotkey; the button and OSC parameter still work. Registering it in the plugin builder instead would make a failure stop the app from starting.
+The hotkey is registered after the app is built, through `AppHandle::plugin`. If global shortcuts aren't available (e.g. under some Wayland setups) or the combo is taken, Hedon logs a warning and runs without the hotkey; the button and OSC parameter still work. Registering it in the plugin builder instead would make a failure stop the app from starting.
 
-Outputs marked risky (none in VibeCheck itself; apps built on it can add them) are also disarmed by `core_event_handler` when they start failing (`OutputError`), when they disconnect, and all at once when VRChat disconnects (see [Connection and activity events](#connection-and-activity-events)), so they must be re-armed on purpose once they're back.
+Outputs marked risky (none in Hedon itself; apps built on it can add them) are also disarmed by `core_event_handler` when they start failing (`OutputError`), when they disconnect, and all at once when VRChat disconnects (see [Connection and activity events](#connection-and-activity-events)), so they must be re-armed on purpose once they're back.
 
 ### Other safety caps
 

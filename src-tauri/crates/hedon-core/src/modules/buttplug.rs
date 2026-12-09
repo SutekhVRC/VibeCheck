@@ -8,7 +8,7 @@
 //! as numbered *features*, each with one or more *outputs* (vibrate, rotate,
 //! position with duration, ...). An [`Actuator`] names a feature and what to
 //! send it. [`LegacyLayout`] rebuilds the older view, where scalar, rotate
-//! and linear actuators were numbered separately, which is how VibeCheck's
+//! and linear actuators were numbered separately, which is how Hedon's
 //! saved toy configs number their features.
 //!
 //! Commands arrive as intensities (0 = off). Actuators marked `flip` (Flip
@@ -142,7 +142,7 @@ pub enum Actuator {
     },
 }
 
-/// Outputs VibeCheck drives with a level, in the order they're numbered
+/// Outputs Hedon drives with a level, in the order they're numbered
 /// within a feature. Temperature, LED and spray outputs aren't used.
 const LEVEL_OUTPUTS: [OutputType; 5] = [
     OutputType::Vibrate,
@@ -153,7 +153,7 @@ const LEVEL_OUTPUTS: [OutputType; 5] = [
 ];
 
 /// A device's actuators as Buttplug's message spec v3 numbered them: scalar,
-/// rotate and linear actuators each counted from 0. VibeCheck's toy configs
+/// rotate and linear actuators each counted from 0. Hedon's toy configs
 /// number their features this way, so keeping the layout keeps saved
 /// configs matching their toys.
 ///

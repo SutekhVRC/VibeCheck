@@ -23,7 +23,7 @@ export default defineTheme({
     warning: "#e0bd85",
   },
   logo: {
-    // The logo in its own colours (as in vibecheck.ts), with the black
+    // The logo in its own colours (as in hedon.ts), with the black
     // outlines made light so they show on the dark background; no glow
     stops: [
       { brightness: 0, color: "#f4f4f5" },

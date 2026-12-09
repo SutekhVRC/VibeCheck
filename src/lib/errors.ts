@@ -1,5 +1,5 @@
 /**
- * Errors from backend commands. VibeCheck's own commands fail with
+ * Errors from backend commands. Hedon's own commands fail with
  * `{ code, message }` (see src-tauri/src/vcore/errors.rs): `message` is
  * written for the user, `code` names the problem for cases the frontend
  * handles itself. Tauri plugins and the browser fail with strings or Errors.

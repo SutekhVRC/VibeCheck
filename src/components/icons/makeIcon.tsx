@@ -1,8 +1,8 @@
 import { forwardRef, type SVGProps } from "react";
 
 /*
- * VibeCheck's own icons: 24 x 24 outlines in the text colour, with one
- * accent in the theme's colour. Drawn for what each thing is in VibeCheck
+ * Hedon's own icons: 24 x 24 outlines in the text colour, with one
+ * accent in the theme's colour. Drawn for what each thing is in Hedon
  * Keep new ones in the same style.
  * Used like a lucide icon: <ToysIcon className="h-4 w-4" />.
  */
