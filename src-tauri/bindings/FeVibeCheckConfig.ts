@@ -21,4 +21,12 @@ auto_enable_on_scan: boolean,
 /**
  * The sidebar is collapsed to icons.
  */
-sidebar_collapsed: boolean, };
+sidebar_collapsed: boolean, 
+/**
+ * How solid the panels are, 0.4 to 1.0 (1.0 solid).
+ */
+panel_opacity: number, 
+/**
+ * How strongly the theme's background art shows, 0.0 (off) to 1.0.
+ */
+background_art: number, };

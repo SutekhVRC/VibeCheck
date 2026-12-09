@@ -32,6 +32,10 @@ pub struct FeVibeCheckConfig {
     pub auto_enable_on_scan: bool,
     /// The sidebar is collapsed to icons.
     pub sidebar_collapsed: bool,
+    /// How solid the panels are, 0.4 to 1.0 (1.0 solid).
+    pub panel_opacity: f64,
+    /// How strongly the theme's background art shows, 0.0 (off) to 1.0.
+    pub background_art: f64,
 }
 
 #[derive(Deserialize, Serialize, Debug, Clone, TS)]

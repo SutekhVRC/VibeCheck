@@ -55,6 +55,25 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+/** Most the background art shows (shapes' alpha at full strength) */
+const ART_MAX = 0.5;
+
+/**
+ * Writes the See-through and Background art settings onto <html> as
+ * --panel-opacity (1 solid), --art (0 to ART_MAX) and data-glass / data-art,
+ * which index.css reads. Settings > Appearance also calls it while a slider
+ * is dragged, so the change shows before it's saved.
+ */
+export function applySurfaces(panelOpacity: number, backgroundArt: number) {
+  const root = document.documentElement;
+  const opacity = Math.min(1, Math.max(0.4, panelOpacity));
+  const art = Math.min(1, Math.max(0, backgroundArt));
+  root.style.setProperty("--panel-opacity", String(opacity));
+  root.style.setProperty("--art", String(art * ART_MAX));
+  root.toggleAttribute("data-glass", opacity < 1);
+  root.toggleAttribute("data-art", art > 0);
+}
+
 /*
  * The theme is saved in Config.json (`theme`), so it survives updates. A
  * theme id that doesn't exist shows the default theme (getTheme).
@@ -65,6 +84,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   // Layout effect: applied before the first paint, so no flash of no colours
   useLayoutEffect(() => applyTheme(theme), [theme]);
+  const panelOpacity = config?.panel_opacity ?? 1;
+  const backgroundArt = config?.background_art ?? 0;
+  useLayoutEffect(
+    () => applySurfaces(panelOpacity, backgroundArt),
+    [panelOpacity, backgroundArt],
+  );
 
   function setThemeId(id: string) {
     saveConfig({ theme: getTheme(id).id });

@@ -84,7 +84,7 @@ export default function Sidebar({
   return (
     <nav
       aria-label="VibeCheck"
-      className="flex min-h-0 min-w-0 flex-col rounded-tl-[9px] border-r border-theme-border/70 bg-theme-background"
+      className="theme-panel-layer flex min-h-0 min-w-0 flex-col rounded-tl-[9px] border-r border-theme-border/70"
     >
       {collapsed ? (
         // The logo tile doubles as the expand button

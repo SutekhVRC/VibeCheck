@@ -36,6 +36,29 @@ const HEART_LOCK = `<path d='M-4.6-2.5V-7A4.6 4.6 0 0 1 4.6-7v4.5H2.3V-7A2.3 2.3
 /** Pitchfork: three pointed prongs on a crossbar, and a handle */
 const PITCHFORK = `<path d='M-7-5v-7l1.5-3 1.5 3v7z'/><path d='M-1.5-5v-8l1.5-3 1.5 3v8z'/><path d='M4-5v-7l1.5-3 1.5 3v7z'/><path d='M-7-6h14v2.2h-14z'/><path d='M-1-4h2v16h-2z'/>`;
 
+/** Bat with spread wings, scalloped along their lower edge */
+const BAT = `<path d='M0-2.5C.8-4 1.6-4.2 2.2-6.5L3-3.6C5.5-5.2 8.5-6 12.5-4.2 10.8-2.5 10.6-.2 11.4 2.2 9.6 1 7.4 1.2 6.2 3.2 5.2 1.6 3.4 1.4 2.2 3L0 6-2.2 3C-3.4 1.4-5.2 1.6-6.2 3.2-7.4 1.2-9.6 1-11.4 2.2-10.6-.2-10.8-2.5-12.5-4.2-8.5-6-5.5-5.2-3-3.6L-2.2-6.5C-1.6-4.2-.8-4 0-2.5z'/>`;
+/** Rose: a spiral bloom in a cup of petals, on a thorned stem with a leaf */
+const ROSE = `<g fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'><path d='M0-5.5c1.6-.8 3 .4 2.4 1.9-.7 1.8-3.6 1.9-4.6.2-1.3-2.2.6-5 3.4-4.9 3.6.1 5.6 3.4 4.4 6.6'/><path d='M-7.5-6.5C-9-1-6.5 4 0 4.5 6.5 4 9-1 7.5-6.5'/><path d='M-7.5-6.5C-5-4.5-2.5-3.8 0-4'/><path d='M0 4.5V15'/></g><path d='M0 9.5C2.5 6.5 6.5 6.5 8 8 6 10.5 3 11 0 10.5z'/><path d='M0 12.5-2.6 11.2 0 13.6z'/><path d='M0 7-2.4 5.6 0 8z'/>`;
+/** Blood drop */
+const DROP = `<path d='M0-10C2.8-5.5 6-2 6 2.5A6 6 0 0 1-6 2.5C-6-2-2.8-5.5 0-10z'/>`;
+
+/** Bow: two hollow loops, a knot and two tails */
+const BOW = `<path fill-rule='evenodd' d='M-2-1C-6-7-12-7-12-1-12 4-6 4-2 1zM-4-.5C-7-4-10-4-10-1-10 2-7 2-4 .6z'/><path fill-rule='evenodd' d='M2-1C6-7 12-7 12-1 12 4 6 4 2 1zM4-.5C7-4 10-4 10-1 10 2 7 2 4 .6z'/><rect x='-2.2' y='-2.6' width='4.4' height='5' rx='1.4'/><path d='M-1.2 2-5.5 10.5-3.2 9.8-2 12 .2 3z'/><path d='M1.2 2 5.5 10.5 3.2 9.8 2 12-.2 3z'/>`;
+/** Broken heart: two halves apart along a jagged crack */
+const BROKEN_HEART = `<path d='M-.9-6-2.1-2 .3 1.5-1.9 5-.9 8.4C-5 5-11 1-11-4A5.5 5.5 0 0 1-.9-6z'/><path d='M.9-6A5.5 5.5 0 0 1 11-4C11 1 5 5 .9 8.4L-.1 5 2.1 1.5-.3-2z'/>`;
+/** Spiderweb: spokes and two rings of thread */
+const WEB = `<g fill='none' stroke='black' stroke-width='1.1'><path d='M-11 0H11M0-11V11M-7.8-7.8 7.8 7.8M-7.8 7.8 7.8-7.8'/><path d='M0-4.5 3.2-3.2 4.5 0 3.2 3.2 0 4.5-3.2 3.2-4.5 0-3.2-3.2z'/><path d='M0-9 6.4-6.4 9 0 6.4 6.4 0 9-6.4 6.4-9 0-6.4-6.4z'/></g>`;
+
+/** Half of a sigil (mirrored by `sigil`): curved barbs off a centre spine */
+const SIGIL_HALF_A = `<path d='M.5-3C4-5 7.5-9 8.5-14 6.8-8.5 4-4.5.7-1z'/><path d='M.5 3.5C5 4 8.5 8 9 13 7 9 3.8 6.6.6 5.5z'/><path d='M.8 0C4.5-1 8.5-.5 12 1.5 8-.2 4.5 .4.8 1.6z'/>`;
+const SIGIL_HALF_B = `<path d='M.8-2.5C5-4 9-7 11-12 8-8 4.5-5.5.8-.8z'/><path d='M.8 2C6 3 10 0 12-4 11 1 6 5.5.8 4z'/><path d='M.8 7C3 8 5 10 5.5 13 4 11 2.5 10 .8 9z'/>`;
+/** A cybersigil: a needle spine with the half mirrored on both sides */
+const sigil = (half: string, spine: string) =>
+  `<path d='${spine}'/>${half}<g transform='scale(-1 1)'>${half}</g>`;
+const SIGIL_A = sigil(SIGIL_HALF_A, "M0-15 1.1-4 .7 6 0 15-.7 6-1.1-4z");
+const SIGIL_B = sigil(SIGIL_HALF_B, "M0-9 1.2 0 0 15-1.2 0z");
+
 /** One placed copy of a shape: [shape, x, y, rotation in degrees, scale] */
 type Placement = [string, number, number, number, number];
 
@@ -173,6 +196,48 @@ export const patterns = {
     [STAR, 222, 104, 0, 0.3],
     [STAR, 132, 214, 0, 0.35],
   ]),
+
+  // Gothic: roses, bats and crescent moons, with drops of blood and stars
+  gothic: scatter(240, [
+    [ROSE, 44, 46, -14, 1.05],
+    [BAT, 170, 36, 8, 0.9],
+    [MOON, 120, 112, -20, 0.8],
+    [ROSE, 196, 160, 18, 0.9],
+    [BAT, 60, 178, -10, 0.75],
+    [DROP, 132, 206, 10, 0.55],
+    [DROP, 22, 112, -6, 0.45],
+    [STAR, 100, 34, 0, 0.35],
+    [STAR, 222, 96, 0, 0.3],
+    [STAR, 150, 160, 0, 0.3],
+  ]),
+
+  // Heartache: bows, broken hearts, spiderwebs and cybersigils, with tears
+  heartache: scatter(240, [
+    [BOW, 46, 40, -12, 0.95],
+    [BROKEN_HEART, 168, 52, 14, 0.9],
+    [WEB, 108, 128, 0, 1],
+    [SIGIL_A, 212, 132, 8, 0.9],
+    [BOW, 186, 206, 16, 0.75],
+    [BROKEN_HEART, 48, 186, -16, 0.75],
+    [SIGIL_B, 108, 46, -6, 0.8],
+    [DROP, 124, 214, 0, 0.45],
+    [DROP, 20, 110, 0, 0.4],
+    [STAR, 230, 28, 0, 0.3],
+  ]),
+
+  // Sigil: cybersigils of two kinds, at different sizes, with sparks
+  sigil: scatter(240, [
+    [SIGIL_A, 40, 52, -8, 1.15],
+    [SIGIL_B, 160, 40, 10, 1],
+    [SIGIL_B, 98, 130, -4, 0.8],
+    [SIGIL_A, 206, 150, 14, 0.95],
+    [SIGIL_A, 132, 212, 90, 0.7],
+    [SIGIL_B, 38, 196, -12, 0.85],
+    [STAR, 104, 64, 0, 0.35],
+    [STAR, 226, 92, 0, 0.3],
+    [STAR, 22, 126, 0, 0.3],
+    [STAR, 196, 226, 0, 0.35],
+  ]),
 } as const;
 
 export type PatternName = keyof typeof patterns;
@@ -190,6 +255,9 @@ const patternOpacity: Partial<Record<PatternName, number>> = {
   starfield: 0.09,
   hellfire: 0.08,
   latex: 0.08,
+  gothic: 0.085,
+  heartache: 0.085,
+  sigil: 0.085,
 };
 
 export function patternStrength(name: PatternName) {

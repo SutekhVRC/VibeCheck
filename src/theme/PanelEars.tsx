@@ -2,7 +2,7 @@ import { useTheme } from "./ThemeProvider";
 
 /*
  * Ears drawn as inline SVG on top of a panel, for decorations.ears = "kitten",
- * "fox" or "horns". Place inside an element with the `theme-ears` class, which gives
+ * "fox", "horns" or "thorns". Place inside an element with the `theme-ears` class, which gives
  * it its own stacking context so the ears sit above the panel's background
  * and border but below everything inside the panel.
  *
@@ -32,7 +32,7 @@ type EarShape = {
   innerStroke: string;
 };
 
-const shapes: Record<"kitten" | "fox" | "horns", EarShape> = {
+const shapes: Record<"kitten" | "fox" | "horns" | "thorns", EarShape> = {
   // Soft, curved sides
   kitten: {
     body: "M1 18 C4 10 9 3.5 12 1.2 Q13 0.5 14 1.2 C17 3.5 22 10 25 18 L25 22 L1 22 Z",
@@ -61,6 +61,19 @@ const shapes: Record<"kitten" | "fox" | "horns", EarShape> = {
     tipFill: "rgb(var(--theme-primary))",
     innerFill: "rgb(var(--theme-primary) / 0.32)",
     innerStroke: "rgb(var(--theme-secondary) / 0.55)",
+    mirror: true,
+  },
+  // Cybersigil thorns: a long thin blade curving outward, with a short barb
+  // off its inside, and a glowing edge down the blade
+  thorns: {
+    body: "M9 18 C9.5 11 7.5 5.5 2.5 0.6 C8.5 3.6 12.6 8.4 14.2 13 C15.2 9.6 17.4 7 21 5.4 C18.2 8.4 17 12.6 16.6 18 L16.6 22 L9 22 Z",
+    outline:
+      "M9 19.4 L9 18 C9.5 11 7.5 5.5 2.5 0.6 C8.5 3.6 12.6 8.4 14.2 13 C15.2 9.6 17.4 7 21 5.4 C18.2 8.4 17 12.6 16.6 18 L16.6 19.4",
+    inner: "M11.6 18 C11.6 12.6 9.8 8 6.2 3.8 C10 7.6 12.4 12 13.2 18",
+    tip: "M2.5 0.6 C4.6 1.7 6.4 2.9 8 4.3 L6.6 5.4 C5.4 3.7 4.1 2.1 2.5 0.6 Z",
+    tipFill: "rgb(var(--theme-primary))",
+    innerFill: "rgb(var(--theme-primary) / 0.35)",
+    innerStroke: "rgb(var(--theme-primary) / 0.8)",
     mirror: true,
   },
 };
@@ -118,10 +131,10 @@ function Ear({ shape, side }: { shape: EarShape; side: "left" | "right" }) {
   );
 }
 
-/** Renders the active theme's SVG ears, if it uses kitten, fox or horns */
+/** Renders the active theme's SVG ears, unless it has none or the CSS cat ears */
 export default function PanelEars() {
   const { ears } = useTheme().theme.decorations;
-  if (ears !== "kitten" && ears !== "fox" && ears !== "horns") return null;
+  if (ears === "none" || ears === "cat") return null;
   const shape = shapes[ears];
   return (
     <>
