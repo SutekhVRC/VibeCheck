@@ -4,6 +4,6 @@ use thiserror::Error;
 pub enum UtilError {
     #[error("Couldn't start the toy connection service (Buttplug).")]
     BPIOInit,
-    #[error("Couldn't find or create VibeCheck's config folder.")]
+    #[error("Couldn't find or create Hedon's config folder.")]
     ConfigDirFS,
 }

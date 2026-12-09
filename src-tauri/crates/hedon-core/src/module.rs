@@ -159,7 +159,7 @@ impl InputCtx {
 /// ```
 /// use async_trait::async_trait;
 /// use tokio::sync::mpsc;
-/// use vibecheck_core::{
+/// use hedon_core::{
 ///     EventKind, EventPlane, Input, InputCtx, ModuleInstanceId, PortId, PortSpec, Result,
 ///     Signal, SignalPlane, Value,
 /// };
@@ -288,7 +288,7 @@ fn short_type_name<T: ?Sized>() -> String {
 /// flip is also published as a `Threshold` event from its `crossed` port.
 ///
 /// ```
-/// use vibecheck_core::{
+/// use hedon_core::{
 ///     EventKind, EventOut, EventPlane, GraphBuilder, ModuleInstanceId, PortId, PortSpec,
 ///     Processor, SafetyLayer, Signal, SignalPlane, Value,
 /// };
@@ -444,7 +444,7 @@ pub fn process_one(processor: &mut dyn Processor, input: Signal, dt: f32) -> Opt
 /// ```
 /// use std::collections::BTreeMap;
 /// use async_trait::async_trait;
-/// use vibecheck_core::{
+/// use hedon_core::{
 ///     ClampedCmd, CommandSlots, Error, ModuleInstanceId, Output, PortId, PortSpec, Result,
 ///     SafetyCaps, SafetyLayer,
 /// };

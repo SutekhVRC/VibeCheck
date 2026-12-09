@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 
+use hedon_core::{
+    modules::buttplug::{ActuatorSpec, ButtplugOutput},
+    CommandSlots, Output, PortId, SafetyLayer, Signal, SignalPlane,
+};
 use log::{debug, error as logerr};
 use tokio::{
     sync::{mpsc::error::TryRecvError, mpsc::UnboundedReceiver},
     time::Instant,
-};
-use vibecheck_core::{
-    modules::buttplug::{ActuatorSpec, ButtplugOutput},
-    CommandSlots, Output, PortId, SafetyLayer, Signal, SignalPlane,
 };
 
 use crate::toy_handling::runtime::toy_management_handler::sleep_for_constant_rate;
@@ -53,7 +53,7 @@ impl EmitterThreadData {
 /// other graphs and the diagnostics view can see what the toy is doing.
 /// They're intensities after the safety layer, as commanded (before Flip
 /// Input, which the output applies). A panic stop shows as 0, and so does
-/// a toy that stopped (disconnected, or VibeCheck turned off), so anything
+/// a toy that stopped (disconnected, or Hedon turned off), so anything
 /// following it doesn't keep its last level.
 pub struct SentLevels {
     signals: SignalPlane,
@@ -159,10 +159,7 @@ mod tests {
     #[test]
     fn sent_levels_show_on_the_plane_and_drop_to_zero_on_panic_and_stop() {
         let signals = SignalPlane::new();
-        let motor = PortId::new(
-            vibecheck_core::ModuleInstanceId::new("toy:lush:0"),
-            "Vibrate_0",
-        );
+        let motor = PortId::new(hedon_core::ModuleInstanceId::new("toy:lush:0"), "Vibrate_0");
         let mut sent = SentLevels::new(signals.clone());
 
         sent.sent(&motor, 0.4);

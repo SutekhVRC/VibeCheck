@@ -1,11 +1,11 @@
 import { Flame } from "lucide-react";
 import { defineTheme } from "../defineTheme";
 
-// The default theme, built from the VibeCheck logo: its coral lips and royal
+// The default theme, built from the Hedon logo: its coral lips and royal
 // purple on velvety near-black wine, with sultry glows and faint kiss marks.
 export default defineTheme({
-  id: "vibecheck",
-  name: "VibeCheck",
+  id: "hedon",
+  name: "Hedon",
   colors: {
     background: "#140a12",
     surface: "#1f0f1c",

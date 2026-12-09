@@ -99,7 +99,7 @@ export const patterns = {
   stars: pair(STAR),
   grid: GRID,
 
-  // VibeCheck: kiss marks with a few small hearts
+  // Hedon: kiss marks with a few small hearts
   kisses: scatter(240, [
     [LIPS, 40, 46, -14, 1],
     [LIPS, 172, 32, 10, 0.8],

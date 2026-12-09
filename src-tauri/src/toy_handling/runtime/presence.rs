@@ -15,8 +15,8 @@
  * The core event handler reacts to VRChat disconnecting (see osc_routing.rs).
  */
 
+use hedon_core::{EventKind, EventPlane, ModuleInstanceId, PortId, Value};
 use tokio::sync::watch;
-use vibecheck_core::{EventKind, EventPlane, ModuleInstanceId, PortId, Value};
 
 /// The module VRChat's connection events come from.
 pub const VRCHAT_MODULE: &str = "vrchat";
@@ -59,7 +59,7 @@ mod tests {
         let (events, mut received) = EventPlane::new();
         let task = tokio::spawn(vrchat_presence(rx, events));
 
-        let next = |e: vibecheck_core::Event| (e.source.to_string(), e.kind, e.value);
+        let next = |e: hedon_core::Event| (e.source.to_string(), e.kind, e.value);
         let expected = |connected| {
             (
                 "vrchat/connection".to_owned(),

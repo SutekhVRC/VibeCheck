@@ -11,11 +11,11 @@ use crate::{
         build_path_dir, build_path_file, file_exists, get_config_dir, path_exists,
         set_aside_bad_file,
     },
-    vcore::errors::backend::VibeCheckConfigError,
+    vcore::errors::backend::HedonConfigError,
 };
 
 #[derive(Deserialize, Serialize, Debug, Clone)]
-pub struct VibeCheckConfig {
+pub struct HedonConfig {
     // Change networking to an enum between OSCQuery and setting bind and remote.
     pub networking: OSCNetworking,
     pub scan_on_disconnect: bool,
@@ -37,7 +37,7 @@ pub struct VibeCheckConfig {
     /// shows the default theme. Missing in older config files.
     #[serde(default = "default_theme")]
     pub theme: String,
-    /// Pressing the scan button turns VibeCheck on first
+    /// Pressing the scan button turns Hedon on first
     #[serde(default)]
     pub auto_enable_on_scan: bool,
     /// The sidebar is collapsed to icons
@@ -51,20 +51,20 @@ pub struct VibeCheckConfig {
     /// in older config files.
     #[serde(default)]
     pub background_art: f64,
-    /// Where toys are reached: VibeCheck's own Bluetooth, or Intiface
+    /// Where toys are reached: Hedon's own Bluetooth, or Intiface
     /// Central (util/toy_service.rs). Local in older config files.
     #[serde(default)]
     pub toy_connection: ToyConnection,
     /// Intiface addresses that connected before, newest first, with the
     /// names the user gave them (util/toy_service.rs `remember`). Kept by
-    /// Reset VibeCheck settings. Empty in older config files.
+    /// Reset Hedon settings. Empty in older config files.
     #[serde(default)]
     pub intiface_addresses: Vec<SavedAddress>,
 }
 
 /// The frontend's DEFAULT_THEME_ID
 fn default_theme() -> String {
-    "vibecheck".to_owned()
+    "hedon".to_owned()
 }
 
 fn full_intensity() -> f64 {
@@ -86,7 +86,7 @@ fn default_scan_length() -> u32 {
     DEFAULT_SCAN_LENGTH
 }
 
-impl Default for VibeCheckConfig {
+impl Default for HedonConfig {
     fn default() -> Self {
         Self {
             networking: OSCNetworking::default(),
@@ -108,27 +108,27 @@ impl Default for VibeCheckConfig {
     }
 }
 
-/// Writes the default config. A failure is only logged: VibeCheck runs on
+/// Writes the default config. A failure is only logged: Hedon runs on
 /// the defaults anyway, and saving settings later reports its own error.
 fn write_default_config(path: &str) {
-    let json = serde_json::to_string(&VibeCheckConfig::default())
+    let json = serde_json::to_string(&HedonConfig::default())
         .expect("the default config always serializes");
     if let Err(e) = fs::write(path, json) {
         logerr!("Couldn't write the default config to {}: {}", path, e);
     }
 }
 
-/// Loads VibeCheck's settings, creating its folders and a default config the
+/// Loads Hedon's settings, creating its folders and a default config the
 /// first time. Problems with the file itself are reported through
-/// `reporter`, and VibeCheck runs on the defaults; only a missing config
+/// `reporter`, and Hedon runs on the defaults; only a missing config
 /// folder is an error.
 pub fn config_load(
     app_handle: &AppHandle,
     reporter: &ErrorReporter,
-) -> Result<VibeCheckConfig, VibeCheckConfigError> {
+) -> Result<HedonConfig, HedonConfigError> {
     let vc_root_dir = match get_config_dir(app_handle) {
         Ok(d) => d,
-        Err(_) => return Err(VibeCheckConfigError::ConfigDirFail),
+        Err(_) => return Err(HedonConfigError::ConfigDirFail),
     };
 
     let vc_config_file = build_path_file(&[&vc_root_dir, "Config.json"]);
@@ -139,42 +139,42 @@ pub fn config_load(
 
     if !path_exists(&vc_root_dir) {
         if let Err(e) = fs::create_dir_all(&vc_root_dir) {
-            logerr!("Cannot create VibeCheck root directory: {}", e);
-            return Err(VibeCheckConfigError::ConfigDirFail);
+            logerr!("Cannot create Hedon root directory: {}", e);
+            return Err(HedonConfigError::ConfigDirFail);
         }
-        info!("Created VibeCheck root directory.");
+        info!("Created Hedon root directory.");
     } else {
-        info!("VibeCheck root directory exists.");
+        info!("Hedon root directory exists.");
     }
 
     info!("Attempting creation of : {}", vc_toy_config_dir);
     if !path_exists(&vc_toy_config_dir) {
         if let Err(e) = fs::create_dir(&vc_toy_config_dir) {
-            logerr!("Cannot create VibeCheck toy directory: {}", e);
-            return Err(VibeCheckConfigError::ConfigDirFail);
+            logerr!("Cannot create Hedon toy directory: {}", e);
+            return Err(HedonConfigError::ConfigDirFail);
         }
-        info!("Created VibeCheck toy config directory.");
+        info!("Created Hedon toy config directory.");
     } else {
-        info!("VibeCheck toy config directory.");
+        info!("Hedon toy config directory.");
     }
 
     if !file_exists(&vc_config_file) {
         write_default_config(&vc_config_file);
-        info!("Created VibeCheck config.");
+        info!("Created Hedon config.");
     } else {
-        info!("VibeCheck config exists.");
+        info!("Hedon config exists.");
     }
 
     Ok(load_config_file(Path::new(&vc_config_file), reporter))
 }
 
-/// Reads the config at `path`. If it can't be used, VibeCheck runs on the
+/// Reads the config at `path`. If it can't be used, Hedon runs on the
 /// defaults and says so:
 /// - a file that isn't valid settings is renamed to `Config.json.bad` and
 ///   replaced with the defaults, so the user can still look at it;
 /// - a file that can't be read is left alone (it may be a passing problem,
 ///   like permissions), but the next settings change will overwrite it.
-fn load_config_file(path: &Path, reporter: &ErrorReporter) -> VibeCheckConfig {
+fn load_config_file(path: &Path, reporter: &ErrorReporter) -> HedonConfig {
     let contents = match fs::read_to_string(path) {
         Ok(contents) => contents,
         Err(e) => {
@@ -182,15 +182,15 @@ fn load_config_file(path: &Path, reporter: &ErrorReporter) -> VibeCheckConfig {
                 "config",
                 "config_unreadable",
                 format!(
-                    "Couldn't open your settings ({e}), so VibeCheck is using its defaults. Changing a setting will replace the file at {}.",
+                    "Couldn't open your settings ({e}), so Hedon is using its defaults. Changing a setting will replace the file at {}.",
                     path.display()
                 ),
             );
-            return VibeCheckConfig::default();
+            return HedonConfig::default();
         }
     };
 
-    match serde_json::from_str::<VibeCheckConfig>(&contents) {
+    match serde_json::from_str::<HedonConfig>(&contents) {
         Ok(config) => {
             info!("Config Loaded Successfully!");
             config
@@ -208,9 +208,9 @@ fn load_config_file(path: &Path, reporter: &ErrorReporter) -> VibeCheckConfig {
             reporter.warning(
                 "config",
                 "config_corrupt",
-                format!("Your settings file couldn't be read, so VibeCheck went back to its default settings.{kept}"),
+                format!("Your settings file couldn't be read, so Hedon went back to its default settings.{kept}"),
             );
-            VibeCheckConfig::default()
+            HedonConfig::default()
         }
     }
 }
@@ -221,7 +221,7 @@ mod tests {
 
     fn temp_config(name: &str, contents: &str) -> std::path::PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("vibecheck-config-{}-{}", name, std::process::id()));
+            std::env::temp_dir().join(format!("hedon-config-{}-{}", name, std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("Config.json");
@@ -235,13 +235,13 @@ mod tests {
         let (reporter, mut notices) = ErrorReporter::channel();
 
         let config = load_config_file(&path, &reporter);
-        assert_eq!(config.theme, VibeCheckConfig::default().theme);
+        assert_eq!(config.theme, HedonConfig::default().theme);
 
         let bad = path.with_file_name("Config.json.bad");
         assert_eq!(fs::read_to_string(&bad).unwrap(), "{ not json");
-        let rewritten: VibeCheckConfig =
+        let rewritten: HedonConfig =
             serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
-        assert_eq!(rewritten.theme, VibeCheckConfig::default().theme);
+        assert_eq!(rewritten.theme, HedonConfig::default().theme);
 
         let notice = notices.try_recv().unwrap();
         assert_eq!(notice.code, "config_corrupt");
@@ -252,7 +252,7 @@ mod tests {
 
     #[test]
     fn a_good_config_loads_without_a_notice() {
-        let mut saved = VibeCheckConfig::default();
+        let mut saved = HedonConfig::default();
         saved.theme = "other".to_owned();
         let path = temp_config("good", &serde_json::to_string(&saved).unwrap());
         let (reporter, mut notices) = ErrorReporter::channel();
@@ -264,7 +264,7 @@ mod tests {
     }
 
     fn config_json_with(key: Option<(&str, f64)>) -> String {
-        let mut value = serde_json::to_value(VibeCheckConfig::default()).unwrap();
+        let mut value = serde_json::to_value(HedonConfig::default()).unwrap();
         let map = value.as_object_mut().unwrap();
         map.remove("master_intensity");
         if let Some((name, level)) = key {
@@ -276,7 +276,7 @@ mod tests {
     #[test]
     fn master_intensity_loads_from_new_old_and_missing_keys() {
         let load = |json: String| -> f64 {
-            serde_json::from_str::<VibeCheckConfig>(&json)
+            serde_json::from_str::<HedonConfig>(&json)
                 .unwrap()
                 .master_intensity
         };
@@ -287,7 +287,7 @@ mod tests {
 
     #[test]
     fn frontend_preferences_default_when_missing() {
-        let mut value = serde_json::to_value(VibeCheckConfig::default()).unwrap();
+        let mut value = serde_json::to_value(HedonConfig::default()).unwrap();
         let map = value.as_object_mut().unwrap();
         for key in [
             "theme",
@@ -298,8 +298,8 @@ mod tests {
         ] {
             map.remove(key);
         }
-        let config: VibeCheckConfig = serde_json::from_value(value).unwrap();
-        assert_eq!(config.theme, "vibecheck");
+        let config: HedonConfig = serde_json::from_value(value).unwrap();
+        assert_eq!(config.theme, "hedon");
         assert!(!config.auto_enable_on_scan);
         assert!(!config.sidebar_collapsed);
         assert_eq!(config.panel_opacity, 1.0);
@@ -308,9 +308,9 @@ mod tests {
 
     #[test]
     fn scan_length_defaults_to_30_seconds_when_missing() {
-        let mut value = serde_json::to_value(VibeCheckConfig::default()).unwrap();
+        let mut value = serde_json::to_value(HedonConfig::default()).unwrap();
         value.as_object_mut().unwrap().remove("scan_length");
-        let config: VibeCheckConfig = serde_json::from_value(value).unwrap();
+        let config: HedonConfig = serde_json::from_value(value).unwrap();
         assert_eq!(config.scan_length, 30);
     }
 }

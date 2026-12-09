@@ -2,11 +2,11 @@ import { errorCode, errorText } from "@/lib/errors";
 import { trackSave } from "@/lib/saveStatus";
 import type { FeConfigEvent } from "@bindings/FeConfigEvent";
 import type { FeCoreEvent } from "@bindings/FeCoreEvent";
+import type { FeHedonConfig } from "@bindings/FeHedonConfig";
 import type { FeOscData } from "@bindings/FeOscData";
 import type { FeOscQueryStatus } from "@bindings/FeOscQueryStatus";
 import type { FeSafetyEvent } from "@bindings/FeSafetyEvent";
 import { FeStateEvent } from "@bindings/FeStateEvent";
-import type { FeVibeCheckConfig } from "@bindings/FeVibeCheckConfig";
 import type { FrontendError } from "@bindings/FrontendError";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -21,7 +21,7 @@ import { assertExhaustive } from "../utils";
  */
 const REBIND_RETRIES_MS = [250, 500, 1000];
 
-/** How long to wait for automatic mode to start advertising VibeCheck */
+/** How long to wait for automatic mode to start advertising Hedon */
 const ADVERTISE_WAIT_MS = 5000;
 const ADVERTISE_POLL_MS = 200;
 
@@ -36,13 +36,13 @@ type CoreEventContextProps = {
   /** The connection settings are being changed (changeConnection) */
   isReconnecting: boolean;
   /**
-   * Changes the connection settings with `save`. If VibeCheck is on, it's
+   * Changes the connection settings with `save`. If Hedon is on, it's
    * reconnected with the new settings. Throws if `save` fails; returns
-   * whether VibeCheck is on afterwards.
+   * whether Hedon is on afterwards.
    */
   changeConnection: (save: () => Promise<void>) => Promise<boolean>;
   toggleScan: () => Promise<void>;
-  config: FeVibeCheckConfig | undefined;
+  config: FeHedonConfig | undefined;
   /** False until the first attempt to load the config has finished */
   configLoaded: boolean;
   refreshConfig: () => Promise<void>;
@@ -50,7 +50,7 @@ type CoreEventContextProps = {
    * Changes some config settings and saves them to Config.json. The change
    * shows straight away and is undone if saving fails.
    */
-  saveConfig: (changes: Partial<FeVibeCheckConfig>) => Promise<void>;
+  saveConfig: (changes: Partial<FeHedonConfig>) => Promise<void>;
   /** Turn the app on automatically when the scan button is pressed */
   autoEnableOnScan: boolean;
   setAutoEnableOnScan: (value: boolean) => void;
@@ -58,7 +58,7 @@ type CoreEventContextProps = {
   isPanicked: boolean;
   panicStop: () => Promise<void>;
   resumeFromPanic: () => Promise<void>;
-  /** Whether VRChat's OSC data reaches VibeCheck */
+  /** Whether VRChat's OSC data reaches Hedon */
   oscData: FeOscData;
 };
 
@@ -93,7 +93,7 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
   const [isEnabled, setIsEnabled] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
   const [isReconnecting, setIsReconnecting] = useState(false);
-  // The connection change under way, and whether VibeCheck should be on once
+  // The connection change under way, and whether Hedon should be on once
   // it's done. Refs, so event listeners see the current ones.
   const reconnecting = useRef<Promise<boolean> | null>(null);
   const wantOn = useRef(false);
@@ -101,19 +101,19 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
   // source of truth; the invokes below don't set it themselves
   const [isPanicked, setIsPanicked] = useState(false);
   const [oscData, setOscData] = useState<FeOscData>("Off");
-  const [config, setConfigState] = useState<FeVibeCheckConfig | undefined>(
+  const [config, setConfigState] = useState<FeHedonConfig | undefined>(
     undefined,
   );
   const [configLoaded, setConfigLoaded] = useState(false);
   // The latest config, for saves that start before a re-render
-  const configRef = useRef<FeVibeCheckConfig | undefined>(undefined);
+  const configRef = useRef<FeHedonConfig | undefined>(undefined);
 
-  function setConfig(next: FeVibeCheckConfig | undefined) {
+  function setConfig(next: FeHedonConfig | undefined) {
     configRef.current = next;
     setConfigState(next);
   }
 
-  async function saveConfig(changes: Partial<FeVibeCheckConfig>) {
+  async function saveConfig(changes: Partial<FeHedonConfig>) {
     const previous = configRef.current;
     if (!previous) return;
     const next = { ...previous, ...changes };
@@ -183,7 +183,7 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  /** Automatic mode: waits until VibeCheck is advertised, or can't be */
+  /** Automatic mode: waits until Hedon is advertised, or can't be */
   async function waitForAdvertising() {
     const deadline = Date.now() + ADVERTISE_WAIT_MS;
     while (Date.now() < deadline) {
@@ -213,7 +213,7 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
           on = true;
         } catch (e) {
           wantOn.current = false;
-          toast.error(`Could not turn VibeCheck back on!\n${errorText(e)}`);
+          toast.error(`Could not turn Hedon back on!\n${errorText(e)}`);
         }
       }
       if (configRef.current?.networking.mode === "OscQuery") {
@@ -252,7 +252,7 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function startScan() {
-    // Starting a scan while VibeCheck is briefly off would start listening
+    // Starting a scan while Hedon is briefly off would start listening
     await reconnecting.current?.catch(() => null);
     try {
       await invoke(INVOKE.START_SCAN);
@@ -262,7 +262,7 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  // Used when VRChat asks VibeCheck to turn on and scan (avatar parameter)
+  // Used when VRChat asks Hedon to turn on and scan (avatar parameter)
   async function enableAndStartScan() {
     if (await enable()) await startScan();
   }
@@ -285,9 +285,9 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
       await enableAndStartScan();
     } else {
       // The backend would start scanning even while the app is off, so
-      // don't scan until VibeCheck has been turned on.
+      // don't scan until Hedon has been turned on.
       toast.info(
-        "Turn on VibeCheck first\nOr switch on \u201cAuto-on\u201d in Settings",
+        "Turn on Hedon first\nOr switch on \u201cAuto-on\u201d in Settings",
       );
     }
   }
@@ -413,7 +413,7 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
 
   async function refreshConfig() {
     try {
-      const config = await invoke<FeVibeCheckConfig>(INVOKE.GET_CONFIG);
+      const config = await invoke<FeHedonConfig>(INVOKE.GET_CONFIG);
       setConfig(config);
     } catch {
       setConfig(undefined);
@@ -423,7 +423,7 @@ export function CoreEventProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     async function getConfig() {
       try {
-        const config = await invoke<FeVibeCheckConfig>(INVOKE.GET_CONFIG);
+        const config = await invoke<FeHedonConfig>(INVOKE.GET_CONFIG);
         setConfig(config);
       } catch {
         setConfig(undefined);

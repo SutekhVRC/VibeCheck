@@ -4,14 +4,14 @@ use crate::toy_handling::toyops::VCFeatureType;
 
 use buttplug_client::ButtplugClientDevice;
 
-use log::{debug, error as logerr, warn};
-use vibecheck_core::{
+use hedon_core::{
     modules::{
         buttplug::{device_level, send_to_actuator, LegacyLayout},
         levels::OutputLevels,
     },
     SafetyLayer,
 };
+use log::{debug, error as logerr, warn};
 
 use std::sync::Arc;
 

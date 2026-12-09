@@ -24,7 +24,7 @@
 
 use std::collections::HashMap;
 
-use vibecheck_core::Signal;
+use hedon_core::Signal;
 
 use super::length::{LengthLearner, TIP_INSIDE};
 

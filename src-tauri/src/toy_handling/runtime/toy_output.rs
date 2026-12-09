@@ -6,11 +6,11 @@
  * the slots at the toy's update rate and hands them to ButtplugOutput.
  */
 
-use log::warn;
-use vibecheck_core::{
+use hedon_core::{
     modules::buttplug::{Actuator, ActuatorSpec, ButtplugOutput, LegacyLayout},
     ModuleInstanceId,
 };
+use log::warn;
 
 use crate::toy_handling::toyops::{VCFeatureType, VCToy};
 

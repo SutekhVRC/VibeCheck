@@ -1,17 +1,17 @@
 /*
  * The system tray icon and its menu.
  *
- *   VibeCheck 0.6.2               (header, greyed out)
+ *   Hedon 0.6.2               (header, greyed out)
  *   On · 2 toys connected         (status, greyed out)
  *   ---
  *   Stop all toys / Resume toys   (panic stop, same as Ctrl+Alt+P)
- *   Turn VibeCheck on / off
+ *   Turn Hedon on / off
  *   Look for toys
  *   ---
  *   Show window / Hide window
  *   ---
  *   Restart
- *   Quit VibeCheck
+ *   Quit Hedon
  *
  * The menu is drawn by the operating system, so it can't be themed. Turning
  * on or off and scanning go through the frontend, as the OSC commands do
@@ -83,7 +83,7 @@ struct TrayMenu {
     shown: Mutex<Option<Status>>,
 }
 
-/// Builds the tray; `icon` replaces VibeCheck's (an app's own, see
+/// Builds the tray; `icon` replaces Hedon's (an app's own, see
 /// extensions.rs).
 pub fn build(app: &tauri::App, icon: Option<Image<'static>>) -> tauri::Result<()> {
     let version = app.package_info().version.to_string();
@@ -98,7 +98,7 @@ pub fn build(app: &tauri::App, icon: Option<Image<'static>>) -> tauri::Result<()
     )?;
     let status = MenuItem::with_id(app, "status", "Off", false, None::<&str>)?;
     let panic_item = MenuItem::with_id(app, "panic", "Stop all toys", true, None::<&str>)?;
-    let power = MenuItem::with_id(app, "power", "Turn VibeCheck on", true, None::<&str>)?;
+    let power = MenuItem::with_id(app, "power", "Turn Hedon on", true, None::<&str>)?;
     let scan = MenuItem::with_id(app, "scan", "Look for toys", true, None::<&str>)?;
     let window = MenuItem::with_id(app, "window", "Hide window", true, None::<&str>)?;
     let restart = MenuItem::with_id(app, "restart", "Restart", true, None::<&str>)?;
@@ -312,9 +312,9 @@ fn refresh(app: &AppHandle) {
     set(
         &tray.power,
         if status.running {
-            "Turn VibeCheck off"
+            "Turn Hedon off"
         } else {
-            "Turn VibeCheck on"
+            "Turn Hedon on"
         },
     );
     set(

@@ -1,24 +1,24 @@
 [package]
-name = "vibecheck"
-version = "0.8.28"
+name = "hedon"
+version = "0.9.0"
 edition = "2021"
 authors = ["SutekhVRC"]
 rust-version = "1.89"
 
 [lib]
-name = "vibecheck_lib"
+name = "hedon_lib"
 path = "src/lib.rs"
 
 [workspace]
-members = [".", "crates/vibecheck-core", "crates/osc-tool"]
+members = [".", "crates/hedon-core", "crates/osc-tool"]
 resolver = "2"
 
 [build-dependencies]
 tauri-build = { version = "2.5.3", features = [] }
 
 [dependencies]
-vibecheck-core = { path = "crates/vibecheck-core" }
-# Buttplug 12 release. VibeCheck runs its own in-process Buttplug server
+hedon-core = { path = "crates/hedon-core" }
+# Buttplug 12 release. Hedon runs its own in-process Buttplug server
 # (see util/bluetooth.rs), so it uses the split crates rather than the
 # `buttplug` crate, which only bundles the client and a websocket transport.
 buttplug_client = "11.0.1"
@@ -32,7 +32,7 @@ buttplug_server_hwmgr_lovense_dongle = "12.0.1"
 # (util/toy_service.rs)
 buttplug_transport_websocket_tungstenite = "12.0.0"
 #vrcoscquery = {path = "../../../vrcoscquery-rs"}
-# OSCQuery: advertises VibeCheck so VRChat sends to it (OSCQuery mode), and
+# OSCQuery: advertises Hedon so VRChat sends to it (OSCQuery mode), and
 # finds VRChat's own service (osc/oscquery.rs, osc/avatar_query.rs). Brings
 # mdns-sd from the SutekhVRC fork, which VRChat needs to find the service.
 vrcoscquery = {git = "https://github.com/SutekhVRC/VRCOSCQuery", tag = "v0.2.0"}

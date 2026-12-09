@@ -1,5 +1,5 @@
 /*
- * VibeCheck's log file, for bug reports.
+ * Hedon's log file, for bug reports.
  *
  * Performance: logging a line only formats it and queues it; a background
  * thread writes the queue and flushes whenever it runs dry. If the queue is
@@ -14,10 +14,10 @@
  * the first place; redaction is a safety net, not a licence. Times are UTC,
  * so the file doesn't give away the user's time zone.
  *
- * Files: `VibeCheck.log` is this session, `VibeCheck.old.log` the one
+ * Files: `Hedon.log` is this session, `Hedon.old.log` the one
  * before (or this session's start, once it passes MAX_FILE_BYTES), so the
- * folder stays under about twice that. `VibeCheck.lock` is held by the
- * running app, so starting VibeCheck again while it runs (which hands over
+ * folder stays under about twice that. `Hedon.lock` is held by the
+ * running app, so starting Hedon again while it runs (which hands over
  * to the running one and quits) leaves its log alone.
  */
 
@@ -41,10 +41,10 @@ use regex::{Captures, Regex};
 /// The log folder, in the app's local data folder (which it shares with
 /// the webview's data: see webview_data.rs, which leaves it alone).
 pub const LOG_FOLDER: &str = "logs";
-const LOG_NAME: &str = "VibeCheck.log";
-const OLD_LOG_NAME: &str = "VibeCheck.old.log";
-/// Locked by the running VibeCheck, so a second start leaves the logs alone.
-const LOCK_NAME: &str = "VibeCheck.lock";
+const LOG_NAME: &str = "Hedon.log";
+const OLD_LOG_NAME: &str = "Hedon.old.log";
+/// Locked by the running Hedon, so a second start leaves the logs alone.
+const LOCK_NAME: &str = "Hedon.lock";
 /// Past this, the current file becomes the old one and a new one starts.
 const MAX_FILE_BYTES: u64 = 5 * 1024 * 1024;
 /// Lines waiting to be written. Past this, new lines are dropped.
@@ -86,7 +86,7 @@ pub fn init(identifier: &str) {
         }
         Err(e) => {
             eprintln!(
-                "VibeCheck: couldn't open the log file in {}: {e}",
+                "Hedon: couldn't open the log file in {}: {e}",
                 dir.display()
             );
             None
@@ -115,15 +115,15 @@ pub fn init(identifier: &str) {
     }
 }
 
-/// A new log file, and the lock that says this VibeCheck owns the folder.
+/// A new log file, and the lock that says this Hedon owns the folder.
 struct OpenedLog {
     file: BufWriter<File>,
-    /// Locked while this VibeCheck runs (see [`open_log`]).
+    /// Locked while this Hedon runs (see [`open_log`]).
     lock: File,
 }
 
 /// Moves last session's log aside and opens a new one, unless another
-/// VibeCheck already runs and owns the folder (then it's an error, and its
+/// Hedon already runs and owns the folder (then it's an error, and its
 /// files are left alone). A second start runs this before it finds the
 /// first and hands over to it; without the lock it would move the running
 /// app's log aside, and a third start would overwrite it.
@@ -139,7 +139,7 @@ fn open_log(dir: &Path) -> std::io::Result<OpenedLog> {
         Err(TryLockError::WouldBlock) => {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::WouldBlock,
-                "another VibeCheck is running and logging there",
+                "another Hedon is running and logging there",
             ));
         }
         // Locking isn't possible here (e.g. the file system can't): log
@@ -220,7 +220,7 @@ struct FileLogger {
     dropped: AtomicUsize,
     redactor: Redactor,
     stderr: bool,
-    /// For VibeCheck's own crates.
+    /// For Hedon's own crates.
     own_level: LevelFilter,
     /// For everything else (Buttplug, mDNS, Tauri...), which is chatty.
     other_level: LevelFilter,
@@ -228,7 +228,7 @@ struct FileLogger {
 
 impl FileLogger {
     fn level_for(&self, target: &str) -> LevelFilter {
-        if target.starts_with("vibecheck") || target.starts_with("vrcoscquery") {
+        if target.starts_with("hedon") || target.starts_with("vrcoscquery") {
             self.own_level
         } else {
             self.other_level
@@ -401,7 +401,7 @@ mod tests {
     /// A new, empty folder for one test.
     fn temp_dir(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("vibecheck-log-test-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("hedon-log-test-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         dir
     }
@@ -450,10 +450,8 @@ mod tests {
     fn hides_the_home_folder_and_names() {
         let r = redactor();
         assert_eq!(
-            r.redact(
-                "Saving toy config to: /home/alice/.config/com.vibecheck/ToyConfigs/Lush.json"
-            ),
-            "Saving toy config to: ~/.config/com.vibecheck/ToyConfigs/Lush.json"
+            r.redact("Saving toy config to: /home/alice/.config/com.hedon/ToyConfigs/Lush.json"),
+            "Saving toy config to: ~/.config/com.hedon/ToyConfigs/Lush.json"
         );
         assert_eq!(
             r.redact("host GAMING-PC.local, user Alice"),
@@ -503,7 +501,7 @@ mod tests {
 
     #[test]
     fn writes_lines_and_starts_over_past_the_limit() {
-        let dir = std::env::temp_dir().join(format!("vibecheck-log-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("hedon-log-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join(LOG_NAME), "last session\n").unwrap();

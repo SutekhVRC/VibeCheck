@@ -9,7 +9,7 @@ import type { PenetrationSystemType } from "./PenetrationSystemType";
  */
 export type FeFeatureCheck = { missing: Array<FeMissingParameter>, 
 /**
- * Parameters the avatar has but VibeCheck can't use (ints)
+ * Parameters the avatar has but Hedon can't use (ints)
  */
 unusable: Array<FeAvatarParameter>, 
 /**

@@ -10,9 +10,9 @@ use crate::{
     vcore::ipc::{call_plane::native_alter_toy, emit_plane::emit_core_event},
 };
 
-/// Handles a VibeCheck OSC API message (`/avatar/parameters/vibecheck/api/...`).
+/// Handles a Hedon OSC API message (`/avatar/parameters/hedon/api/...`).
 pub fn handle_api_message(msg: OscMessage, app_handle: &AppHandle) {
-    trace!("[*] VibeCheck API: {:?}", msg);
+    trace!("[*] Hedon API: {:?}", msg);
     APIProcessor::parse(msg, app_handle);
 }
 
@@ -28,11 +28,11 @@ impl APIProcessor {
         api_tokenize.retain(|token| !token.is_empty());
         debug!("[*] API tokenization: {:?}", api_tokenize);
         if api_tokenize.len() == 5
-            && api_tokenize[2] == "vibecheck"
+            && api_tokenize[2] == "hedon"
             && api_tokenize[3] == "api"
             && api_tokenize[4] == "state"
         {
-            // /avatar/parameters/vibecheck/api/state
+            // /avatar/parameters/hedon/api/state
             let Some(false) = endpoint.args.pop().and_then(|arg| arg.bool()) else {
                 return;
             };
@@ -43,11 +43,11 @@ impl APIProcessor {
                 FeCoreEvent::State(crate::frontend::frontend_types::FeStateEvent::Disable),
             );
         } else if api_tokenize.len() == 5
-            && api_tokenize[2] == "vibecheck"
+            && api_tokenize[2] == "hedon"
             && api_tokenize[3] == "api"
             && api_tokenize[4] == "panic"
         {
-            // /avatar/parameters/vibecheck/api/panic
+            // /avatar/parameters/hedon/api/panic
             // true (or a float of 0.5 and up) triggers a panic stop. It
             // can't resume: that has to be done in the app on purpose.
             let pressed = match endpoint.args.pop() {
@@ -63,7 +63,7 @@ impl APIProcessor {
             && api_tokenize[4] == "anatomy"
             && api_tokenize[6] == "enabled"
         {
-            // /avatar/parameters/vibecheck/api/anatomy/Anal/enabled
+            // /avatar/parameters/hedon/api/anatomy/Anal/enabled
             trace!("[*] Checking anatomy token: {}", api_tokenize[5]);
             let anatomy = VCToyAnatomy::get_anatomy(&api_tokenize[5]);
             let mut altered_toys = Vec::new();

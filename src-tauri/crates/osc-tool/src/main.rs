@@ -1,9 +1,9 @@
-//! Debug tool for VibeCheck's OSC input.
+//! Debug tool for Hedon's OSC input.
 //!
 //! - `listen`: print OSC arriving on a port, to check VRChat is sending to
-//!   VibeCheck. VibeCheck must be closed while this runs, since both need the
+//!   Hedon. Hedon must be closed while this runs, since both need the
 //!   same port.
-//! - `send` / `sweep`: send OSC to VibeCheck as if VRChat sent it, to test
+//! - `send` / `sweep`: send OSC to Hedon as if VRChat sent it, to test
 //!   toy parameters and the OSC API without VRChat.
 //! - `avatar`: save the current avatar's parameters from VRChat's OSCQuery
 //!   server, e.g. as a test fixture.
@@ -23,7 +23,7 @@ mod send;
 use std::process::ExitCode;
 
 const USAGE: &str = "\
-osc-tool: test VibeCheck's OSC input
+osc-tool: test Hedon's OSC input
 
 USAGE:
     osc-tool listen [ADDRESS] [--filter TEXT]... [--stats]
@@ -32,8 +32,8 @@ USAGE:
     osc-tool avatar [--out FILE]
 
 COMMANDS:
-    listen    Print OSC arriving on a port (default 127.0.0.1:9001). Close VibeCheck first.
-    send      Send a message to VibeCheck as if VRChat sent it.
+    listen    Print OSC arriving on a port (default 127.0.0.1:9001). Close Hedon first.
+    send      Send a message to Hedon as if VRChat sent it.
     sweep     Ramp a float parameter, e.g. to test Smooth or Rate mode.
     avatar    Save the current avatar's parameters from VRChat's OSCQuery to a file.
 

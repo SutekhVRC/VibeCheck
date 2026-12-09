@@ -1,10 +1,10 @@
 [package]
-name = "vibecheck-core"
+name = "hedon-core"
 version = "0.1.0"
 edition = "2021"
 authors = ["SutekhVRC"]
 license = "Apache-2.0"
-description = "Module runtime for VibeCheck: signal and event planes, module traits and the safety layer"
+description = "Module runtime for Hedon: signal and event planes, module traits and the safety layer"
 rust-version = "1.75"
 
 [dependencies]

@@ -32,7 +32,7 @@ impl ToyPower {
     }
 
     /// Reads a device's battery. Buttplug reports it as a percentage;
-    /// VibeCheck keeps it as 0.0 to 1.0.
+    /// Hedon keeps it as 0.0 to 1.0.
     pub async fn read(device: &ButtplugClientDevice) -> Self {
         if !device.input_available(InputType::Battery) {
             return Self::NoBattery;

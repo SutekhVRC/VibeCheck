@@ -5,7 +5,7 @@
         + Send toy updates like (battery updates)
 
     While listening, each session runs on its own tokio runtime:
-    - OscInput (vibecheck-core) receives OSC, writes parameter values to the
+    - OscInput (hedon-core) receives OSC, writes parameter values to the
       session's signal plane, turns avatar changes into events, and taps every
       other message to the OSC router.
     - The OSC router handles OSC API messages.
@@ -27,6 +27,10 @@
 use std::{collections::HashMap, net::SocketAddr, sync::Arc, time::Duration};
 
 use futures_timer::Delay;
+use hedon_core::{
+    modules::osc::OscInput, CommandSlots, Diagnostics, EventPlane, Input, InputCtx,
+    ModuleInstanceId, SafetyLayer, SignalPlane,
+};
 use log::{debug, error as logerr, info, warn};
 use parking_lot::{lock_api::Mutex, RawMutex};
 use tauri::AppHandle;
@@ -35,10 +39,6 @@ use tokio::{
     sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender},
     task::JoinHandle,
     time::Instant,
-};
-use vibecheck_core::{
-    modules::osc::OscInput, CommandSlots, Diagnostics, EventPlane, Input, InputCtx,
-    ModuleInstanceId, SafetyLayer, SignalPlane,
 };
 
 use crate::{
@@ -194,7 +194,7 @@ impl Session {
             avatar_catalog,
             diagnostics.clone(),
         );
-        // Don't lock the global state here: native_vibecheck_enable holds it
+        // Don't lock the global state here: native_hedon_enable holds it
         // while waiting for this session to start listening
         {
             let rt_lock = async_rt.lock();
@@ -366,7 +366,7 @@ fn start_osc(
             Ok(input) => {
                 let _ = tme_send.send(ToyManagementEvent::Sig(TmSig::Listening));
                 info!("Listen sock is bound {}", bind);
-                // The avatar may have loaded before VibeCheck was listening:
+                // The avatar may have loaded before Hedon was listening:
                 // fill in parameters VRChat won't send again
                 tokio::spawn(async move { avatar_query.fill_now().await });
                 tokio::spawn(async move {

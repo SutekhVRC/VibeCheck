@@ -5,7 +5,7 @@ use crate::{
     vcore::config::toy_location::toy_settings_path,
     vcore::errors::{
         self,
-        backend::{VibeCheckFSError, VibeCheckToyConfigError},
+        backend::{HedonFSError, HedonToyConfigError},
     },
 };
 use log::{debug, error as logerr, info, warn};
@@ -148,24 +148,24 @@ impl VCToyConfig {
     pub fn load_offline_toy_config(
         toy_name: String,
         app_handle: &AppHandle,
-    ) -> Result<VCToyConfig, VibeCheckToyConfigError> {
+    ) -> Result<VCToyConfig, HedonToyConfigError> {
         let config_path = toy_settings_path(app_handle, &toy_name)?;
 
         if !file_exists(&config_path) {
-            Err(errors::backend::VibeCheckToyConfigError::OfflineToyConfigNotFound)
+            Err(errors::backend::HedonToyConfigError::OfflineToyConfigNotFound)
         } else {
             let con = match std::fs::read_to_string(&config_path) {
                 Ok(con) => con,
                 Err(e) => {
                     warn!("Couldn't read toy config {}: {}", config_path, e);
-                    return Err(VibeCheckToyConfigError::ReadFailure);
+                    return Err(HedonToyConfigError::ReadFailure);
                 }
             };
 
             let config: VCToyConfig = match serde_json::from_str(&con) {
                 Ok(vc_toy_config) => vc_toy_config,
                 Err(_) => {
-                    return Err(errors::backend::VibeCheckToyConfigError::DeserializeError);
+                    return Err(errors::backend::HedonToyConfigError::DeserializeError);
                 }
             };
             debug!("Loaded & parsed toy config successfully!");
@@ -176,7 +176,7 @@ impl VCToyConfig {
     pub fn save_offline_toy_config(
         &self,
         app_handle: &AppHandle,
-    ) -> Result<(), VibeCheckToyConfigError> {
+    ) -> Result<(), HedonToyConfigError> {
         let config_path = toy_settings_path(app_handle, &self.toy_name)?;
 
         info!("Saving toy config to: {}", config_path);
@@ -188,14 +188,14 @@ impl VCToyConfig {
                 }
                 Err(e) => {
                     logerr!("Failed to write to file: {}", e);
-                    return Err(VibeCheckToyConfigError::FSFailure(
-                        VibeCheckFSError::FileWriteFailure,
+                    return Err(HedonToyConfigError::FSFailure(
+                        HedonFSError::FileWriteFailure,
                     ));
                 }
             }
         } else {
             warn!("Failed to serialize config to json");
-            return Err(VibeCheckToyConfigError::SerializeError);
+            return Err(HedonToyConfigError::SerializeError);
         }
         Ok(())
     }

@@ -294,7 +294,7 @@ function useSlotProps(): FeatureSlotProps {
 const SPS_SWITCHES = ["OGB/Enabled", "OGB_ENABLED"];
 
 /**
- * While VibeCheck is on and this feature uses SPS, VibeCheck keeps the
+ * While Hedon is on and this feature uses SPS, Hedon keeps the
  * avatar's SPS haptics switch on (newer SPS avatars send nothing without
  * it). Says so when the current avatar has one, naming it.
  */
@@ -316,7 +316,7 @@ function SpsSwitchNote({ feature }: { feature: FeVCToyFeature }) {
     <div className="mt-1.5 flex items-start gap-1.5 text-xs text-theme-muted">
       <Check className="mt-px h-3.5 w-3.5 shrink-0 text-theme-success" />
       <span>
-        This avatar&apos;s SPS haptics are on: VibeCheck keeps{" "}
+        This avatar&apos;s SPS haptics are on: Hedon keeps{" "}
         {on.map((name, i) => (
           <span key={name}>
             {i > 0 && " and "}
@@ -531,7 +531,7 @@ function Parameters() {
       return (
         <SetupWarning>
           <code>{parameterName(address)}</code> is a whole-number (int)
-          parameter. VibeCheck can only use float and bool parameters.
+          parameter. Hedon can only use float and bool parameters.
         </SetupWarning>
       );
     }

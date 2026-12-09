@@ -285,7 +285,7 @@ export default function ParameterField({
                     {...(canUse
                       ? {}
                       : tipAttrs(
-                          "VibeCheck can only use float and bool parameters",
+                          "Hedon can only use float and bool parameters",
                         ))}
                     // Keep focus in the text field
                     onMouseDown={(e) => e.preventDefault()}

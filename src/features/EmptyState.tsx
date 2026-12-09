@@ -49,7 +49,7 @@ export default function EmptyState() {
         <Step
           number={1}
           state={isEnabled ? "done" : "current"}
-          title="Turn on VibeCheck"
+          title="Turn on Hedon"
           detail="Connects to VRChat over OSC"
           action={
             <Switch
@@ -57,9 +57,7 @@ export default function EmptyState() {
               checked={isEnabled}
               disabled={isReconnecting}
               onCheckedChange={toggleIsEnabled}
-              aria-label={
-                isEnabled ? "Turn VibeCheck off" : "Turn VibeCheck on"
-              }
+              aria-label={isEnabled ? "Turn Hedon off" : "Turn Hedon on"}
             />
           }
         />
@@ -71,7 +69,7 @@ export default function EmptyState() {
             isScanning
               ? "Searching for Bluetooth toys"
               : !isEnabled && !autoEnableOnScan
-                ? "Turn VibeCheck on first"
+                ? "Turn Hedon on first"
                 : "Switch your toy on, then look for it"
           }
           action={
@@ -178,7 +176,7 @@ function Step({
 }
 
 /*
- * Opens the VibeCheck wiki, which has every setup guide (avatar setup,
+ * Opens the Hedon wiki, which has every setup guide (avatar setup,
  * connecting toys, app setup).
  */
 function GuidesButton() {

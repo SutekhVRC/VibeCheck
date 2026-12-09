@@ -3,10 +3,10 @@ import path from "path";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 
 // What this build adds to the app (src/extensions/types.ts): none, unless
-// VIBECHECK_EXTENSIONS names a module whose default export is AppExtensions.
+// HEDON_EXTENSIONS names a module whose default export is AppExtensions.
 // That module can import the app's own code through "@/" and "@bindings/".
-const extensions = process.env.VIBECHECK_EXTENSIONS
-  ? path.resolve(process.env.VIBECHECK_EXTENSIONS)
+const extensions = process.env.HEDON_EXTENSIONS
+  ? path.resolve(process.env.HEDON_EXTENSIONS)
   : null;
 
 export default defineConfig({

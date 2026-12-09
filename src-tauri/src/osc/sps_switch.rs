@@ -1,5 +1,5 @@
 /*
- * Turns on newer SPS avatars' haptics while VibeCheck needs them.
+ * Turns on newer SPS avatars' haptics while Hedon needs them.
  *
  * Newer SPS avatars send no haptics parameters (the `OGB/...` contacts)
  * until an app sets their enable switch to true: `OGB/Enabled` on SPS 3,
@@ -13,7 +13,7 @@
  * be using the switch, and the avatar starts at false on its next load).
  * Which switches the avatar has comes from the avatar catalog (OSCQuery);
  * without it nothing is sent. Sent like battery levels: from a socket on
- * port 0 to where VibeCheck sends to VRChat.
+ * port 0 to where Hedon sends to VRChat.
  */
 
 use std::{
@@ -22,11 +22,11 @@ use std::{
     time::{Duration, Instant},
 };
 
+use hedon_core::{ModuleInstanceId, Watch};
 use log::{info, warn};
 use rosc::{encoder, OscMessage, OscPacket, OscType};
 use tauri::{AppHandle, Manager};
 use tokio::{net::UdpSocket, sync::watch, time::sleep};
-use vibecheck_core::{ModuleInstanceId, Watch};
 
 use crate::{
     osc::avatar_catalog::{Avatar, AvatarCatalog},

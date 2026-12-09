@@ -41,7 +41,7 @@ import { TOOLTIP } from "../data/constants";
  * what you set; this shows how it's going.
  *
  * Saved first (a tick that draws itself on each save), then VRChat, toys,
- * anything an app built on VibeCheck adds (AppExtensions.statusItems);
+ * anything an app built on Hedon adds (AppExtensions.statusItems);
  * on the right the community links (VRChat group, Discord, GitHub) and
  * About.
  */
@@ -242,7 +242,7 @@ function SavedIcon() {
   );
 }
 
-/** VRChat: whether its OSC data reaches VibeCheck */
+/** VRChat: whether its OSC data reaches Hedon */
 function useVrchatItem(nav: StatusBarNav): StatusBarItemState {
   const { isEnabled, oscData, config } = useCoreEventContext();
   const { catalog } = useAvatarCatalog();
@@ -254,7 +254,7 @@ function useVrchatItem(nav: StatusBarNav): StatusBarItemState {
         ? "problem"
         : "partial";
   const tip = !isEnabled
-    ? "VibeCheck is off"
+    ? "Hedon is off"
     : oscData === "Receiving"
       ? "VRChat's data is arriving"
       : oscData === "NotArriving"

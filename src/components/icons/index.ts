@@ -1,6 +1,6 @@
 import { makeIcon } from "./makeIcon";
 
-/* VibeCheck's icons (see makeIcon) */
+/* Hedon's icons (see makeIcon) */
 
 export const ToysIcon = makeIcon(
   "ToysIcon",

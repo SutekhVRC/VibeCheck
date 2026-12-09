@@ -16,10 +16,10 @@ use std::{
     time::{Duration, Instant},
 };
 
+use hedon_core::{Diagnostics, ModuleInstanceId};
 use log::{error as logerr, warn};
 use tauri::AppHandle;
 use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
-use vibecheck_core::{Diagnostics, ModuleInstanceId};
 
 use crate::{frontend::error::FrontendError, vcore::ipc::emit_plane::emit_error};
 

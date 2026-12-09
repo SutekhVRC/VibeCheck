@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 authors = ["SutekhVRC"]
 license = "Apache-2.0"
-description = "Debug tool: watch OSC arriving on a port, send OSC to test VibeCheck inputs, or save an avatar's parameters from OSCQuery"
+description = "Debug tool: watch OSC arriving on a port, send OSC to test Hedon inputs, or save an avatar's parameters from OSCQuery"
 publish = false
 
 [dependencies]

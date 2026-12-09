@@ -2,7 +2,7 @@
  * The current avatar's parameters, read from VRChat's OSCQuery server, for
  * setup help: the parameter picker and the warnings in a feature's settings.
  *
- * One task runs for the life of the app (also while VibeCheck is off, since
+ * One task runs for the life of the app (also while Hedon is off, since
  * setup usually happens first). It only reads from VRChat: an mDNS lookup
  * and HTTP requests. It doesn't advertise anything or open an OSC port.
  *
@@ -120,7 +120,7 @@ impl ParamKind {
         }
     }
 
-    /// Whether VibeCheck can use it: the OSC input reads floats and bools.
+    /// Whether Hedon can use it: the OSC input reads floats and bools.
     pub fn usable(self) -> bool {
         matches!(self, Self::Float | Self::Bool)
     }
@@ -232,7 +232,7 @@ fn is_vrcfury_generated(name: &str) -> bool {
 pub struct FeatureCheck {
     /// Parameters the avatar doesn't have, with a likely intended one.
     pub missing: Vec<MissingParam>,
-    /// Parameters the avatar has, but VibeCheck can't use (ints).
+    /// Parameters the avatar has, but Hedon can't use (ints).
     pub unusable: Vec<AvatarParam>,
     /// Input filter tags that match none of the avatar's SPS zones.
     pub unmatched_tags: Vec<String>,
@@ -458,7 +458,7 @@ impl AvatarCatalog {
     /// Starts the task on `runtime` (once). `on_change` is called whenever
     /// the state changes.
     /// `on_avatar` is called when it finds VRChat on an avatar other than
-    /// the last one noted (e.g. VibeCheck started while VRChat ran).
+    /// the last one noted (e.g. Hedon started while VRChat ran).
     pub fn start(
         &self,
         runtime: &tokio::runtime::Handle,
@@ -492,7 +492,7 @@ impl AvatarCatalog {
 
     /// The last avatar's name, from VRChat's OSC config (see
     /// util/vrchat_osc.rs), once VRChat has written it. Reads a file now and
-    /// then, so don't call it while holding VibeCheck's state lock. Shown in
+    /// then, so don't call it while holding Hedon's state lock. Shown in
     /// the app only; never logged.
     pub fn last_avatar_name(&self) -> Option<String> {
         let avatar = self.last_avatar()?;

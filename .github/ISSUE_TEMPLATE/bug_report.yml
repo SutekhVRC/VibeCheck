@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in VibeCheck doesn't work as it should
+description: Something in Hedon doesn't work as it should
 labels: ["bug"]
 body:
   - type: markdown
@@ -20,7 +20,7 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Turn VibeCheck on
+        1. Turn Hedon on
         2. Connect the toy
         3. ...
     validations:
@@ -29,7 +29,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: VibeCheck version
+      label: Hedon version
       description: Shown in Settings > About.
       placeholder: "0.7.28"
     validations:
@@ -79,7 +79,7 @@ body:
     attributes:
       label: Log file
       description: |
-        In VibeCheck, open Settings > Troubleshooting > **Open log folder** and drag `VibeCheck.log` here (attach `VibeCheck.old.log` too if the problem happened before your last restart).
+        In Hedon, open Settings > Troubleshooting > **Open log folder** and drag `Hedon.log` here (attach `Hedon.old.log` too if the problem happened before your last restart).
         Your home folder, computer name, IP and Bluetooth addresses and VRChat IDs are left out of the log.
       placeholder: Drag the log file here
     validations:

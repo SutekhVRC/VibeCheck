@@ -36,10 +36,10 @@ const LOG_ROWS = 500;
 type Tab = "values" | "log";
 
 /*
- * Live diagnostics: every value VibeCheck receives (e.g. each avatar
+ * Live diagnostics: every value Hedon receives (e.g. each avatar
  * parameter), what each toy's settings make of it, and a log of every OSC
- * message, including ones no toy uses, plus the values VibeCheck read from
- * VRChat's OSCQuery because VRChat never sends them. VibeCheck keeps the OSC port open the
+ * message, including ones no toy uses, plus the values Hedon read from
+ * VRChat's OSCQuery because VRChat never sends them. Hedon keeps the OSC port open the
  * whole time, so testers never need a separate OSC tool (switching tools
  * while VRChat runs can make VRChat stop sending OSC until it restarts).
  */
@@ -85,11 +85,11 @@ export default function Diagnostics({ toys }: { toys: FeVCToy[] }) {
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
           <DiagnosticsIcon className="h-8 w-8 text-theme-muted" />
           <div className="text-theme-text">
-            Turn VibeCheck on to see live values
+            Turn Hedon on to see live values
           </div>
           <div className="max-w-md text-sm text-theme-muted">
-            While it&rsquo;s on, VibeCheck listens to VRChat on your OSC port
-            and shows everything that arrives here, so you don&rsquo;t need a
+            While it&rsquo;s on, Hedon listens to VRChat on your OSC port and
+            shows everything that arrives here, so you don&rsquo;t need a
             separate OSC tool.
           </div>
           <Button onClick={toggleIsEnabled} className="flex items-center gap-2">
@@ -263,7 +263,7 @@ function ValueRow({ value, now }: { value: DiagValue; now: number }) {
         {value.fromOscQuery && (
           <span
             className="shrink-0 rounded border border-theme-border px-1 text-[0.6rem] leading-4 text-theme-muted"
-            title="Read from VRChat's OSCQuery: VRChat hasn't sent it over OSC. It's set when the avatar loads and VibeCheck needs it, e.g. an SPS plug's length."
+            title="Read from VRChat's OSCQuery: VRChat hasn't sent it over OSC. It's set when the avatar loads and Hedon needs it, e.g. an SPS plug's length."
           >
             OSCQuery
           </span>
@@ -389,10 +389,10 @@ function LogTab({ log }: { log: FeDiagLogEntry[] }) {
     return (
       <Section title="OSC log">
         <p className="text-theme-muted">
-          Nothing yet. Every OSC message VibeCheck receives shows up here,
-          including ones no toy uses. Values VibeCheck reads from VRChat&rsquo;s
-          OSCQuery show up here too, marked OSCQuery, and so do events such as
-          VRChat or a toy connecting, or a toy starting and stopping.
+          Nothing yet. Every OSC message Hedon receives shows up here, including
+          ones no toy uses. Values Hedon reads from VRChat&rsquo;s OSCQuery show
+          up here too, marked OSCQuery, and so do events such as VRChat or a toy
+          connecting, or a toy starting and stopping.
         </p>
       </Section>
     );
@@ -417,7 +417,7 @@ function LogTab({ log }: { log: FeDiagLogEntry[] }) {
               e.module === OSCQUERY_MODULE
                 ? "Read from VRChat's OSCQuery: VRChat never sent it over OSC"
                 : e.module === EVENTS_MODULE
-                  ? "An event: something VibeCheck noticed, not an OSC message"
+                  ? "An event: something Hedon noticed, not an OSC message"
                   : undefined
             }
           >

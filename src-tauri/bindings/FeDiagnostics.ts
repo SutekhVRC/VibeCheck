@@ -5,7 +5,7 @@ import type { FeDiagToy } from "./FeDiagToy";
 
 /**
  * One batch of live values for the diagnostics view, sent about 10 times a
- * second while it's open and VibeCheck is on.
+ * second while it's open and Hedon is on.
  */
 export type FeDiagnostics = { 
 /**

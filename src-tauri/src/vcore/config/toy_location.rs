@@ -2,7 +2,7 @@
  * Where a toy's settings are kept.
  *
  * By default each toy model's settings are `ToyConfigs/<toy>.json` in the
- * config folder. An app built on VibeCheck can keep some toys' settings
+ * config folder. An app built on Hedon can keep some toys' settings
  * somewhere else, depending on the avatar loaded (see
  * `Extensions::toy_settings_location`): every load and save of a toy's
  * settings asks here first, and the toy's default file is used whenever the
@@ -20,7 +20,7 @@ use tauri::{AppHandle, Manager};
 use crate::{
     osc::avatar_catalog::AvatarCatalog,
     util::fs::{build_path_dir, build_path_file, get_config_dir},
-    vcore::errors::backend::VibeCheckToyConfigError,
+    vcore::errors::backend::HedonToyConfigError,
 };
 
 /// What a settings location is asked: which toy, and the avatar VRChat
@@ -52,8 +52,8 @@ impl ToySettingsLocations {
 pub fn default_toy_settings_path(
     app: &AppHandle,
     toy_name: &str,
-) -> Result<String, VibeCheckToyConfigError> {
-    let config_dir = get_config_dir(app).map_err(|_| VibeCheckToyConfigError::ConfigDirFail)?;
+) -> Result<String, HedonToyConfigError> {
+    let config_dir = get_config_dir(app).map_err(|_| HedonToyConfigError::ConfigDirFail)?;
     let toy_config_dir = build_path_dir(&[&config_dir, "ToyConfigs"]);
     Ok(build_path_file(&[
         &toy_config_dir,
@@ -62,11 +62,8 @@ pub fn default_toy_settings_path(
 }
 
 /// The file `toy_name`'s settings are loaded from and saved to now.
-pub fn toy_settings_path(
-    app: &AppHandle,
-    toy_name: &str,
-) -> Result<String, VibeCheckToyConfigError> {
-    // Managed state, not VibeCheck's state lock: settings are loaded and
+pub fn toy_settings_path(app: &AppHandle, toy_name: &str) -> Result<String, HedonToyConfigError> {
+    // Managed state, not Hedon's state lock: settings are loaded and
     // saved while that's held
     let location = app
         .try_state::<ToySettingsLocations>()
@@ -86,8 +83,8 @@ fn resolve(
     location: Option<&ToySettingsLocation>,
     toy_name: &str,
     avatar_key: impl FnOnce() -> Option<String>,
-    default: impl FnOnce() -> Result<String, VibeCheckToyConfigError>,
-) -> Result<String, VibeCheckToyConfigError> {
+    default: impl FnOnce() -> Result<String, HedonToyConfigError>,
+) -> Result<String, HedonToyConfigError> {
     let given = location.and_then(|location| {
         let avatar_key = avatar_key();
         location(ToySettingsQuery {
@@ -105,7 +102,7 @@ fn resolve(
 mod tests {
     use super::*;
 
-    fn default() -> Result<String, VibeCheckToyConfigError> {
+    fn default() -> Result<String, HedonToyConfigError> {
         Ok("ToyConfigs/Lush.json".into())
     }
 

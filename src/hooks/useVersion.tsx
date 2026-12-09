@@ -8,7 +8,7 @@ import { INVOKE } from "../data/constants";
 export function useVersion() {
   const [version, setVersion] = useState("");
   // The app's product name from its tauri.conf.json
-  const [appName, setAppName] = useState("VibeCheck");
+  const [appName, setAppName] = useState("Hedon");
 
   async function getVersion() {
     try {

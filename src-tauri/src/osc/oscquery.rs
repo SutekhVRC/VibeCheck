@@ -1,16 +1,16 @@
 /*
- * OSCQuery mode: advertises VibeCheck so VRChat sends it OSC, and finds out
+ * OSCQuery mode: advertises Hedon so VRChat sends it OSC, and finds out
  * where VRChat listens.
  *
- * While the app runs in OSCQuery mode (not only while VibeCheck is on), a
+ * While the app runs in OSCQuery mode (not only while Hedon is on), a
  * task:
- * - advertises VibeCheck's OSC port over OSCQuery (mDNS + HTTP), so VRChat
+ * - advertises Hedon's OSC port over OSCQuery (mDNS + HTTP), so VRChat
  *   finds it and sends avatar parameters there;
  * - reads the port VRChat receives OSC on every few seconds, for sending
  *   battery levels (VRChat's OSCQuery service is the one the avatar catalog
  *   found, see avatar_catalog.rs).
  *
- * The UDP port itself is held by VibeCheck's OSC listeners (the session's
+ * The UDP port itself is held by Hedon's OSC listeners (the session's
  * OSC input while on, the off-state listener while off), on every interface:
  * VRChat ignores the advertised OSC address and sends to the machine's LAN
  * address. VRChat also ignores the mDNS goodbye and keeps sending to a port
@@ -21,14 +21,14 @@
  * finds over OSCQuery. With nothing listening there, those sends fail, and
  * through Proton enough failures make VRChat stop sending OSC for the session
  * ("OSC sending failed too often"). So the task also holds 9001 while it's
- * free, and throws away what arrives: the same data arrives on VibeCheck's
+ * free, and throws away what arrives: the same data arrives on Hedon's
  * own port. It only notes when VRChat's data last arrived, for noticing when
- * it doesn't arrive on VibeCheck's own port (data_watch.rs). If another app has 9001, it's the one listening; the task tries
+ * it doesn't arrive on Hedon's own port (data_watch.rs). If another app has 9001, it's the one listening; the task tries
  * again every few seconds in case it lets go.
  *
  * The user can make the task let go of 9001 (Settings > VRChat connection), so
  * another app can have it. It then stays let go until the user asks for it to
- * be held again, or VibeCheck restarts.
+ * be held again, or Hedon restarts.
  *
  * Changes are logged to the diagnostics log under `oscquery`.
  */
@@ -37,20 +37,20 @@ use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use hedon_core::{Diagnostics, ModuleInstanceId};
 use log::{info, warn};
 use parking_lot::Mutex;
 use rosc::OscPacket;
 use tokio::net::UdpSocket;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
-use vibecheck_core::{Diagnostics, ModuleInstanceId};
 use vrcoscquery::{discovery, OscQueryService};
 
 use super::avatar_catalog::AvatarCatalog;
 use super::DEFAULT_BIND;
 
-/// The name VibeCheck advertises.
-const SERVICE_NAME: &str = "VibeCheck";
+/// The name Hedon advertises.
+const SERVICE_NAME: &str = "Hedon";
 
 /// How long reading VRChat's HOST_INFO may take.
 const LOOKUP_TIMEOUT: Duration = Duration::from_secs(3);
@@ -81,7 +81,7 @@ pub struct OscQueryStatus {
     pub vrchat: Option<SocketAddrV4>,
     /// Why advertising failed, if it did.
     pub error: Option<String>,
-    /// Whether VibeCheck is holding VRChat's default port (9001), so VRChat's
+    /// Whether Hedon is holding VRChat's default port (9001), so VRChat's
     /// sends there don't fail.
     pub holding_default_port: bool,
     /// When VRChat's data last arrived on its default port, while held
@@ -168,7 +168,7 @@ impl OscQuery {
         self.status.lock().vrchat
     }
 
-    /// Whether VRChat's data arrived on its default port, while VibeCheck
+    /// Whether VRChat's data arrived on its default port, while Hedon
     /// holds it, in the last `within`.
     pub fn default_port_data_within(&self, within: Duration) -> bool {
         self.status
@@ -191,16 +191,16 @@ async fn run(
     let osc_addr = SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, osc_port);
     let _service = match OscQueryService::start(SERVICE_NAME, osc_addr).await {
         Ok(service) => {
-            info!("OSCQuery: advertising VibeCheck on port {}", osc_port);
+            info!("OSCQuery: advertising Hedon on port {}", osc_port);
             log(format!(
-                "Advertising VibeCheck: VRChat will send OSC to port {osc_port}"
+                "Advertising Hedon: VRChat will send OSC to port {osc_port}"
             ));
             status.lock().advertising = Some(osc_port);
             service
         }
         Err(e) => {
-            warn!("OSCQuery: couldn't advertise VibeCheck: {}", e);
-            log(format!("Couldn't advertise VibeCheck: {e}"));
+            warn!("OSCQuery: couldn't advertise Hedon: {}", e);
+            log(format!("Couldn't advertise Hedon: {e}"));
             status.lock().error = Some(e.to_string());
             return;
         }

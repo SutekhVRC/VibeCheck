@@ -4,9 +4,9 @@ import { AlertTriangle, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 /**
- * Says when VRChat is running but none of its OSC data reaches VibeCheck
+ * Says when VRChat is running but none of its OSC data reaches Hedon
  * (the backend decides, see src-tauri/src/osc/data_watch.rs). Goes away when
- * data arrives, VibeCheck is turned off, or it's dismissed.
+ * data arrives, Hedon is turned off, or it's dismissed.
  */
 export default function OscDataBanner({
   onOpenSettings,
@@ -38,11 +38,11 @@ export default function OscDataBanner({
         </div>
         <div className="text-xs text-theme-muted">
           VRChat is running, but toys won&rsquo;t react until its data reaches
-          VibeCheck. In VRChat, turn OSC off and on again (Action Menu &gt;
-          Options &gt; OSC).{" "}
+          Hedon. In VRChat, turn OSC off and on again (Action Menu &gt; Options
+          &gt; OSC).{" "}
           {manual
             ? "If that doesn’t help, check that Listening in Settings > VRChat is the address VRChat sends to (127.0.0.1:9001 by default), or use Automatic."
-            : "If that doesn’t help, use Manual under Settings > VRChat. A firewall blocking VibeCheck can also cause this."}
+            : "If that doesn’t help, use Manual under Settings > VRChat. A firewall blocking Hedon can also cause this."}
         </div>
       </div>
       {onOpenSettings && (

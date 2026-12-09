@@ -1,10 +1,10 @@
 /*
  * The connection toys are reached through: a Buttplug server.
  *
- * - Local (the default): VibeCheck's own server, in-process, using this
+ * - Local (the default): Hedon's own server, in-process, using this
  *   computer's Bluetooth and the Lovense USB dongle (util/bluetooth.rs).
  * - Intiface: Intiface Central (desktop, or the phone app) over websocket.
- *   For computers without Bluetooth: toys pair with the phone, and VibeCheck
+ *   For computers without Bluetooth: toys pair with the phone, and Hedon
  *   drives them through it over the local network.
  *
  * Everything after the connection (scanning, outputs, battery, saved toys)
@@ -40,7 +40,7 @@ use crate::{
     util::bluetooth,
     vcore::{
         ipc::call_plane::{save_config, ToyManagementEvent},
-        state::VibeCheckState,
+        state::HedonState,
     },
 };
 
@@ -50,15 +50,15 @@ pub const RETRY_EVERY: Duration = Duration::from_secs(5);
 /// How long to wait for the old connection's toys to leave when switching.
 const SWITCH_TIMEOUT: Duration = Duration::from_secs(5);
 
-/// The name VibeCheck gives itself to the Buttplug server.
-const CLIENT_NAME: &str = "VibeCheck";
+/// The name Hedon gives itself to the Buttplug server.
+const CLIENT_NAME: &str = "Hedon";
 
 /// Where toys are reached (saved in Config.json as `toy_connection`).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(tag = "mode")]
 #[ts(export)]
 pub enum ToyConnection {
-    /// VibeCheck's own server: this computer's Bluetooth and Lovense dongle.
+    /// Hedon's own server: this computer's Bluetooth and Lovense dongle.
     #[default]
     Local,
     /// Intiface Central at `address`, e.g. `ws://192.168.1.20:12345`.
@@ -167,7 +167,7 @@ async fn connect(connection: &ToyConnection) -> Result<ButtplugClient, String> {
     match connection {
         ToyConnection::Local => bluetooth::vc_toy_client_server_init(CLIENT_NAME)
             .await
-            .map_err(|e| format!("Couldn't start VibeCheck's toy service: {e:?}")),
+            .map_err(|e| format!("Couldn't start Hedon's toy service: {e:?}")),
         ToyConnection::Intiface { address } => {
             let transport = ButtplugWebsocketClientTransport::new_insecure_connector(address);
             let connector =
@@ -186,7 +186,7 @@ async fn connect(connection: &ToyConnection) -> Result<ButtplugClient, String> {
 
 /// Everything `run` needs from the app.
 pub struct ToyServiceContext {
-    pub state: Arc<Mutex<VibeCheckState>>,
+    pub state: Arc<Mutex<HedonState>>,
     pub status: Arc<Mutex<ToyServiceStatus>>,
     pub app_handle: AppHandle,
     pub tme_send: UnboundedSender<ToyManagementEvent>,
@@ -264,7 +264,7 @@ pub async fn run(ctx: ToyServiceContext, mut connection: watch::Receiver<ToyConn
             _ = &mut handler => {
                 ctx.state.lock().bp_client = None;
                 let lost = match current {
-                    ToyConnection::Local => "VibeCheck's toy service stopped".to_owned(),
+                    ToyConnection::Local => "Hedon's toy service stopped".to_owned(),
                     ToyConnection::Intiface { address } => format!(
                         "Lost the connection to Intiface at {address}. Trying again…"
                     ),

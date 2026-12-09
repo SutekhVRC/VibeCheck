@@ -15,7 +15,7 @@ use super::ToBackend;
 
 #[derive(Deserialize, Serialize, Debug, Clone, TS)]
 #[ts(export)]
-pub struct FeVibeCheckConfig {
+pub struct FeHedonConfig {
     pub networking: FeOSCNetworking,
     pub scan_on_disconnect: bool,
     pub minimize_on_exit: bool,
@@ -28,7 +28,7 @@ pub struct FeVibeCheckConfig {
     pub scan_length: u32,
     /// Theme id; one that doesn't exist shows the default theme.
     pub theme: String,
-    /// Pressing the scan button turns VibeCheck on first.
+    /// Pressing the scan button turns Hedon on first.
     pub auto_enable_on_scan: bool,
     /// The sidebar is collapsed to icons.
     pub sidebar_collapsed: bool,
@@ -41,21 +41,21 @@ pub struct FeVibeCheckConfig {
 #[derive(Deserialize, Serialize, Debug, Clone, TS)]
 #[ts(export)]
 pub struct FeOSCNetworking {
-    /// Manual mode: where VibeCheck listens.
+    /// Manual mode: where Hedon listens.
     pub bind: String,
-    /// Manual mode: where VibeCheck sends.
+    /// Manual mode: where Hedon sends.
     pub remote: String,
     pub mode: FeOscMode,
-    /// OSCQuery mode: the port VibeCheck listens on (picked once, kept).
+    /// OSCQuery mode: the port Hedon listens on (picked once, kept).
     /// Read-only: the backend picks it.
     pub oscquery_port: Option<u16>,
 }
 
-/// How VibeCheck and VRChat find each other.
+/// How Hedon and VRChat find each other.
 #[derive(Deserialize, Serialize, Debug, Clone, Copy, PartialEq, Eq, TS)]
 #[ts(export)]
 pub enum FeOscMode {
-    /// Automatic: VibeCheck advertises its own port over OSCQuery.
+    /// Automatic: Hedon advertises its own port over OSCQuery.
     OscQuery,
     /// The bind and remote addresses set by hand.
     Manual,
@@ -71,21 +71,21 @@ pub struct FeOscQueryStatus {
     pub vrchat: Option<String>,
     /// Why advertising failed, if it did.
     pub error: Option<String>,
-    /// Whether VibeCheck holds VRChat's default port (9001) so VRChat's sends
+    /// Whether Hedon holds VRChat's default port (9001) so VRChat's sends
     /// there don't fail. False while another app has it.
     pub holding_default_port: bool,
-    /// The user let go of the default port, so VibeCheck won't hold it until
+    /// The user let go of the default port, so Hedon won't hold it until
     /// told to, or restarted.
     pub default_port_let_go: bool,
-    /// Whether VRChat's OSC data reaches VibeCheck (in either mode).
+    /// Whether VRChat's OSC data reaches Hedon (in either mode).
     pub data: FeOscData,
 }
 
-/// Whether VRChat's OSC data reaches VibeCheck (see osc/data_watch.rs).
+/// Whether VRChat's OSC data reaches Hedon (see osc/data_watch.rs).
 #[derive(Serialize, Debug, Clone, Copy, PartialEq, Eq, TS)]
 #[ts(export)]
 pub enum FeOscData {
-    /// VibeCheck is off.
+    /// Hedon is off.
     Off,
     /// Nothing has arrived yet, and that may be normal.
     Waiting,
@@ -335,7 +335,7 @@ impl PartialEq<VCFeatureType> for FeVCFeatureType {
 }
 
 /// One batch of live values for the diagnostics view, sent about 10 times a
-/// second while it's open and VibeCheck is on.
+/// second while it's open and Hedon is on.
 #[derive(Serialize, Clone, Debug, TS)]
 #[ts(export)]
 pub struct FeDiagnostics {
@@ -486,7 +486,7 @@ pub struct FeAvatarParameter {
 pub enum FeParamKind {
     Float,
     Bool,
-    /// VibeCheck can't use ints
+    /// Hedon can't use ints
     Int,
     Other,
 }
@@ -507,7 +507,7 @@ pub enum FeParamGroup {
 #[ts(export)]
 pub struct FeFeatureCheck {
     pub missing: Vec<FeMissingParameter>,
-    /// Parameters the avatar has but VibeCheck can't use (ints)
+    /// Parameters the avatar has but Hedon can't use (ints)
     pub unusable: Vec<FeAvatarParameter>,
     /// Input filter tags that match none of the avatar's SPS zones
     pub unmatched_tags: Vec<String>,

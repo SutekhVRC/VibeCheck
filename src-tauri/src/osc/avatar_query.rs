@@ -1,9 +1,9 @@
 /*
- * Fills in the avatar's current parameter values when VibeCheck starts
+ * Fills in the avatar's current parameter values when Hedon starts
  * listening and after each avatar change.
  *
  * VRChat only sends a parameter over OSC when its value changes. So when
- * VibeCheck turns on mid-session, or a new avatar loads, toys would wait
+ * Hedon turns on mid-session, or a new avatar loads, toys would wait
  * for the next change; and some parameters are set once when the avatar
  * loads and never change at all (an SPS plug's LengthMult2, a socket's
  * DepthRadius), so they'd never arrive.
@@ -29,9 +29,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use hedon_core::{Diagnostics, ModuleInstanceId, PortId, Signal, SignalPlane};
 use log::{debug, info};
 use parking_lot::Mutex;
-use vibecheck_core::{Diagnostics, ModuleInstanceId, PortId, Signal, SignalPlane};
 use vrcoscquery::discovery;
 use vrcoscquery::node::{OSCQueryNode, OSCQueryValue};
 

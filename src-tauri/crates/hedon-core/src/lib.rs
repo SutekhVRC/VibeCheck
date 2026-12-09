@@ -1,6 +1,6 @@
-//! Module runtime for VibeCheck.
+//! Module runtime for Hedon.
 //!
-//! VibeCheck is built as a pipeline of modules:
+//! Hedon is built as a pipeline of modules:
 //!
 //! ```text
 //! Inputs  ->  Processors  ->  Safety layer  ->  Outputs

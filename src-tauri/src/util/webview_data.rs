@@ -4,8 +4,8 @@
  *
  * The webview keeps its cache and local storage in the app's local data
  * folder (Tauri's app_local_data_dir):
- * - Linux: ~/.local/share/com.vibecheck (WebKitGTK cache and storage)
- * - Windows: %LOCALAPPDATA%\com.vibecheck (WebView2's EBWebView folder)
+ * - Linux: ~/.local/share/com.hedon (WebKitGTK cache and storage)
+ * - Windows: %LOCALAPPDATA%\com.hedon (WebView2's EBWebView folder)
  *
  * 0.6.5 to 0.7.33 deleted that data whenever the version changed, and could
  * leave half of it, which the webview then ran on. Nothing needs it cleared:
@@ -15,7 +15,7 @@
  * which is how it's known they ran here; it goes with the data.
  *
  * Everything in the folder goes, except the log folder (KEEP). Anything else
- * VibeCheck ever stores there must be added to KEEP.
+ * Hedon ever stores there must be added to KEEP.
  *
  * It's all or nothing: everything is first moved aside, and only then
  * deleted; if something can't be moved, what was is put back, the old data is
@@ -23,7 +23,7 @@
  * processes still use it, for example those of the version that was just
  * replaced: they're given WAIT_FOR_WEBVIEW to close.
  *
- * Only the running VibeCheck may do this (plugin() comes after the
+ * Only the running Hedon may do this (plugin() comes after the
  * single-instance plugin, which ends a second one): another process would
  * take the data from under its window.
  *
@@ -41,9 +41,9 @@ use tauri::plugin::{Builder, TauriPlugin};
 use tauri::Wry;
 
 /// Written by the versions that cleared the data on every update
-const VERSION_FILE: &str = "vibecheck-version";
+const VERSION_FILE: &str = "hedon-version";
 
-/// VibeCheck's own entries in the folder, never deleted. The log is already
+/// Hedon's own entries in the folder, never deleted. The log is already
 /// open when this runs, and its old session's log is what a bug report needs
 /// after an update.
 const KEEP: &[&str] = &[crate::util::log_file::LOG_FOLDER];
@@ -176,7 +176,7 @@ mod tests {
 
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "vibecheck-test-webview-{}-{}",
+            "hedon-test-webview-{}-{}",
             name,
             std::process::id()
         ));
@@ -233,18 +233,18 @@ mod tests {
         let dir = marked("logs");
         let logs = dir.join(crate::util::log_file::LOG_FOLDER);
         fs::create_dir_all(&logs).unwrap();
-        fs::write(logs.join("VibeCheck.log"), "this session").unwrap();
-        fs::write(logs.join("VibeCheck.old.log"), "the session before").unwrap();
+        fs::write(logs.join("Hedon.log"), "this session").unwrap();
+        fs::write(logs.join("Hedon.old.log"), "the session before").unwrap();
         fs::create_dir_all(dir.join("EBWebView/Default")).unwrap();
 
         assert!(clear_if_marked(&dir).unwrap());
         assert!(!dir.join("EBWebView").exists());
         assert_eq!(
-            fs::read_to_string(logs.join("VibeCheck.log")).unwrap(),
+            fs::read_to_string(logs.join("Hedon.log")).unwrap(),
             "this session"
         );
         assert_eq!(
-            fs::read_to_string(logs.join("VibeCheck.old.log")).unwrap(),
+            fs::read_to_string(logs.join("Hedon.old.log")).unwrap(),
             "the session before"
         );
         fs::remove_dir_all(&dir).unwrap();

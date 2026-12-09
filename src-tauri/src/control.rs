@@ -1,6 +1,6 @@
 /*
  * Control: what the window shows and does, for code outside the window (an
- * app built on VibeCheck, see extensions.rs). It reads the app's state as a
+ * app built on Hedon, see extensions.rs). It reads the app's state as a
  * snapshot and changes it through the same paths as the window's buttons
  * and the tray, so nothing behaves differently, and the window follows
  * every change:
@@ -47,7 +47,7 @@ pub struct Control {
 /// The app's state, as the window shows it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ControlState {
-    /// VibeCheck is on (listening to VRChat).
+    /// Hedon is on (listening to VRChat).
     pub on: bool,
     /// Panic stop is active: every toy stopped until resumed.
     pub panicked: bool,
@@ -87,7 +87,7 @@ pub enum ToyService {
 }
 
 impl Control {
-    /// A handle for the app `app` runs (call once VibeCheck has started,
+    /// A handle for the app `app` runs (call once Hedon has started,
     /// e.g. from `Extensions::on_start`).
     pub fn new(app: &AppHandle) -> Self {
         Self { app: app.clone() }
@@ -134,20 +134,20 @@ impl Control {
         snapshot
     }
 
-    /// Turns VibeCheck on, as the tray's menu does (through the window, so
+    /// Turns Hedon on, as the tray's menu does (through the window, so
     /// its switch follows; if turning on fails, the window says why).
     pub fn turn_on(&self) {
         info!("Turning on (control)");
         emit_core_event(&self.app, FeCoreEvent::State(FeStateEvent::Enable));
     }
 
-    /// Turns VibeCheck off, as the tray's menu does (scanning stops first).
+    /// Turns Hedon off, as the tray's menu does (scanning stops first).
     pub fn turn_off(&self) {
         info!("Turning off (control)");
         emit_core_event(&self.app, FeCoreEvent::State(FeStateEvent::Disable));
     }
 
-    /// Looks for toys, as the window's scan button does: while VibeCheck is
+    /// Looks for toys, as the window's scan button does: while Hedon is
     /// on, or turning it on first if "Turn on when scanning" is set. The
     /// scan stops by itself after the scan length (or with
     /// [`stop_scan`](Self::stop_scan)).
@@ -163,7 +163,7 @@ impl Control {
         let event = match (on, turn_on) {
             (true, _) => FeStateEvent::Scan,
             (false, true) => FeStateEvent::EnableAndScan,
-            (false, false) => return Err("VibeCheck is off".into()),
+            (false, false) => return Err("Hedon is off".into()),
         };
         info!("Scanning (control)");
         emit_core_event(&self.app, FeCoreEvent::State(event));
@@ -232,10 +232,10 @@ impl Control {
 }
 
 /// The opaque key for an avatar id: a SHA-256 of it (with a fixed prefix,
-/// so it's VibeCheck's own), 32 hex digits. Stable across runs and
+/// so it's Hedon's own), 32 hex digits. Stable across runs and
 /// versions.
 pub(crate) fn avatar_key(id: &str) -> String {
-    let digest = Sha256::digest(format!("VibeCheck avatar key\0{id}").as_bytes());
+    let digest = Sha256::digest(format!("Hedon avatar key\0{id}").as_bytes());
     digest[..16].iter().map(|b| format!("{b:02x}")).collect()
 }
 

@@ -19,7 +19,7 @@
 
 use std::collections::HashMap;
 
-use vibecheck_core::Signal;
+use hedon_core::Signal;
 
 use crate::toy_handling::input_processor::InputProcessor;
 

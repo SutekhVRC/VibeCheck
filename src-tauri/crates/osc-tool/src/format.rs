@@ -102,10 +102,7 @@ mod tests {
     #[test]
     fn short_names_become_avatar_parameters() {
         assert_eq!(osc_address("Boop"), "/avatar/parameters/Boop");
-        assert_eq!(
-            osc_address("vibecheck/state"),
-            "/avatar/parameters/vibecheck/state"
-        );
+        assert_eq!(osc_address("hedon/state"), "/avatar/parameters/hedon/state");
         assert_eq!(osc_address("/avatar/change"), "/avatar/change");
     }
 

@@ -30,7 +30,7 @@ OPTIONS:
     -h, --help    Show this help.
 
 VRChat must be running with OSC on. This only reads from VRChat, so it's safe
-to run while VRChat and VibeCheck are open. The file holds parameter names,
+to run while VRChat and Hedon are open. The file holds parameter names,
 types and current values; it doesn't include the avatar's id.";
 
 #[derive(Debug, PartialEq)]

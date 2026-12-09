@@ -18,16 +18,16 @@ vrchat: string | null,
  */
 error: string | null, 
 /**
- * Whether VibeCheck holds VRChat's default port (9001) so VRChat's sends
+ * Whether Hedon holds VRChat's default port (9001) so VRChat's sends
  * there don't fail. False while another app has it.
  */
 holding_default_port: boolean, 
 /**
- * The user let go of the default port, so VibeCheck won't hold it until
+ * The user let go of the default port, so Hedon won't hold it until
  * told to, or restarted.
  */
 default_port_let_go: boolean, 
 /**
- * Whether VRChat's OSC data reaches VibeCheck (in either mode).
+ * Whether VRChat's OSC data reaches Hedon (in either mode).
  */
 data: FeOscData, };

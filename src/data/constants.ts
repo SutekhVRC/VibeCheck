@@ -10,18 +10,18 @@ export const INVOKE = {
   ALTER_TOY: "alter_toy",
   CLEAR_OSC_CONFIG: "clear_osc_config",
   SIMULATE_TOY_FEATURE: "simulate_device_feature",
-  VERSION: "vibecheck_version",
-  UPDATER_ENABLED: "vibecheck_updater_enabled",
+  VERSION: "hedon_version",
+  UPDATER_ENABLED: "hedon_updater_enabled",
   GET_TOY_CONNECTION: "get_toy_connection",
   SET_TOY_CONNECTION: "set_toy_connection",
   SET_SAVED_INTIFACE_ADDRESSES: "set_saved_intiface_addresses",
-  START_SCAN: "vibecheck_start_bt_scan",
-  STOP_SCAN: "vibecheck_stop_bt_scan",
-  ENABLE: "vibecheck_enable",
-  DISABLE: "vibecheck_disable",
-  GET_CONFIG: "get_vibecheck_config",
-  SET_CONFIG: "set_vibecheck_config",
-  RESET_CONFIG: "reset_vibecheck_config",
+  START_SCAN: "hedon_start_bt_scan",
+  STOP_SCAN: "hedon_stop_bt_scan",
+  ENABLE: "hedon_enable",
+  DISABLE: "hedon_disable",
+  GET_CONFIG: "get_hedon_config",
+  SET_CONFIG: "set_hedon_config",
+  RESET_CONFIG: "reset_hedon_config",
   OPEN_BROWSER: "open_default_browser",
   OFFLINE_SYNC: "sync_offline_toys",
   REMOVE_OFFLINE_TOY: "remove_offline_toy",
@@ -42,20 +42,20 @@ export const PANIC_HOTKEY = "Ctrl+Alt+P";
 
 export const OSC = {
   PARAM_PREFIX: "/avatar/parameters/",
-  DATA_PREFIX: "vibecheck/osc_data/",
+  DATA_PREFIX: "hedon/osc_data/",
 } as const;
 
 export const TOOLTIP = {
   VrChatGroup: {
-    text: "Vibecheck VRChat Group",
+    text: "Hedon VRChat Group",
     link: "VRChatGroup",
   },
   Discord: {
-    text: "Vibecheck Discord",
+    text: "Hedon Discord",
     link: "Discord",
   },
   Github: {
-    text: "Vibecheck Github",
+    text: "Hedon Github",
     link: "Github",
   },
   Enabled: {
@@ -63,15 +63,15 @@ export const TOOLTIP = {
     link: "",
   },
   OSC_Data: {
-    text: "If vibecheck should send OSC data to VRChat",
+    text: "If hedon should send OSC data to VRChat",
     link: "ToyOptions",
   },
   Anatomy: {
-    text: "Anatomy types can be used as a category filter to disable/enable multiple toys at the same time from VRChat using the VibeCheck OSC API",
+    text: "Anatomy types can be used as a category filter to disable/enable multiple toys at the same time from VRChat using the Hedon OSC API",
     link: "ToyOptions",
   },
   InputProcessor: {
-    text: "Choose the way VibeCheck processes input. Example: If your avatar is using SPS and you want VibeCheck to interact with it, switch to SPS.",
+    text: "Choose the way Hedon processes input. Example: If your avatar is using SPS and you want Hedon to interact with it, switch to SPS.",
     link: "FeatureOptions",
   },
   InputFilter: {
@@ -115,11 +115,11 @@ export const TOOLTIP = {
     link: "FeatureOptions",
   },
   OSC_Bind: {
-    text: "Where VibeCheck listens for VRChat's OSC (Default: 127.0.0.1:9001)",
+    text: "Where Hedon listens for VRChat's OSC (Default: 127.0.0.1:9001)",
     link: "",
   },
   OSC_Remote: {
-    text: "Where VibeCheck sends OSC to VRChat, e.g. battery levels (Default: 127.0.0.1:9000)",
+    text: "Where Hedon sends OSC to VRChat, e.g. battery levels (Default: 127.0.0.1:9000)",
     link: "",
   },
   OSC_Send: {
@@ -127,7 +127,7 @@ export const TOOLTIP = {
     link: "",
   },
   ToyConnection: {
-    text: "How VibeCheck reaches your toys. Bluetooth: this computer's own Bluetooth (and the Lovense USB dongle). Intiface Central: through the Intiface Central app on this computer or your phone, for computers without Bluetooth. Switching disconnects the toys on the old connection.",
+    text: "How Hedon reaches your toys. Bluetooth: this computer's own Bluetooth (and the Lovense USB dongle). Intiface Central: through the Intiface Central app on this computer or your phone, for computers without Bluetooth. Switching disconnects the toys on the old connection.",
     link: "IntifaceCentral",
   },
   IntifaceAddress: {
@@ -143,11 +143,11 @@ export const TOOLTIP = {
     link: "",
   },
   AutoEnableOnScan: {
-    text: "Turn VibeCheck on automatically when you press the button to look for toys. When off, you need to turn VibeCheck on first.",
+    text: "Turn Hedon on automatically when you press the button to look for toys. When off, you need to turn Hedon on first.",
     link: "",
   },
   MinimizeOnExit: {
-    text: "Minimize VibeCheck instead of exiting.",
+    text: "Minimize Hedon instead of exiting.",
     link: "",
   },
   DesktopNotifications: {
@@ -159,11 +159,11 @@ export const TOOLTIP = {
     link: "",
   },
   PanicStop: {
-    text: "Stop every toy right now. They stay stopped until you press Resume. Also: Ctrl+Alt+P anywhere, or the vibecheck/api/panic avatar parameter.",
+    text: "Stop every toy right now. They stay stopped until you press Resume. Also: Ctrl+Alt+P anywhere, or the hedon/api/panic avatar parameter.",
     link: "",
   },
   OscMode: {
-    text: "Automatic: VibeCheck picks its own port and VRChat finds it over OSCQuery, so it doesn't clash with other OSC apps. Manual: set the addresses yourself (9001 and 9000 by default).",
+    text: "Automatic: Hedon picks its own port and VRChat finds it over OSCQuery, so it doesn't clash with other OSC apps. Manual: set the addresses yourself (9001 and 9000 by default).",
     link: "",
   },
   MasterIntensity: {

@@ -20,14 +20,14 @@ pub(crate) const DEFAULT_BIND: SocketAddrV4 = SocketAddrV4::new(Ipv4Addr::LOCALH
 const DEFAULT_REMOTE: SocketAddrV4 = SocketAddrV4::new(Ipv4Addr::LOCALHOST, 9000);
 
 /// How long [`OSCNetworking::claim_saved_port`] waits for a busy saved port
-/// to become free (e.g. a previous VibeCheck still closing) before moving.
+/// to become free (e.g. a previous Hedon still closing) before moving.
 const PORT_FREE_WAIT: Duration = Duration::from_secs(5);
 const PORT_FREE_POLL: Duration = Duration::from_millis(250);
 
-/// How VibeCheck and VRChat find each other.
+/// How Hedon and VRChat find each other.
 #[derive(Deserialize, Serialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OscMode {
-    /// VibeCheck listens on its own port and advertises it over OSCQuery;
+    /// Hedon listens on its own port and advertises it over OSCQuery;
     /// VRChat finds it and sends there. Battery levels go to the port VRChat
     /// advertises. No port to clash with other OSC apps.
     OscQuery,
@@ -37,15 +37,15 @@ pub enum OscMode {
 
 #[derive(Deserialize, Serialize, Debug, Clone)]
 pub struct OSCNetworking {
-    /// Manual mode: where VibeCheck listens.
+    /// Manual mode: where Hedon listens.
     pub bind: SocketAddrV4,
-    /// Manual mode: where VibeCheck sends (battery levels).
+    /// Manual mode: where Hedon sends (battery levels).
     pub remote: SocketAddrV4,
     /// Missing in configs from before OSCQuery mode; [`settle`](Self::settle)
     /// fills it in.
     #[serde(default)]
     pub mode: Option<OscMode>,
-    /// OSCQuery mode: the port VibeCheck listens on, picked once and kept, so
+    /// OSCQuery mode: the port Hedon listens on, picked once and kept, so
     /// it's the same every run. VRChat keeps sending to a port it has found
     /// (it ignores the mDNS goodbye), so changing it would leave VRChat
     /// sending to a closed port.
@@ -70,7 +70,7 @@ impl OSCNetworking {
     }
 
     /// Fills in what older configs lack, and picks the OSCQuery port if
-    /// there's none yet. Never changes a saved port: VibeCheck may be holding
+    /// there's none yet. Never changes a saved port: Hedon may be holding
     /// it itself (see [`claim_saved_port`](Self::claim_saved_port) for
     /// startup). Returns whether anything changed (so the config gets saved).
     ///
@@ -103,9 +103,9 @@ impl OSCNetworking {
         changed
     }
 
-    /// At startup, before VibeCheck binds anything: makes sure the saved
+    /// At startup, before Hedon binds anything: makes sure the saved
     /// OSCQuery port can be used. If it's busy, waits up to
-    /// [`PORT_FREE_WAIT`] for it to free up (e.g. the previous VibeCheck is
+    /// [`PORT_FREE_WAIT`] for it to free up (e.g. the previous Hedon is
     /// still closing), and only then moves to another port. Moving is a last
     /// resort: VRChat keeps sending to a port it has found, until it
     /// restarts. Returns whether the port changed.
@@ -146,10 +146,10 @@ impl OSCNetworking {
         }
     }
 
-    /// Where VibeCheck listens for OSC.
+    /// Where Hedon listens for OSC.
     ///
     /// In OSCQuery mode that's every interface: VRChat ignores the address
-    /// VibeCheck advertises and sends to the machine's LAN address instead,
+    /// Hedon advertises and sends to the machine's LAN address instead,
     /// so listening only on 127.0.0.1 would get nothing.
     pub fn listen_addr(&self) -> SocketAddrV4 {
         match self.mode() {
@@ -161,7 +161,7 @@ impl OSCNetworking {
         }
     }
 
-    /// Where VibeCheck sends OSC to VRChat. In OSCQuery mode, `vrchat` is the
+    /// Where Hedon sends OSC to VRChat. In OSCQuery mode, `vrchat` is the
     /// address VRChat advertises (if it's been found); otherwise the default.
     pub fn remote_addr(&self, vrchat: Option<SocketAddrV4>) -> SocketAddrV4 {
         match self.mode() {
@@ -228,7 +228,7 @@ mod tests {
 
     #[test]
     fn settle_never_moves_a_saved_port_even_while_its_held() {
-        // VibeCheck's own listener holds the port whenever settings are saved
+        // Hedon's own listener holds the port whenever settings are saved
         let held = std::net::UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).unwrap();
         let port = held.local_addr().unwrap().port();
         let mut net = OSCNetworking {
@@ -248,7 +248,7 @@ mod tests {
             ..Default::default()
         };
 
-        // Freed while waiting (the previous VibeCheck finished closing): kept
+        // Freed while waiting (the previous Hedon finished closing): kept
         let release = std::thread::spawn(move || {
             std::thread::sleep(Duration::from_millis(300));
             drop(held);

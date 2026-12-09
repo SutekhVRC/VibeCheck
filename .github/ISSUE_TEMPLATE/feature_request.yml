@@ -1,12 +1,12 @@
 name: Feature request
-description: An idea for something VibeCheck could do
+description: An idea for something Hedon could do
 labels: ["enhancement"]
 body:
   - type: textarea
     id: what
     attributes:
       label: What would you like?
-      description: Describe what VibeCheck should do.
+      description: Describe what Hedon should do.
     validations:
       required: true
 
