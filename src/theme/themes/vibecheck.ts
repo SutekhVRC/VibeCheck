@@ -24,9 +24,8 @@ export default defineTheme({
     warning: "#ffc37a",
   },
   logo: {
-    // Keep the logo's own colours; only the black outlines become pale pink
-    // so they stay visible. Bands measured from VibeCheck_logo.png: purple
-    // "VIBE" ~0.15-0.29 brightness, coral lips and "check" ~0.44-0.68.
+    // The name in pale pink, the rings in purple and the dot in coral (the
+    // bands are described in theme/logo.ts).
     stops: [
       { brightness: 0, color: "#fdeef3" },
       { brightness: 0.1, color: "#fdeef3" },

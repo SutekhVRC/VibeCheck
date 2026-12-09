@@ -8,11 +8,12 @@ import { StatusIcon, toyPowerStatus } from "@/components/StatusIcon";
 import ThemedLogo from "@/components/ThemedLogo";
 import { useCoreEventContext } from "@/context/CoreEvents";
 import { PANIC_HOTKEY } from "@/data/constants";
-import type {
-  ExtensionItem,
-  ExtensionPage,
-  ExtensionPageStatus,
-  NoteTone,
+import {
+  appExtensions,
+  type ExtensionItem,
+  type ExtensionPage,
+  type ExtensionPageStatus,
+  type NoteTone,
 } from "@/extensions";
 import { toyKey } from "@/hooks/useToys";
 import { cn } from "@/lib/utils";
@@ -23,7 +24,7 @@ import type { FeVCToy } from "@bindings/FeVCToy";
 import type { ToyPower } from "@bindings/ToyPower";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { type ComponentType, type ReactNode, useEffect, useState } from "react";
-import VibecheckLogo from "../assets/VibeCheck_logo.png";
+import Banner from "../assets/hedon-banner.png";
 
 type SidebarProps = {
   toys: FeVCToy[];
@@ -102,7 +103,7 @@ export default function Sidebar({
       ) : (
         <div className="flex h-14 shrink-0 items-center gap-1 px-3">
           <ThemedLogo
-            src={VibecheckLogo}
+            src={appExtensions.logo ?? Banner}
             className="h-11 min-w-0 flex-1 object-contain object-left"
           />
           <button
