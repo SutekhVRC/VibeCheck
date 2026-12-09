@@ -1,8 +1,9 @@
 # Icon sources
 
-- `app-icon.svg`: the app icon (taskbar, installer, start menu, window).
-- `app-icon-small.svg`: a simpler version (one thick ring) for tiny sizes: the
-  tray and the 16 to 32 px icons.
+- `app-icon.svg`: the app icon (taskbar, installer, start menu, window): two
+  broken rings around a glowing dot, in rose on a dark tile.
+- `app-icon-small.svg`: a simpler version (one thick broken ring and a solid
+  dot) for tiny sizes: the tray and the 16 to 32 px icons.
 
 Regenerate the icons in `src-tauri/icons/` with ImageMagick (8-bit RGBA, as
 Tauri requires):

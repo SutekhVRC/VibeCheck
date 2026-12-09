@@ -2,17 +2,18 @@ import { mix } from "./color";
 import type { LogoStop } from "./types";
 
 /**
- * Builds a gradient map for VibeCheck_logo.png from three colours, keeping
- * the logo's original shading instead of flattening each part to one colour.
+ * Builds a gradient map for the sidebar logo (hedon-banner.png) from three
+ * colours, keeping shading instead of flattening each part to one colour.
  *
- * The logo's colours sit in brightness bands (measured from the PNG):
- * - outlines ~0.03-0.09
- * - purple "VIBE" ~0.15-0.29
- * - coral lips and "check" ~0.44-0.68, with darker lip shadows from ~0.36
+ * The logo's parts sit in brightness bands:
+ * - `outline`: the name, ~0.06
+ * - `vibe`: the rings, ~0.26 (the band runs ~0.15-0.29)
+ * - `lips`: the dot and its glow, ~0.58 (the band runs ~0.36-0.68)
  * - white highlights ~0.97
  *
- * "VIBE" and the lip shadows are darkened towards the background so they
- * keep contrast against light outlines; lip highlights get a little lighter.
+ * The `vibe` band and the low end of the `lips` band are darkened towards the
+ * background so they keep contrast against a light name; the top of the
+ * `lips` band gets a little lighter.
  * `shade` (0-1, default 1) scales how much darker the shaded parts get;
  * lower it for very saturated colours that turn muddy when darkened.
  */

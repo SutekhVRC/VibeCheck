@@ -179,6 +179,13 @@ export type StatusBarItem = {
 };
 
 export type AppExtensions = {
+  /**
+   * The sidebar's logo (an imported image) instead of the app's own. It's
+   * recoloured with the theme like the app's: draw it in grey, where near
+   * black takes the text colour, mid-dark grey (~0.26) the second colour and
+   * mid grey (~0.58) the accent.
+   */
+  logo?: string;
   pages?: ExtensionPage[];
   /** More icons in the status bar */
   statusItems?: StatusBarItem[];

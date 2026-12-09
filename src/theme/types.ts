@@ -75,10 +75,9 @@ export type ThemeDefinition = {
   colors: ThemeColors;
   logo?: {
     /**
-     * Gradient map for VibeCheck_logo.png. Its colours sit in brightness
-     * bands: outlines ~0.03-0.09, purple "VIBE" ~0.26, coral lips and
-     * "check" ~0.53-0.63, white highlights ~0.97.
-     * Default: outlines -> text, "VIBE" -> secondary, lips -> primary.
+     * Gradient map for the sidebar logo (hedon-banner.png). Its parts sit in
+     * brightness bands: the name ~0.06, the rings ~0.26, the dot ~0.58.
+     * Default: name -> text, rings -> secondary, dot -> primary.
      */
     stops?: LogoStop[];
     /** Glow behind the logo as hex. Default: primary. Set to null for none. */
