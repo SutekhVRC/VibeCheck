@@ -57,6 +57,7 @@ import type { StatusLight } from "../extensions/types";
 import type { UpdateStatus } from "../hooks/useUpdate";
 import Button from "../layout/Button";
 import Switch from "../layout/Switch";
+import SurfaceSettings from "./SurfaceSettings";
 import ThemePicker from "./ThemePicker";
 import ToyConnection from "./ToyConnection";
 
@@ -776,9 +777,12 @@ export default function Config({
       title: "Appearance",
       Icon: AppearanceIcon,
       body: (
-        <SettingsBlock keywords="theme colours colors look">
-          <ThemePicker />
-        </SettingsBlock>
+        <>
+          <SettingsBlock keywords="theme colours colors look">
+            <ThemePicker />
+          </SettingsBlock>
+          <SurfaceSettings />
+        </>
       ),
     },
     {

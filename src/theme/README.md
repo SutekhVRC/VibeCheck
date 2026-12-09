@@ -36,7 +36,7 @@ export default defineTheme({
     icon: Rabbit,        // any lucide-react icon
     corners: "round",    // "round" | "sharp"
     shadows: "glow",     // "glow" | "neon" | "hard" | "gloss" | "none"
-    font: "rounded",     // "rounded" | "mono" | "sans"
+    font: "rounded",     // "rounded" | "mono" | "sans" | "serif"
   },
 });
 ```

@@ -72,6 +72,50 @@ html[data-pattern="none"] body::before {
 }
 
 /*
+ * Background art (Settings > Appearance, --art from ThemeProvider's
+ * applySurfaces): the theme's pattern again, three times the size, in its
+ * two accent colours, plus stronger corner glows. Seen through the panels
+ * when they're see-through, and around them.
+ */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  display: none;
+  background: linear-gradient(
+    135deg,
+    rgb(var(--theme-primary) / var(--art, 0)),
+    rgb(var(--theme-secondary) / calc(var(--art, 0) * 0.8))
+  );
+  -webkit-mask-image: var(--theme-pattern);
+  mask-image: var(--theme-pattern);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-size: 720px;
+  mask-size: 720px;
+  -webkit-mask-position: -120px -60px;
+  mask-position: -120px -60px;
+}
+html[data-art]:not([data-pattern="none"]) body::after {
+  display: block;
+}
+html[data-art] {
+  background-image:
+    radial-gradient(
+      ellipse at 20% 15%,
+      rgb(var(--theme-primary) / calc(0.08 + var(--art, 0) * 0.7)),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 85% 90%,
+      rgb(var(--theme-secondary) / calc(0.1 + var(--art, 0) * 0.6)),
+      transparent 55%
+    );
+}
+
+/*
  * decorations.corners = "sharp": square off every rounded corner, including
  * switches, pills and the scrollbar, for brutalist themes.
  */
@@ -97,7 +141,24 @@ html[data-corners="sharp"] .scrollbar::-webkit-scrollbar-thumb {
 @layer components {
   /* Rounded, softly glowing card used for the main panels */
   .theme-panel {
-    @apply rounded-3xl border border-theme-border/70 bg-theme-surface shadow-theme-panel;
+    @apply rounded-3xl border border-theme-border/70 shadow-theme-panel;
+    /* --panel-opacity: Settings > Appearance > See-through (1 solid) */
+    background-color: rgb(var(--theme-surface) / var(--panel-opacity, 1));
+  }
+  /* Layers inside the frame (sidebar, status bar, sticky headings) */
+  .theme-panel-layer {
+    background-color: rgb(var(--theme-background) / var(--panel-opacity, 1));
+  }
+  /* Sticky headings stay nearly solid, so text scrolling under them hides */
+  .theme-panel-heading {
+    background-color: rgb(
+      var(--theme-background) / calc(var(--panel-opacity, 1) + 0.35)
+    );
+  }
+  /* See-through panels blur what's behind them, so text stays readable */
+  html[data-glass] .theme-panel {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
 
   /* Text inputs and selects: a soft fill a shade off the page with a line

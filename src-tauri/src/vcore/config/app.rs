@@ -43,6 +43,14 @@ pub struct VibeCheckConfig {
     /// The sidebar is collapsed to icons
     #[serde(default)]
     pub sidebar_collapsed: bool,
+    /// How solid the panels are, 0.4 to 1.0 (1.0 solid); below 1 the
+    /// background art shows through. Solid in older config files.
+    #[serde(default = "solid_panels")]
+    pub panel_opacity: f64,
+    /// How strongly the theme's background art shows, 0.0 (off) to 1.0. Off
+    /// in older config files.
+    #[serde(default)]
+    pub background_art: f64,
     /// Where toys are reached: VibeCheck's own Bluetooth, or Intiface
     /// Central (util/toy_service.rs). Local in older config files.
     #[serde(default)]
@@ -62,6 +70,13 @@ fn default_theme() -> String {
 fn full_intensity() -> f64 {
     1.0
 }
+
+fn solid_panels() -> f64 {
+    1.0
+}
+
+/// The most see-through the panels can be, so text stays readable
+pub const MIN_PANEL_OPACITY: f64 = 0.4;
 
 pub const DEFAULT_SCAN_LENGTH: u32 = 30;
 /// Longest scan length that can be set, in seconds (0, until stopped, aside)
@@ -85,6 +100,8 @@ impl Default for VibeCheckConfig {
             theme: default_theme(),
             auto_enable_on_scan: false,
             sidebar_collapsed: false,
+            panel_opacity: solid_panels(),
+            background_art: 0.0,
             toy_connection: ToyConnection::Local,
             intiface_addresses: Vec::new(),
         }
@@ -272,13 +289,21 @@ mod tests {
     fn frontend_preferences_default_when_missing() {
         let mut value = serde_json::to_value(VibeCheckConfig::default()).unwrap();
         let map = value.as_object_mut().unwrap();
-        for key in ["theme", "auto_enable_on_scan", "sidebar_collapsed"] {
+        for key in [
+            "theme",
+            "auto_enable_on_scan",
+            "sidebar_collapsed",
+            "panel_opacity",
+            "background_art",
+        ] {
             map.remove(key);
         }
         let config: VibeCheckConfig = serde_json::from_value(value).unwrap();
         assert_eq!(config.theme, "vibecheck");
         assert!(!config.auto_enable_on_scan);
         assert!(!config.sidebar_collapsed);
+        assert_eq!(config.panel_opacity, 1.0);
+        assert_eq!(config.background_art, 0.0);
     }
 
     #[test]
