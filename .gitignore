@@ -34,3 +34,6 @@ notes.md
 
 # secwets
 private_*
+
+# Tauri generated schema (Windows builds only)
+src-tauri/gen/schemas/windows-schema.json
