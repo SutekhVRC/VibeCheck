@@ -38,7 +38,7 @@ use crate::{
     frontend::frontend_native,
     vcore::config::{
         self,
-        app::{config_load, HedonConfig},
+        app::{config_load, HedonConfig, WindowFrame},
     },
 };
 
@@ -262,6 +262,12 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
         vc_state.start_avatar_catalog();
     }
 
+    // The main window (tauri.conf.json, "create": false), made here with
+    // the frame from the config: on Wayland a window's frame can't be
+    // swapped once it's made (tao gives a frameless one an empty title bar)
+    let frame = hedon_state_pointer.lock().config.window_frame;
+    open_main_window(app.app_handle(), frame);
+
     register_panic_hotkey(app.app_handle());
 
     for start in extensions.on_start {
@@ -305,6 +311,35 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
             _ => {}
         }
     });
+}
+
+/// Makes the main window from the app's window config, with `frame`. The
+/// page reads `window.__HEDON_FRAME__` to know which frame it's in
+/// (src/lib/windowFrame.ts).
+fn open_main_window(app: &tauri::AppHandle, frame: WindowFrame) {
+    let Some(config) = app
+        .config()
+        .app
+        .windows
+        .iter()
+        .find(|w| w.label == "main")
+        .cloned()
+    else {
+        logerr!("No main window in the app's config");
+        return;
+    };
+    let system = frame == WindowFrame::System;
+    let built = tauri::WebviewWindowBuilder::from_config(app, &config).and_then(|b| {
+        b.decorations(system)
+            .initialization_script(format!(
+                "window.__HEDON_FRAME__ = {};",
+                if system { "\"system\"" } else { "\"hedon\"" }
+            ))
+            .build()
+    });
+    if let Err(e) = built {
+        logerr!("Couldn't open the main window: {e}");
+    }
 }
 
 /// Registers the panic hotkey. The global shortcut plugin is added after the

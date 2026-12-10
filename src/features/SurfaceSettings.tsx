@@ -1,6 +1,17 @@
-import { BackgroundArtIcon, SeeThroughIcon } from "@/components/icons";
+import {
+  BackgroundArtIcon,
+  SeeThroughIcon,
+  WindowFrameIcon,
+} from "@/components/icons";
+import Button from "@/layout/Button";
+import {
+  frameNeedsRestart,
+  useWindowFrame,
+  type WindowFrame,
+} from "@/lib/windowFrame";
+import { relaunch } from "@tauri-apps/plugin-process";
 import { useEffect, useState } from "react";
-import { LevelSlider } from "../components/Controls";
+import { LevelSlider, Segments } from "../components/Controls";
 import { SettingsRow } from "../components/SettingsPage";
 import { useCoreEventContext } from "../context/CoreEvents";
 import { applySurfaces } from "../theme/ThemeProvider";
@@ -15,9 +26,10 @@ const opacityOf = (seeThrough: number) =>
   1 - seeThrough * (1 - MOST_SEE_THROUGH);
 
 /*
- * Settings > Appearance: how see-through the panels are, and how strongly
- * the theme's background art shows behind them. Shown live while dragging
- * (applySurfaces), saved in Config.json when let go.
+ * Settings > Appearance: the window's frame (Hedon's own or the system's,
+ * lib/windowFrame.ts; saved in Config.json), how see-through the panels are, and how strongly
+ * the theme's background art shows behind them. The surfaces are shown
+ * live while dragging (applySurfaces), saved in Config.json when let go.
  */
 export default function SurfaceSettings() {
   const { config, saveConfig } = useCoreEventContext();
@@ -28,9 +40,39 @@ export default function SurfaceSettings() {
   // Follows the saved values (a reset, or a failed save going back)
   useEffect(() => setSeeThrough(savedSeeThrough), [savedSeeThrough]);
   useEffect(() => setArt(savedArt), [savedArt]);
+  // The window's frame now, and the one chosen (they differ on Linux until
+  // a restart, lib/windowFrame.ts)
+  const frame = useWindowFrame();
+  const savedFrame = config?.window_frame ?? frame;
+  const restartToApply = frameNeedsRestart && savedFrame !== frame;
 
   return (
     <>
+      <SettingsRow
+        icon={WindowFrameIcon}
+        label="Window frame"
+        tip="Hedon's own frame, with its own title strip and window buttons, or your system's title bar and border."
+        keywords="title bar border decorations window manager"
+        sub={restartToApply ? "shows when Hedon restarts" : undefined}
+      >
+        {/* Restart sits beside the choice it applies */}
+        <div className="flex items-center gap-2">
+          {restartToApply && (
+            <Button className="m-0" onClick={() => void relaunch()}>
+              Restart
+            </Button>
+          )}
+          <Segments<WindowFrame>
+            label="Window frame"
+            value={savedFrame}
+            onChange={(window_frame) => saveConfig({ window_frame })}
+            options={[
+              { value: "hedon", label: "Hedon" },
+              { value: "system", label: "System" },
+            ]}
+          />
+        </div>
+      </SettingsRow>
       <SettingsRow
         icon={SeeThroughIcon}
         label="See-through"

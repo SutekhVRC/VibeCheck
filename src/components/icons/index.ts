@@ -32,6 +32,12 @@ export const AppearanceIcon = makeIcon(
   "",
   '<path d="M19 3.4Q19 6 21.6 6Q19 6 19 8.6Q19 6 16.4 6Q19 6 19 3.4z"/><path d="M4.5 7.7Q4.5 9.5 6.3 9.5Q4.5 9.5 4.5 11.3Q4.5 9.5 2.7 9.5Q4.5 9.5 4.5 7.7z"/><path d="M19 14.0Q19 15.5 20.5 15.5Q19 15.5 19 17.0Q19 15.5 17.5 15.5Q19 15.5 19 14.0z"/>',
 );
+export const WindowFrameIcon = makeIcon(
+  "WindowFrameIcon",
+  '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/>',
+  "",
+  '<circle cx="17.6" cy="6.75" r="0.95"/><circle cx="14.6" cy="6.75" r="0.95"/>',
+);
 export const SeeThroughIcon = makeIcon(
   "SeeThroughIcon",
   '<rect x="3.5" y="3.5" width="11" height="11" rx="2"/><rect x="9.5" y="9.5" width="11" height="11" rx="2" stroke-dasharray="2.2 1.8"/>',

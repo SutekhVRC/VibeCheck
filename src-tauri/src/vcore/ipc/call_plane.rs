@@ -292,6 +292,7 @@ pub fn native_get_hedon_config(vc_state: tauri::State<'_, VCStateMutex>) -> FeHe
         sidebar_collapsed: config.sidebar_collapsed,
         panel_opacity: config.panel_opacity,
         background_art: config.background_art,
+        window_frame: config.window_frame,
     }
 }
 
@@ -360,6 +361,7 @@ pub fn native_set_hedon_config(
         vc_lock.config.sidebar_collapsed = fe_vc_config.sidebar_collapsed;
         vc_lock.config.panel_opacity = within(fe_vc_config.panel_opacity, MIN_PANEL_OPACITY, 1.0);
         vc_lock.config.background_art = within(fe_vc_config.background_art, 0.0, 1.0);
+        vc_lock.config.window_frame = fe_vc_config.window_frame;
         // Applies straight away, including to toys that are already running
         vc_lock.safety.set_intensity(master_intensity);
 
