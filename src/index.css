@@ -125,6 +125,10 @@ html[data-corners="sharp"] *::after,
 html[data-corners="sharp"] .scrollbar::-webkit-scrollbar-thumb {
   border-radius: 0 !important;
 }
+/* ...but not the wordmark's badge, part of the logo */
+html[data-corners="sharp"] .wordmark-badge {
+  border-radius: 4px !important;
+}
 
 @layer base {
   * {

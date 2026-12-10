@@ -3,9 +3,10 @@ import {
   DiagnosticsIcon,
   LookForToysIcon,
   SettingsIcon,
+  ToysIcon,
 } from "@/components/icons";
 import { StatusIcon, toyPowerStatus } from "@/components/StatusIcon";
-import Wordmark from "@/components/Wordmark";
+import Wordmark, { LogoMark } from "@/components/Wordmark";
 import { useCoreEventContext } from "@/context/CoreEvents";
 import { PANIC_HOTKEY } from "@/data/constants";
 import {
@@ -18,7 +19,6 @@ import {
 import { toyKey } from "@/hooks/useToys";
 import { cn } from "@/lib/utils";
 import { mix } from "@/theme/color";
-import ThemeIcon from "@/theme/ThemeIcon";
 import { useTheme } from "@/theme/ThemeProvider";
 import type { FeVCToy } from "@bindings/FeVCToy";
 import type { ToyPower } from "@bindings/ToyPower";
@@ -87,7 +87,7 @@ export default function Sidebar({
       className="theme-panel-layer flex min-h-0 min-w-0 flex-col rounded-tl-[9px] border-r border-theme-border/70"
     >
       {collapsed ? (
-        // The logo tile doubles as the expand button
+        // The app icon's mark doubles as the expand button
         <button
           type="button"
           onClick={onToggleCollapsed}
@@ -96,25 +96,23 @@ export default function Sidebar({
           {...tipAttrs("Expand sidebar", { side: "right" })}
           className="group grid h-14 shrink-0 place-items-center text-theme-primary"
         >
-          <ThemeIcon className="h-6 w-6 group-hover:hidden" />
-          <PanelLeftOpen className="hidden h-6 w-6 group-hover:block" />
+          {/* Turns while hovered, and stops where it is when left */}
+          <LogoMark
+            mark={appExtensions.logoMark}
+            className="h-8 w-8 animate-[spin_4s_linear_infinite] [animation-play-state:paused] group-hover:[animation-play-state:running] group-focus-visible:[animation-play-state:running] motion-reduce:animate-none"
+          />
         </button>
       ) : (
-        <div className="flex h-14 shrink-0 items-center gap-1 px-3">
+        // Drags the window in Hedon's own frame
+        <div
+          data-tauri-drag-region="deep"
+          className="flex h-14 shrink-0 items-center justify-center px-3"
+        >
           <Wordmark
             badge={appExtensions.logoBadge}
-            className="h-10 min-w-0 flex-1"
+            mark={appExtensions.logoMark}
+            className="h-10 min-w-0"
           />
-          <button
-            type="button"
-            onClick={onToggleCollapsed}
-            aria-label="Collapse sidebar"
-            aria-expanded={true}
-            {...tipAttrs("Collapse sidebar", { side: "bottom" })}
-            className="rounded-md p-1.5 text-theme-muted transition-colors hover:bg-theme-raised hover:text-theme-primary"
-          >
-            <PanelLeftClose className="h-4 w-4" />
-          </button>
         </div>
       )}
 
@@ -185,6 +183,29 @@ export default function Sidebar({
           onClick={onToggleConfig}
           light={canUpdate}
         />
+      </div>
+      {/* Collapsing and expanding, apart from the pages */}
+      <div className="shrink-0 border-t border-theme-border/60 py-1">
+        <button
+          type="button"
+          onClick={onToggleCollapsed}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          {...(collapsed ? tipAttrs("Expand sidebar", { side: "right" }) : {})}
+          className={cn(
+            "flex w-full items-center border-l-2 border-transparent text-left text-sm text-theme-muted transition-colors hover:bg-theme-text/[0.04] hover:text-theme-text",
+            collapsed ? "h-9 justify-center" : "gap-2 py-1 pl-3 pr-3.5",
+          )}
+        >
+          {collapsed ? (
+            <PanelLeftOpen className="h-5 w-5" />
+          ) : (
+            <>
+              <PanelLeftClose className="h-4 w-4 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">Collapse</span>
+            </>
+          )}
+        </button>
       </div>
     </nav>
   );
@@ -344,7 +365,7 @@ function ToyRow({
         {...tipAttrs(powerText, { title: toy.toy_name, side: "right" })}
         className={cn(rowClass(selected, true), "relative")}
       >
-        <ThemeIcon
+        <ToysIcon
           className={cn(
             "h-5 w-5",
             toy.toy_connected ? "text-theme-primary" : "text-theme-muted",

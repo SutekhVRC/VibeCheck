@@ -181,6 +181,8 @@ export type StatusBarItem = {
 export type AppExtensions = {
   /** A short word in a badge after the sidebar's wordmark */
   logoBadge?: string;
+  /** A colour for the wordmark's mark (its "o") in place of the theme's */
+  logoMark?: string;
   pages?: ExtensionPage[];
   /** More icons in the status bar */
   statusItems?: StatusBarItem[];

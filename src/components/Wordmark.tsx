@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { withAlpha } from "@/theme/color";
 import { LOGO_BANDS, logoColorAt } from "@/theme/logo";
+import { fontStacks } from "@/theme/styles";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useId } from "react";
 
@@ -31,18 +32,21 @@ const MARK = { x: 458.4, y: -55, scale: 1.34 };
 
 export default function Wordmark({
   badge,
+  mark,
   className,
 }: {
   /** A short word in a badge after the name */
   badge?: string;
+  /** One colour for the whole mark, in place of the theme's */
+  mark?: string;
   className?: string;
 }) {
   const { theme } = useTheme();
   const { stops, glow } = theme.logo;
   const haloId = `wordmark-halo-${useId().replace(/:/g, "")}`;
   const letters = logoColorAt(stops, LOGO_BANDS.letters);
-  const rings = logoColorAt(stops, LOGO_BANDS.rings);
-  const dot = logoColorAt(stops, LOGO_BANDS.dot);
+  const rings = mark ?? logoColorAt(stops, LOGO_BANDS.rings);
+  const dot = mark ?? logoColorAt(stops, LOGO_BANDS.dot);
 
   return (
     <div
@@ -64,12 +68,6 @@ export default function Wordmark({
         className="relative h-full w-auto min-w-0 shrink"
         aria-hidden
       >
-        <defs>
-          <radialGradient id={haloId}>
-            <stop offset="0.45" stopColor={dot} />
-            <stop offset="1" stopColor={dot} stopOpacity="0" />
-          </radialGradient>
-        </defs>
         <path fill={letters} d={LETTERS} />
         <path
           fill={letters}
@@ -79,42 +77,92 @@ export default function Wordmark({
         <g
           transform={`translate(${MARK.x} ${MARK.y}) scale(${MARK.scale}) translate(-50 -50)`}
         >
-          <circle
-            cx="50"
-            cy="50"
-            r="40"
-            fill="none"
-            stroke={rings}
-            strokeWidth="5"
-            opacity="0.35"
-            strokeDasharray="44 19"
-            strokeLinecap="round"
-            transform="rotate(-20 50 50)"
-          />
-          <circle
-            cx="50"
-            cy="50"
-            r="29"
-            fill="none"
-            stroke={rings}
-            strokeWidth="5"
-            opacity="0.7"
-            strokeDasharray="34 12.5"
-            strokeLinecap="round"
-            transform="rotate(15 50 50)"
-          />
-          <circle cx="50" cy="50" r="21" fill={`url(#${haloId})`} />
-          <circle cx="50" cy="50" r="12" fill={dot} />
+          <MarkShapes rings={rings} dot={dot} haloId={haloId} />
         </g>
       </svg>
       {badge && (
+        // The same font and corners on every theme, like the letters
         <span
-          className="relative -mt-1.5 shrink-0 rounded-[4px] px-1.5 text-[11px] font-bold leading-[17px]"
-          style={{ background: letters, color: theme.colors.background }}
+          className="wordmark-badge relative -mt-1.5 shrink-0 rounded-[4px] px-1.5 text-[11px] font-bold leading-[17px]"
+          style={{
+            background: letters,
+            color: theme.colors.background,
+            fontFamily: fontStacks.rounded,
+          }}
         >
           {badge}
         </span>
       )}
     </div>
+  );
+}
+
+/** The app icon's mark in a 100-unit box (centred on 50,50) */
+function MarkShapes({
+  rings,
+  dot,
+  haloId,
+}: {
+  rings: string;
+  dot: string;
+  haloId: string;
+}) {
+  return (
+    <>
+      <defs>
+        <radialGradient id={haloId}>
+          <stop offset="0.45" stopColor={dot} />
+          <stop offset="1" stopColor={dot} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle
+        cx="50"
+        cy="50"
+        r="40"
+        fill="none"
+        stroke={rings}
+        strokeWidth="5"
+        opacity="0.35"
+        strokeDasharray="44 19"
+        strokeLinecap="round"
+        transform="rotate(-20 50 50)"
+      />
+      <circle
+        cx="50"
+        cy="50"
+        r="29"
+        fill="none"
+        stroke={rings}
+        strokeWidth="5"
+        opacity="0.7"
+        strokeDasharray="34 12.5"
+        strokeLinecap="round"
+        transform="rotate(15 50 50)"
+      />
+      <circle cx="50" cy="50" r="21" fill={`url(#${haloId})`} />
+      <circle cx="50" cy="50" r="12" fill={dot} />
+    </>
+  );
+}
+
+/** The app icon's mark on its own, coloured like the wordmark's "o" */
+export function LogoMark({
+  mark,
+  className,
+}: {
+  /** One colour for the whole mark, in place of the theme's */
+  mark?: string;
+  className?: string;
+}) {
+  const { stops } = useTheme().theme.logo;
+  const haloId = `logo-mark-halo-${useId().replace(/:/g, "")}`;
+  return (
+    <svg viewBox="7 7 86 86" className={className} aria-hidden>
+      <MarkShapes
+        rings={mark ?? logoColorAt(stops, LOGO_BANDS.rings)}
+        dot={mark ?? logoColorAt(stops, LOGO_BANDS.dot)}
+        haloId={haloId}
+      />
+    </svg>
   );
 }
