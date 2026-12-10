@@ -62,14 +62,14 @@ export function Segments<T extends string>({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        "relative inline-flex rounded-md border border-theme-border bg-theme-background p-0.5",
+        "relative inline-flex rounded-md bg-theme-background p-0.5 shadow-[inset_0_1px_2px_rgb(0_0_0/0.35)]",
         disabled && "opacity-60",
       )}
     >
       {marker && (
         <span
           aria-hidden
-          className="absolute bottom-0.5 top-0.5 rounded-[5px] bg-theme-primary/15 ring-1 ring-theme-primary/50 transition-[left,width] duration-300 ease-out motion-reduce:transition-none"
+          className="absolute bottom-0.5 top-0.5 rounded-sm bg-theme-raised shadow-[0_1px_2px_rgb(0_0_0/0.3)] transition-[left,width] duration-300 ease-out motion-reduce:transition-none"
           style={{ left: marker.left, width: marker.width }}
         />
       )}
@@ -85,7 +85,7 @@ export function Segments<T extends string>({
             onClick={() => !on && onChange(v)}
             {...(tip ? tipAttrs(tip) : {})}
             className={cn(
-              "relative z-[1] inline-flex items-center gap-1.5 whitespace-nowrap rounded-[5px] px-2.5 py-1 text-[13px] transition-colors disabled:cursor-not-allowed",
+              "relative z-[1] inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 py-1 text-[13px] transition-colors disabled:cursor-not-allowed",
               on
                 ? "font-medium text-theme-text"
                 : "text-theme-muted hover:text-theme-text",

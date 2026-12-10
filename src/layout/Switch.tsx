@@ -4,16 +4,16 @@ import { SwitchProps } from "@radix-ui/react-switch";
 import { cn } from "../lib/utils";
 
 const themeColors = {
-  // Default switch: sleepy lilac when off, pink when on
+  // Default switch: a raised track, tinted with the accent when on
   "white-cyan": {
-    inactive: "bg-theme-border",
-    active: "bg-theme-primary",
+    inactive: "bg-theme-raised",
+    active: "bg-theme-primary/40",
     paw: "text-theme-primary",
   },
-  // App on/off switch: rose when off, mint when on
+  // On/off for the whole app: a raised track, tinted green when on
   "red-green": {
-    inactive: "bg-theme-danger",
-    active: "bg-theme-success",
+    inactive: "bg-theme-raised",
+    active: "bg-theme-success/40",
     paw: "text-theme-success",
   },
 };
@@ -62,7 +62,11 @@ export default function Switch(
         className={cn(
           props.checked ? selectedSize.translateLeft : "translate-x-0",
           selectedSize.switch,
-          props.disabled ? "bg-theme-border" : "bg-theme-text",
+          props.disabled
+            ? "bg-theme-border"
+            : props.checked
+              ? "bg-theme-text"
+              : "bg-theme-muted",
           "flex items-center justify-center rounded-full shadow transition duration-200 ease-in-out",
         )}
       >
@@ -71,7 +75,7 @@ export default function Switch(
             className={cn(
               selectedSize.paw,
               "transition-opacity duration-200",
-              props.checked ? selectedTheme.paw : "text-theme-muted",
+              props.checked ? selectedTheme.paw : "text-theme-raised",
             )}
             strokeWidth={2.5}
           />

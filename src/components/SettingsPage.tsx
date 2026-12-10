@@ -1,4 +1,5 @@
 import { tipAttrs } from "@/components/HoverTips";
+import { SideList, SideListItem } from "@/components/SideList";
 import { INVOKE } from "@/data/constants";
 import type { StatusLight } from "@/extensions/types";
 import { errorText } from "@/lib/errors";
@@ -19,8 +20,8 @@ import { toast } from "sonner";
 
 /*
  * A settings page: one surface. A title bar with Find a setting, an index
- * of the sections on the left (icon and name; icons only when the window
- * is narrow), and the sections one after another, each an icon tile and a
+ * of the sections on the left (a SideList, like Graphs' and Stream
+ * overlay's: icon and name; icons only when the window is narrow), and the sections one after another, each an icon tile and a
  * name with a line above it, no card around it.
  *
  * Rows are `SettingsRow`s: a small quiet icon (a tinted tile on every row
@@ -85,6 +86,9 @@ export default function SettingsPage({
   const [nothing, setNothing] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
+  // While a jump's smooth scroll runs: the index stays on the section
+  // chosen, rather than stepping through each one scrolled past
+  const jumping = useRef<number | undefined>(undefined);
 
   // Ctrl+F finds a setting
   useEffect(() => {
@@ -129,8 +133,28 @@ export default function SettingsPage({
     spy();
   }, [q]);
 
+  function onScroll() {
+    if (jumping.current === undefined) {
+      spy();
+      return;
+    }
+    // The jump has ended once the scrolling stops for a moment
+    window.clearTimeout(jumping.current);
+    jumping.current = window.setTimeout(() => {
+      jumping.current = undefined;
+    }, 150);
+  }
+
+  // A wheel or key scroll during a jump ends it: the index follows again
+  function endJump() {
+    window.clearTimeout(jumping.current);
+    jumping.current = undefined;
+  }
+
   function jump(id: string) {
     const target = scroller.current?.querySelector(`[data-section="${id}"]`);
+    endJump();
+    if (!reduceMotion()) jumping.current = window.setTimeout(endJump, 150);
     target?.scrollIntoView({
       behavior: reduceMotion() ? "auto" : "smooth",
       block: "start",
@@ -179,49 +203,29 @@ export default function SettingsPage({
         </div>
 
         <div className="flex min-h-0 flex-1">
-          <nav
-            aria-label="Sections"
-            className="scrollbar shrink-0 overflow-y-auto border-r border-theme-border/60 py-3 pr-2 [@media(min-width:1100px)]:w-44"
+          <SideList
+            label="Sections"
+            className="w-12 [@media(min-width:1100px)]:w-52"
           >
-            {sections.map(({ id, title: name, Icon: SectionIcon }) => {
-              const on = id === active;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => jump(id)}
-                  aria-current={on ? "true" : undefined}
-                  {...tipAttrs(name, { side: "right" })}
-                  className={cn(
-                    "relative flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors",
-                    on
-                      ? "text-theme-text"
-                      : "text-theme-muted hover:bg-theme-raised/60 hover:text-theme-text",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "absolute -left-px bottom-1.5 top-1.5 w-0.5 rounded-full bg-theme-primary transition-opacity",
-                      on ? "opacity-100" : "opacity-0",
-                    )}
-                  />
-                  <SectionIcon
-                    className={cn(
-                      "h-4 w-4 shrink-0",
-                      on && "text-theme-primary",
-                    )}
-                  />
-                  <span className="hidden truncate [@media(min-width:1100px)]:inline">
-                    {name}
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
+            {sections.map(({ id, title: name, Icon: SectionIcon }) => (
+              <SideListItem
+                key={id}
+                selected={id === active}
+                onClick={() => jump(id)}
+                iconsWhenNarrow
+                {...tipAttrs(name, { side: "right" })}
+                icon={<SectionIcon className="h-4 w-4" />}
+                label={name}
+              />
+            ))}
+          </SideList>
 
           <div
             ref={scroller}
-            onScroll={spy}
+            onScroll={onScroll}
+            onWheel={endJump}
+            onKeyDown={endJump}
+            onPointerDown={endJump}
             className="scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto pl-5 pr-4"
           >
             {/* Up a pixel: the scroller's top edge hides the line above the
@@ -261,12 +265,12 @@ export function SettingsSection({
       data-searching={q !== "" ? "" : undefined}
       data-title-match={titleMatch ? "" : undefined}
       // Set apart three ways: a rail down its side (starting under its
-      // heading, so the two stay apart), room above it, and a tinted
-      // heading with an accent line that stays at the top while its rows
+      // heading, so the two stay apart), room above it, and a heading in
+      // the raised keys' colour that stays at the top while its rows
       // scroll under it
-      className="settings-section relative mt-7 scroll-mt-1 pb-1 pl-3.5 before:absolute before:bottom-1 before:left-0 before:top-[3.4rem] before:w-[3px] before:rounded-full before:bg-theme-primary/40 first:mt-1.5"
+      className="settings-section relative mt-7 scroll-mt-1 pb-1 pl-3.5 before:absolute before:bottom-1 before:left-0 before:top-[3.4rem] before:w-[3px] before:rounded-full before:bg-theme-border/70 first:mt-1.5"
     >
-      <h2 className="theme-panel-heading sticky top-0 z-[5] -ml-3.5 mb-1.5 flex items-center gap-2.5 rounded-[9px] border-t-2 border-theme-primary/45 bg-[linear-gradient(rgb(var(--theme-primary)/0.1),rgb(var(--theme-primary)/0.1))] py-2 pl-3.5 pr-3 text-base font-semibold text-theme-text">
+      <h2 className="theme-panel-heading sticky top-0 z-[5] -ml-3.5 mb-1.5 flex items-center gap-2.5 rounded-[9px] bg-[linear-gradient(rgb(var(--theme-raised)/0.75),rgb(var(--theme-raised)/0.75))] py-2 pl-3.5 pr-3 text-base font-semibold text-theme-text">
         <span className="grid h-6 w-6 place-items-center rounded-md bg-theme-primary/15 text-theme-primary">
           <Icon className="h-3.5 w-3.5" />
         </span>

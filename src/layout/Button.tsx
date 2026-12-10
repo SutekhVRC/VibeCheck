@@ -2,15 +2,16 @@ import { ButtonHTMLAttributes, forwardRef } from "react";
 import { cn } from "../lib/utils";
 
 const variants = {
-  // The one main action on a screen: tinted with the accent
+  // The one main action on a screen: a solid raised key, no outline, tinted
+  // with the accent on hover (like the status bar and sidebar)
   primary:
-    "border border-theme-primary/60 bg-theme-primary/15 text-theme-primary hover:bg-theme-primary/25 disabled:border-theme-border disabled:bg-theme-raised disabled:hover:bg-theme-raised",
-  // Everything else: outlined, quieter
+    "bg-theme-raised text-theme-text hover:bg-theme-primary/15 disabled:hover:bg-theme-raised",
+  // Everything else: the same key, a neutral hover
   secondary:
-    "border border-theme-border bg-theme-raised text-theme-text hover:border-theme-secondary hover:text-theme-secondary disabled:hover:border-theme-border",
-  // Destructive actions: an outline
+    "bg-theme-raised text-theme-text hover:bg-theme-text/[0.08] disabled:hover:bg-theme-raised",
+  // Destructive actions: the same key in the danger colour
   danger:
-    "border border-theme-danger/60 bg-transparent text-theme-danger hover:bg-theme-danger/10 disabled:hover:bg-transparent",
+    "bg-theme-raised text-theme-danger hover:bg-theme-danger/15 disabled:hover:bg-theme-raised",
 };
 
 export type ButtonVariant = keyof typeof variants;

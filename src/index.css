@@ -263,57 +263,56 @@ html[data-corners="sharp"] .scrollbar::-webkit-scrollbar-thumb {
 }
 
 /*
- * The main controls band in the sidebar (src/features/Sidebar.tsx): power
- * and stop as two halves of one band carved into the sidebar, in its own
- * colour, carved by its edges only. Each half lights from inside. Stacked
- * when the sidebar is collapsed.
+ * The main controls in the sidebar (src/features/Sidebar.tsx): power and
+ * stop as two raised keys side by side, like the sidebar's other buttons
+ * (Look for toys). Each lights from inside. Stacked when the sidebar is
+ * collapsed.
  */
 .control-band {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  height: 56px;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem 0.25rem;
   flex-shrink: 0;
-  box-shadow:
-    inset 0 2px 3px rgb(0 0 0 / 0.45),
-    inset 0 -1px 0 rgb(var(--theme-text) / 0.07);
 }
 .control-band.is-stacked {
   grid-template-columns: 1fr;
-  grid-template-rows: 1fr 1fr;
-  height: 104px;
+  gap: 0.375rem;
+  padding: 0.5rem 0.375rem 0.25rem;
 }
 .band-half {
   position: relative;
   display: grid;
   place-items: center;
+  height: 44px;
   overflow: hidden;
+  border-radius: calc(var(--radius) - 2px);
+  background-color: rgb(var(--theme-raised));
   transition: background-color 0.25s;
 }
-.band-half + .band-half {
-  box-shadow:
-    inset 1px 0 0 rgb(0 0 0 / 0.45),
-    inset 2px 0 0 rgb(var(--theme-text) / 0.05);
-}
-.control-band.is-stacked .band-half + .band-half {
-  box-shadow:
-    inset 0 1px 0 rgb(0 0 0 / 0.45),
-    inset 0 2px 0 rgb(var(--theme-text) / 0.05);
-}
 .band-half:hover:not(:disabled) {
-  background-color: rgb(var(--theme-text) / 0.03);
+  background-color: rgb(var(--theme-raised) / 0.7);
+  background-image: linear-gradient(
+    rgb(var(--theme-text) / 0.06),
+    rgb(var(--theme-text) / 0.06)
+  );
+}
+.band-half:focus-visible {
+  outline: 2px solid rgb(var(--theme-primary));
+  outline-offset: 2px;
 }
 .band-half svg {
   position: relative;
   z-index: 1;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
 }
-/* A lit line along the foot of each half */
+/* A lit line along the foot of each key */
 .band-half::after {
   content: "";
   position: absolute;
-  left: 28%;
-  right: 28%;
+  left: 32%;
+  right: 32%;
   bottom: 0;
   height: 2px;
   border-radius: 2px;
@@ -359,7 +358,7 @@ html[data-corners="sharp"] .scrollbar::-webkit-scrollbar-thumb {
   transition: opacity 0.5s;
 }
 .band-power::after {
-  background-color: rgb(var(--theme-border));
+  background-color: transparent;
 }
 .band-power.is-on .arc {
   stroke-dashoffset: 0;
@@ -408,14 +407,16 @@ html[data-corners="sharp"] .scrollbar::-webkit-scrollbar-thumb {
   transition: opacity 0.2s;
 }
 .band-stop::after {
-  background-color: rgb(var(--theme-danger) / 0.35);
+  background-color: transparent;
 }
 .band-stop.is-stopped {
-  background: radial-gradient(
-    70% 100% at 50% 105%,
-    rgb(var(--theme-danger) / 0.5),
-    rgb(var(--theme-danger) / 0.14) 80%
-  );
+  background:
+    radial-gradient(
+      70% 100% at 50% 105%,
+      rgb(var(--theme-danger) / 0.5),
+      rgb(var(--theme-danger) / 0.14) 80%
+    ),
+    rgb(var(--theme-raised));
   animation: band-alarm 1.6s ease-in-out infinite;
 }
 .band-stop.is-stopped .square {
