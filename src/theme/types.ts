@@ -75,8 +75,9 @@ export type ThemeDefinition = {
   colors: ThemeColors;
   logo?: {
     /**
-     * Gradient map for the sidebar logo (hedon-banner.png). Its parts sit in
-     * brightness bands: the name ~0.06, the rings ~0.26, the dot ~0.58.
+     * Gradient map for the sidebar wordmark. Each part takes its colour at a
+     * brightness band (LOGO_BANDS in logo.ts): the name ~0.06, the rings
+     * ~0.26, the dot ~0.58.
      * Default: name -> text, rings -> secondary, dot -> primary.
      */
     stops?: LogoStop[];

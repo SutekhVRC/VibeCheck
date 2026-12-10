@@ -5,7 +5,7 @@ import {
   SettingsIcon,
 } from "@/components/icons";
 import { StatusIcon, toyPowerStatus } from "@/components/StatusIcon";
-import ThemedLogo from "@/components/ThemedLogo";
+import Wordmark from "@/components/Wordmark";
 import { useCoreEventContext } from "@/context/CoreEvents";
 import { PANIC_HOTKEY } from "@/data/constants";
 import {
@@ -24,7 +24,6 @@ import type { FeVCToy } from "@bindings/FeVCToy";
 import type { ToyPower } from "@bindings/ToyPower";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { type ComponentType, type ReactNode, useEffect, useState } from "react";
-import Banner from "../assets/hedon-banner.png";
 
 type SidebarProps = {
   toys: FeVCToy[];
@@ -102,9 +101,9 @@ export default function Sidebar({
         </button>
       ) : (
         <div className="flex h-14 shrink-0 items-center gap-1 px-3">
-          <ThemedLogo
-            src={appExtensions.logo ?? Banner}
-            className="h-11 min-w-0 flex-1 object-contain object-left"
+          <Wordmark
+            badge={appExtensions.logoBadge}
+            className="h-10 min-w-0 flex-1"
           />
           <button
             type="button"
@@ -448,7 +447,7 @@ function FindToys({ collapsed }: { collapsed: boolean }) {
             ? tipAttrs("Click to stop")
             : {})}
         className={cn(
-          "mt-1.5 flex shrink-0 items-center rounded-md border border-theme-primary/45 bg-theme-primary/10 text-sm font-semibold text-theme-text transition-colors hover:bg-theme-primary/20",
+          "mt-1.5 flex shrink-0 items-center rounded-md bg-theme-raised text-sm font-semibold text-theme-text transition-colors hover:bg-theme-primary/15",
           collapsed ? "mx-2 h-9 justify-center" : "mx-2.5 gap-2 px-2.5 py-1.5",
         )}
       >
