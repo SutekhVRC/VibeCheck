@@ -105,8 +105,7 @@ export const FreeTextOptions = React.forwardRef<
               key={v}
               className={cn(
                 "group/chip inline-flex h-6 items-center gap-1 rounded-full bg-theme-raised pl-2.5 pr-1 text-xs text-theme-text",
-                warned &&
-                  "bg-theme-warning/15 text-theme-warning ring-1 ring-theme-warning/50",
+                warned && "bg-theme-warning/15 text-theme-warning",
               )}
               {...(tip ? tipAttrs(tip) : {})}
             >
@@ -130,7 +129,7 @@ export const FreeTextOptions = React.forwardRef<
         })}
 
         {/* Adding: a dashed chip that opens into a field */}
-        <label className="inline-flex h-6 cursor-text items-center gap-1 rounded-full border border-dashed border-theme-border px-2 text-xs text-theme-muted transition-colors focus-within:border-solid focus-within:border-theme-primary focus-within:text-theme-text hover:border-theme-muted">
+        <label className="inline-flex h-6 cursor-text items-center gap-1 rounded-full bg-theme-raised/50 px-2 text-xs text-theme-muted transition-colors focus-within:bg-theme-raised focus-within:text-theme-text hover:bg-theme-raised">
           <Plus className="h-3 w-3 shrink-0" />
           <input
             ref={inputRef}

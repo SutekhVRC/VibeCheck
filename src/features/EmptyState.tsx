@@ -1,14 +1,13 @@
 import { useCoreEventContext } from "@/context/CoreEvents";
 import { INVOKE } from "@/data/constants";
 import Button from "@/layout/Button";
-import Switch from "@/layout/Switch";
 import { errorText } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import ThemeIcon from "@/theme/ThemeIcon";
 import { useTheme } from "@/theme/ThemeProvider";
 import type { FeBrowserLink } from "@bindings/FeBrowserLink";
 import { invoke } from "@tauri-apps/api/core";
-import { BookOpen, Check, Search } from "lucide-react";
+import { BookOpen, Check, Power, Search } from "lucide-react";
 import { ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -52,13 +51,20 @@ export default function EmptyState() {
           title="Turn on Hedon"
           detail="Connects to VRChat over OSC"
           action={
-            <Switch
-              theme="red-green"
-              checked={isEnabled}
+            <Button
+              onClick={toggleIsEnabled}
               disabled={isReconnecting}
-              onCheckedChange={toggleIsEnabled}
-              aria-label={isEnabled ? "Turn Hedon off" : "Turn Hedon on"}
-            />
+              variant={isEnabled ? "secondary" : "primary"}
+              className="m-0 flex items-center gap-1.5 whitespace-nowrap px-3 py-0.5 text-sm"
+            >
+              <Power
+                className={cn(
+                  "h-3.5 w-3.5",
+                  isEnabled ? "text-theme-success" : "text-theme-primary",
+                )}
+              />
+              {isEnabled ? "Turn off" : "Turn on"}
+            </Button>
           }
         />
         <Step

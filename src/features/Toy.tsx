@@ -227,10 +227,10 @@ function IconButton({
       className={cn(
         "grid h-8 w-8 place-items-center rounded-md border transition-colors",
         pressed
-          ? "border-theme-primary/60 bg-theme-primary/15 text-theme-primary"
+          ? "border-transparent bg-theme-primary/15 text-theme-primary"
           : danger
             ? "border-transparent text-theme-danger hover:bg-theme-danger/10"
-            : "border-transparent text-theme-muted hover:border-theme-border hover:bg-theme-raised hover:text-theme-text",
+            : "border-transparent text-theme-muted hover:bg-theme-raised hover:text-theme-text",
       )}
     >
       {children}

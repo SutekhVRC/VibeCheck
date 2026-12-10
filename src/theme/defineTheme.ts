@@ -1,5 +1,5 @@
 import { Sparkles } from "lucide-react";
-import { hexToRgb } from "./color";
+import { hexToRgb, lift, separate } from "./color";
 import { logoGradient } from "./logo";
 import type { EarStyle } from "./styles";
 import type { Theme, ThemeDefinition } from "./types";
@@ -12,17 +12,35 @@ function earStyle(ears: boolean | EarStyle | undefined): EarStyle {
 }
 
 /**
+ * A floor on how far apart the layers sit and how bright secondary text is,
+ * so every theme reads easily: panels, boxes and borders stand off the
+ * background (same hue, just further out), and muted text is lifted toward
+ * the main text until it reads well on a box. Themes already past these are
+ * left alone.
+ */
+function readable(c: ThemeDefinition["colors"]) {
+  const raised = separate(c.raised, c.background, 1.3);
+  return {
+    surface: separate(c.surface, c.background, 1.1),
+    raised,
+    border: separate(c.border, c.background, 2.4),
+    muted: lift(c.muted, c.text, raised, 7.5, 0.6),
+  };
+}
+
+/**
  * Turns a theme file's definition into a complete Theme by filling in
  * defaults. Every theme file should `export default defineTheme({...})`.
  */
 export function defineTheme(def: ThemeDefinition): Theme {
+  // Catch typos early: throws with the bad value if a colour isn't #rrggbb
+  for (const value of Object.values(def.colors)) hexToRgb(value);
+
   const colors = {
     ...def.colors,
+    ...readable(def.colors),
     onAccent: def.colors.onAccent ?? def.colors.background,
   };
-
-  // Catch typos early: throws with the bad value if a colour isn't #rrggbb
-  for (const value of Object.values(colors)) hexToRgb(value);
 
   const scanButton = def.text?.scanButton ?? "Look for toys";
 
