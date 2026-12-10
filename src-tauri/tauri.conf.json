@@ -23,7 +23,9 @@
       "wix": {
         "bannerPath": "wix/Hedon_BANNER.bmp",
         "dialogImagePath": "wix/Hedon_Dialog.bmp",
-        "upgradeCode": "cc3172be-2eae-5854-abc0-20ac43b27851"
+        "upgradeCode": "cc3172be-2eae-5854-abc0-20ac43b27851",
+        "fragmentPaths": ["wix/vibecheck-cleanup.wxs"],
+        "componentRefs": ["VibeCheckCleanup"]
       },
       "certificateThumbprint": null,
       "digestAlgorithm": "sha256",
@@ -71,7 +73,7 @@
   },
   "productName": "Hedon",
   "mainBinaryName": "Hedon",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "identifier": "com.hedon",
   "plugins": {
     "updater": {

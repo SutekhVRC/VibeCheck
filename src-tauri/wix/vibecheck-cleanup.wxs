@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Installing over VibeCheck removes VibeCheck itself, but its shortcuts and
+  install folder can stay behind. This clears them on install.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <DirectoryRef Id="ProgramMenuFolder">
+      <Directory Id="VibeCheckMenuFolder" Name="VibeCheck" />
+    </DirectoryRef>
+    <DirectoryRef Id="ProgramFiles64Folder">
+      <Directory Id="VibeCheckInstallFolder" Name="VibeCheck" />
+    </DirectoryRef>
+
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="VibeCheckCleanup" Guid="528f6775-522c-4850-9bce-5c63126aa5c4">
+        <RemoveFile Id="VibeCheckMenuFiles" Directory="VibeCheckMenuFolder" Name="*" On="install" />
+        <RemoveFolder Id="VibeCheckMenuDir" Directory="VibeCheckMenuFolder" On="install" />
+        <RemoveFile Id="VibeCheckInstallFiles" Directory="VibeCheckInstallFolder" Name="*" On="install" />
+        <RemoveFolder Id="VibeCheckInstallDir" Directory="VibeCheckInstallFolder" On="install" />
+        <RemoveRegistryKey Id="VibeCheckRegistry" Root="HKCU" Key="Software\SutekhVRC\VibeCheck" Action="removeOnInstall" />
+        <RegistryValue Root="HKCU" Key="Software\SutekhVRC\Hedon" Name="VibeCheck Cleanup" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>
