@@ -67,6 +67,12 @@ Components never use raw colours, only these roles. Pick a colour for each.
 | `warning` | Warning toasts |
 | `onAccent` | *Optional.* Text on primary/secondary fills (button labels). Defaults to `background` |
 
+So every theme stays easy to read, Hedon nudges four of these if they sit too
+close together. `surface`, `raised` and `border` are pushed further from
+`background` (same hue, just stronger), and `muted` is blended toward `text`
+until it reads well on `raised`. Colours that already stand out are left as
+they are. The rule is `readable()` in `defineTheme.ts`.
+
 Tip: for a **light theme**, set `scheme: "light"` and give `onAccent` a dark
 colour. Keep in mind the GitHub and Discord logos in the sidebar are white,
 so they need a darker `background` behind them to stay visible.
