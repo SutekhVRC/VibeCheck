@@ -1,9 +1,11 @@
 import PanelEars from "@/theme/PanelEars";
+import { useTheme } from "@/theme/ThemeProvider";
 import { FeVCToy } from "@bindings/FeVCToy";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 import HoverTips from "./components/HoverTips";
 import OscDataBanner from "./components/OscDataBanner";
+import WindowBar from "./components/WindowBar";
 import { useCoreEventContext } from "./context/CoreEvents";
 import { appExtensions } from "./extensions";
 import Config from "./features/Config";
@@ -16,6 +18,7 @@ import { toyKey, useToys } from "./hooks/useToys";
 import { useUpdate } from "./hooks/useUpdate";
 import { useVersion } from "./hooks/useVersion";
 import { cn } from "./lib/utils";
+import { followSavedFrame, useWindowFrame } from "./lib/windowFrame";
 
 type Selection =
   | ToySelection
@@ -55,8 +58,19 @@ export default function App() {
       ? toys[selection.toyKey]
       : null;
   const toysList = Object.values(toys);
+  const frame = useWindowFrame();
+  const ownFrame = frame === "hedon";
+  // A theme's ears stand above the panel, so only in the system's frame:
+  // in Hedon's own the panel is the window, with no room above it
+  const themeEars = useTheme().theme.decorations.ears;
+  const showEars = !ownFrame && themeEars !== "none";
   const { isEnabled, toggleIsEnabled, config, refreshConfig, saveConfig } =
     useCoreEventContext();
+  // A newly saved frame shows now where it can (lib/windowFrame.ts)
+  const savedFrame = config?.window_frame;
+  useEffect(() => {
+    if (savedFrame) followSavedFrame(savedFrame);
+  }, [savedFrame]);
   // Sidebar collapsed to an icon bar; saved in Config.json
   const sidebarCollapsed = config?.sidebar_collapsed ?? false;
   function toggleSidebar() {
@@ -140,16 +154,28 @@ export default function App() {
 
   return (
     <div
-      // Room at the top for a theme's ears on the frame
-      className="flex h-screen w-full flex-col p-3 pt-5"
+      // Hedon's own frame: the panel is the window, edge to edge. The
+      // system's: a small even gap inside its border, and room at the top
+      // for a theme's ears
+      className={cn(
+        "flex h-screen w-full flex-col",
+        !ownFrame && "p-1.5",
+        showEars && "pt-5",
+      )}
       onContextMenu={(e) => e.preventDefault()}
     >
       {/* Themed hover tips for every data-tip in the window */}
       <HoverTips />
       {/* One frame for the whole window: the sidebar and the page side by
           side, the status bar along the bottom. A theme's ears sit on it */}
-      <div className="theme-panel theme-ears flex min-h-0 flex-1 flex-col rounded-[10px]">
-        <PanelEars />
+      <div
+        className={cn(
+          "theme-panel flex min-h-0 flex-1 flex-col",
+          showEars && "theme-ears",
+          ownFrame ? "rounded-none" : "rounded-[10px]",
+        )}
+      >
+        {showEars && <PanelEars />}
         {/* The grid fills the window height; its single row is capped to that
             height so tall content scrolls inside the panels instead of
             stretching past the bottom of the window */}
@@ -179,8 +205,15 @@ export default function App() {
             collapsed={sidebarCollapsed}
             onToggleCollapsed={toggleSidebar}
           />
-          <div className="min-h-0 min-w-0">
-            <div className="flex h-full flex-col gap-3 p-4">
+          <div className="flex min-h-0 min-w-0 flex-col">
+            {ownFrame && <WindowBar />}
+            {/* Close under the window keys in Hedon's own frame */}
+            <div
+              className={cn(
+                "flex min-h-0 flex-1 flex-col gap-3 p-4",
+                ownFrame && "pt-0",
+              )}
+            >
               <OscDataBanner
                 onOpenSettings={
                   selection?.type == "Config" ? undefined : setConfig

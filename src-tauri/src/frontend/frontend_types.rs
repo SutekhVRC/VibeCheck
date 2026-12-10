@@ -10,6 +10,7 @@ use crate::toy_handling::{
     toyops::{ProcessingMode, VCFeatureType},
     ToyPower,
 };
+use crate::vcore::config::app::WindowFrame;
 
 use super::ToBackend;
 
@@ -36,6 +37,8 @@ pub struct FeHedonConfig {
     pub panel_opacity: f64,
     /// How strongly the theme's background art shows, 0.0 (off) to 1.0.
     pub background_art: f64,
+    /// The window's frame; the window is made with it when Hedon starts.
+    pub window_frame: WindowFrame,
 }
 
 #[derive(Deserialize, Serialize, Debug, Clone, TS)]

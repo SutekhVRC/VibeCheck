@@ -3,6 +3,7 @@ use log::{error as logerr, info, warn};
 use serde::{Deserialize, Serialize};
 use std::{fs, path::Path};
 use tauri::AppHandle;
+use ts_rs::TS;
 
 use crate::{
     error_signal_handler::reporter::ErrorReporter,
@@ -60,6 +61,24 @@ pub struct HedonConfig {
     /// Reset Hedon settings. Empty in older config files.
     #[serde(default)]
     pub intiface_addresses: Vec<SavedAddress>,
+    /// The window's frame. The window is made with it when Hedon starts
+    /// (lib.rs), so a change shows after a restart on Linux. Hedon's own in
+    /// older config files.
+    #[serde(default)]
+    pub window_frame: WindowFrame,
+}
+
+/// The main window's frame
+#[derive(Deserialize, Serialize, Debug, Clone, Copy, PartialEq, Eq, Default, TS)]
+#[serde(rename_all = "lowercase")]
+#[ts(export)]
+pub enum WindowFrame {
+    /// Hedon's own: no title bar or border from the system; the page draws
+    /// the window keys
+    #[default]
+    Hedon,
+    /// The window manager's title bar and border
+    System,
 }
 
 /// The frontend's DEFAULT_THEME_ID
@@ -104,6 +123,7 @@ impl Default for HedonConfig {
             background_art: 0.0,
             toy_connection: ToyConnection::Local,
             intiface_addresses: Vec::new(),
+            window_frame: WindowFrame::Hedon,
         }
     }
 }
@@ -295,6 +315,7 @@ mod tests {
             "sidebar_collapsed",
             "panel_opacity",
             "background_art",
+            "window_frame",
         ] {
             map.remove(key);
         }
@@ -304,6 +325,7 @@ mod tests {
         assert!(!config.sidebar_collapsed);
         assert_eq!(config.panel_opacity, 1.0);
         assert_eq!(config.background_art, 0.0);
+        assert_eq!(config.window_frame, WindowFrame::Hedon);
     }
 
     #[test]
