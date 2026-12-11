@@ -4,7 +4,6 @@ import { FeVCToy } from "@bindings/FeVCToy";
 import { useEffect, useState } from "react";
 import "./App.css";
 import HoverTips from "./components/HoverTips";
-import LiveMark from "./components/LiveMark";
 import OscDataBanner from "./components/OscDataBanner";
 import WindowBar from "./components/WindowBar";
 import { useCoreEventContext } from "./context/CoreEvents";
@@ -65,14 +64,8 @@ export default function App() {
   // in Hedon's own the panel is the window, with no room above it
   const themeEars = useTheme().theme.decorations.ears;
   const showEars = !ownFrame && themeEars !== "none";
-  const {
-    isEnabled,
-    isScanning,
-    toggleIsEnabled,
-    config,
-    refreshConfig,
-    saveConfig,
-  } = useCoreEventContext();
+  const { isEnabled, toggleIsEnabled, config, refreshConfig, saveConfig } =
+    useCoreEventContext();
   // A newly saved frame shows now where it can (lib/windowFrame.ts)
   const savedFrame = config?.window_frame;
   useEffect(() => {
@@ -126,16 +119,10 @@ export default function App() {
       />
     ) : selection?.type == "Diagnostics" ? (
       <Diagnostics toys={toysList} />
-    ) : !hasOnlineToys ? (
-      <EmptyState />
     ) : (
-      // Toys online and nothing picked: just the mark, alive
-      <div className="flex w-full items-center justify-center">
-        <LiveMark
-          state={!isEnabled ? "off" : isScanning ? "scanning" : "on"}
-          className="h-32 w-32"
-        />
-      </div>
+      // No toys online: the getting-started guide. Toys online and nothing
+      // picked: just the mark, alive (the guide folds away into it)
+      <EmptyState found={hasOnlineToys} />
     );
 
   function setToy(toy: FeVCToy) {

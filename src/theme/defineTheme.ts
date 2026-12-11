@@ -65,9 +65,6 @@ export function defineTheme(def: ThemeDefinition): Theme {
     text: {
       scanButton,
       scanning: def.text?.scanning ?? "Scanning",
-      noToysTitle: def.text?.noToysTitle ?? "No toys online yet",
-      noToysHint:
-        def.text?.noToysHint ?? `Press \u201c${scanButton}\u201d to find some`,
     },
     decorations: {
       ears: earStyle(def.decorations?.ears),

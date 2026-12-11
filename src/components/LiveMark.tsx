@@ -105,14 +105,17 @@ const BEAT_S = 0.8;
 
 export default function LiveMark({
   state,
+  color,
   className,
 }: {
   state: State;
+  /** One colour for the whole mark, e.g. a toast's (else the logo's) */
+  color?: string;
   className?: string;
 }) {
   const { stops } = useTheme().theme.logo;
   // One colour for the whole mark when the build sets one, as the logo does
-  const mark = appExtensions.logoMark;
+  const mark = color ?? appExtensions.logoMark;
   const ringColor = mark ?? logoColorAt(stops, LOGO_BANDS.rings);
   const dotColor = mark ?? logoColorAt(stops, LOGO_BANDS.dot);
   const haloId = `live-mark-halo-${useId().replace(/:/g, "")}`;

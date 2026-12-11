@@ -101,12 +101,8 @@ out to use the default.
 text: {
   scanButton: "Look for toys",   // sidebar scan button
   scanning: "Sniffing",          // that button while scanning
-  noToysTitle: "No toys online yet",
-  noToysHint: "Press \u201cLook for toys\u201d to find some",
 },
 ```
-
-If you only set `scanButton`, the default hint uses it automatically.
 
 ### Logo colours
 

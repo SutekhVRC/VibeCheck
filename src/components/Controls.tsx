@@ -1,5 +1,6 @@
 import EditableNumber from "@/components/EditableNumber";
 import { tipAttrs } from "@/components/HoverTips";
+import IconButton from "@/layout/IconButton";
 import { copyText } from "@/lib/clipboard";
 import { errorText } from "@/lib/errors";
 import { cn } from "@/lib/utils";
@@ -241,24 +242,19 @@ export function CopyValue({
       <span className={cn(mono && "font-mono text-[12.5px] tracking-[0.01em]")}>
         {text}
       </span>
-      <button
-        type="button"
+      <IconButton
+        size="sm"
         onClick={onCopy}
         aria-label={`Copy ${copy}`}
         {...tipAttrs(copied ? "Copied" : "Copy")}
-        className={cn(
-          "grid h-[26px] w-[26px] place-items-center rounded-md transition-colors hover:bg-theme-raised",
-          copied
-            ? "text-theme-success"
-            : "text-theme-muted hover:text-theme-text",
-        )}
+        className={cn(copied && "text-theme-success hover:text-theme-success")}
       >
         {copied ? (
           <Check className="h-3.5 w-3.5" />
         ) : (
           <Copy className="h-3.5 w-3.5" />
         )}
-      </button>
+      </IconButton>
     </span>
   );
 }

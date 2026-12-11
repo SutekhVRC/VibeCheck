@@ -1,4 +1,5 @@
 import { useAvatarCatalog } from "@/context/AvatarCatalog";
+import IconButton from "@/layout/IconButton";
 import Tooltip from "@/layout/Tooltip";
 import { RefreshCw } from "lucide-react";
 
@@ -30,22 +31,15 @@ export default function AvatarStatus() {
       <Tooltip text={tooltip}>
         <span className="truncate">{text}</span>
       </Tooltip>
-      <Tooltip text="Read the avatar again">
-        <button
-          type="button"
-          aria-label="Read the avatar again"
-          onClick={refresh}
-          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-theme-raised hover:text-theme-text"
-        >
-          <RefreshCw
-            className={
-              catalog.status === "Reading" || catalog.status === "Looking"
-                ? "h-3 w-3 animate-spin"
-                : "h-3 w-3"
-            }
-          />
-        </button>
-      </Tooltip>
+      <IconButton tip="Read the avatar again" size="xs" onClick={refresh}>
+        <RefreshCw
+          className={
+            catalog.status === "Reading" || catalog.status === "Looking"
+              ? "h-3 w-3 animate-spin"
+              : "h-3 w-3"
+          }
+        />
+      </IconButton>
     </div>
   );
 }

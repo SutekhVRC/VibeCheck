@@ -1,58 +1,55 @@
-import { mix, withAlpha } from "@/theme/color";
-import ThemeIcon from "@/theme/ThemeIcon";
+import LiveMark from "@/components/LiveMark";
 import { useTheme } from "@/theme/ThemeProvider";
 import type { ThemeColors } from "@/theme/types";
-import { Bell, HeartCrack, Sparkles } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Toaster as Sonner } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 /*
- * Sonner styles toasts through CSS variables on the toaster element.
- * Setting them inline overrides sonner's built-in palettes, so every toast
- * type follows the active theme. Each status gets its colour for text and
- * border, over a background tinted slightly towards that colour.
+ * Sonner styles toasts through CSS variables on the toaster element. Every
+ * toast is the app's popup panel (raised, the theme's border, corners and
+ * shadow, normal text); what kind it is shows only in its icon: Hedon's
+ * mark, spinning, in that kind's colour.
  */
 function toastVars(c: Required<ThemeColors>, sharp: boolean): CSSProperties {
-  const status = (prefix: string, color: string) => ({
-    [`--${prefix}-bg`]: mix(c.surface, color, 0.08),
-    [`--${prefix}-border`]: withAlpha(color, 0.55),
-    [`--${prefix}-text`]: color,
-  });
   return {
-    "--normal-bg": c.surface,
-    "--normal-border": withAlpha(c.secondary, 0.45),
+    "--normal-bg": c.raised,
+    "--normal-border": c.border,
     "--normal-text": c.text,
-    ...status("success", c.success),
-    ...status("info", c.info),
-    ...status("warning", c.warning),
-    ...status("error", c.danger),
-    "--border-radius": sharp ? "0" : "1.25rem",
+    "--border-radius": sharp ? "0" : "10px",
     // Sonner sets its own font stack; use the theme's font instead
     fontFamily: "inherit",
   } as CSSProperties;
 }
 
+function Mark({ color }: { color: string }) {
+  return <LiveMark state="on" color={color} className="h-5 w-5" />;
+}
+
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme } = useTheme();
+  const c = theme.colors;
   return (
     <Sonner
       theme={theme.scheme}
-      richColors
-      style={toastVars(theme.colors, theme.decorations.corners === "sharp")}
+      style={toastVars(c, theme.decorations.corners === "sharp")}
       icons={{
-        success: <ThemeIcon className="h-4 w-4" />,
-        info: <Sparkles className="h-4 w-4" />,
-        warning: <Bell className="h-4 w-4" />,
-        error: <HeartCrack className="h-4 w-4" />,
+        success: <Mark color={c.success} />,
+        info: <Mark color={c.info} />,
+        warning: <Mark color={c.warning} />,
+        error: <Mark color={c.danger} />,
       }}
       toastOptions={{
         style: {
           // Error messages put backend details on a second line with "\n"
           whiteSpace: "pre-line",
+          fontSize: "13px",
           // Same look as other popups for the theme's shadow style
           boxShadow: "var(--theme-shadow-pop)",
+        },
+        classNames: {
+          description: "!text-theme-muted",
         },
       }}
       {...props}

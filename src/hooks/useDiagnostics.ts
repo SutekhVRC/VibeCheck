@@ -6,8 +6,28 @@ import { listen } from "@tauri-apps/api/event";
 import { useEffect, useRef, useState } from "react";
 import { INVOKE, LISTEN } from "../data/constants";
 
-/** Most log entries kept (the backend keeps its own, larger, log) */
-const LOG_LIMIT = 1000;
+/**
+ * Most log entries kept, OSC messages and the app's own apart: OSC
+ * messages come many a second and would push the app's few out of a
+ * shared list within seconds
+ */
+const OSC_LOG_LIMIT = 1000;
+const APP_LOG_LIMIT = 1000;
+
+/**
+ * An OSC message (or a value read over OSCQuery): its label is the OSC
+ * address. Everything else in the log is the app's own: OSC data and
+ * OSCQuery status, events such as VRChat or a toy connecting, errors.
+ */
+export const isOscEntry = (e: FeDiagLogEntry) => e.label.startsWith("/");
+
+/**
+ * A log entry with when it happened (Date.now() time: the backend's times
+ * start over each time the page opens) and an id unique on this page
+ */
+export type LogRow = FeDiagLogEntry & { at: number; id: number };
+
+let nextRowId = 1;
 
 /** How much each batch moves the shown update rate (smooths it out) */
 const RATE_SMOOTHING = 0.3;
@@ -30,21 +50,37 @@ export type DiagValue = {
 export type DiagView = {
   values: DiagValue[];
   toys: FeDiagToy[];
-  log: FeDiagLogEntry[];
+  oscLog: LogRow[];
+  appLog: LogRow[];
 };
 
-const EMPTY: DiagView = { values: [], toys: [], log: [] };
+const EMPTY: DiagView = { values: [], toys: [], oscLog: [], appLog: [] };
 
 type Store = {
   values: Map<string, DiagValue>;
   toys: FeDiagToy[];
-  log: FeDiagLogEntry[];
+  oscLog: LogRow[];
+  appLog: LogRow[];
   lastBatchAt: number;
 };
 
 function emptyStore(): Store {
-  return { values: new Map(), toys: [], log: [], lastBatchAt: Date.now() };
+  return {
+    values: new Map(),
+    toys: [],
+    oscLog: [],
+    appLog: [],
+    lastBatchAt: Date.now(),
+  };
 }
+
+/**
+ * The logs, kept while the page is closed so they're still there when it
+ * opens again (the backend starts its own log over each time; nothing is
+ * logged while it's closed). Values aren't kept: the first batch after
+ * opening brings them all again.
+ */
+const kept: Pick<Store, "oscLog" | "appLog"> = { oscLog: [], appLog: [] };
 
 /**
  * Turns the backend's diagnostics on while mounted and keeps the latest
@@ -52,13 +88,20 @@ function emptyStore(): Store {
  * but the view isn't updated, so resuming shows the current state.
  */
 export function useDiagnostics(paused: boolean) {
-  const store = useRef<Store>(emptyStore());
+  const store = useRef<Store>({ ...emptyStore(), ...kept });
+  // The backend's log times count from when it's turned on, i.e. now
+  const opened = useRef(Date.now());
   const pausedRef = useRef(paused);
   const [view, setView] = useState<DiagView>(EMPTY);
 
   function publish() {
     const s = store.current;
-    setView({ values: [...s.values.values()], toys: s.toys, log: s.log });
+    setView({
+      values: [...s.values.values()],
+      toys: s.toys,
+      oscLog: s.oscLog,
+      appLog: s.appLog,
+    });
   }
 
   function apply(batch: FeDiagnostics) {
@@ -101,7 +144,19 @@ export function useDiagnostics(paused: boolean) {
 
     s.toys = batch.toys;
     if (batch.log.length > 0) {
-      s.log = [...s.log, ...batch.log].slice(-LOG_LIMIT);
+      const rows: LogRow[] = batch.log.map((e) => ({
+        ...e,
+        at: opened.current + e.at_ms,
+        id: nextRowId++,
+      }));
+      const osc = rows.filter(isOscEntry);
+      const app = rows.filter((e) => !isOscEntry(e));
+      if (osc.length > 0)
+        s.oscLog = [...s.oscLog, ...osc].slice(-OSC_LOG_LIMIT);
+      if (app.length > 0)
+        s.appLog = [...s.appLog, ...app].slice(-APP_LOG_LIMIT);
+      kept.oscLog = s.oscLog;
+      kept.appLog = s.appLog;
     }
     if (!pausedRef.current) publish();
   }
@@ -127,6 +182,8 @@ export function useDiagnostics(paused: boolean) {
   /** Forget everything shown; new values and messages keep arriving */
   function clear() {
     store.current = emptyStore();
+    kept.oscLog = [];
+    kept.appLog = [];
     publish();
   }
 

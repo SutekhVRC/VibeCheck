@@ -24,8 +24,6 @@ export default defineTheme({
   text: {
     scanButton: "Call them to you",
     scanning: "Calling",
-    noToysTitle: "The night is quiet",
-    noToysHint: "Press “Call them to you” and see who answers",
   },
   decorations: {
     pattern: "gothic",

@@ -23,8 +23,6 @@ export default defineTheme({
   text: {
     scanButton: "Look for toys",
     scanning: "Looking",
-    noToysTitle: "Nothing here yet",
-    noToysHint: "Press \u201cLook for toys\u201d and make yourself comfy",
   },
   decorations: {
     pattern: "knit",

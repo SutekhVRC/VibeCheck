@@ -1,18 +1,29 @@
+import { Segments } from "@/components/Controls";
+import { tipAttrs } from "@/components/HoverTips";
 import { DiagnosticsIcon } from "@/components/icons";
 import PageHeader from "@/components/PageHeader";
 import { useCoreEventContext } from "@/context/CoreEvents";
 import { OSC } from "@/data/constants";
-import { DiagValue, useDiagnostics } from "@/hooks/useDiagnostics";
+import { DiagValue, LogRow, useDiagnostics } from "@/hooks/useDiagnostics";
 import Button from "@/layout/Button";
-import Tooltip from "@/layout/Tooltip";
+import IconButton from "@/layout/IconButton";
 import { copyText } from "@/lib/clipboard";
 import { errorText } from "@/lib/errors";
 import { cn } from "@/lib/utils";
-import type { FeDiagLogEntry } from "@bindings/FeDiagLogEntry";
 import type { FeDiagPort } from "@bindings/FeDiagPort";
 import type { FeDiagToy } from "@bindings/FeDiagToy";
 import type { FeVCToy } from "@bindings/FeVCToy";
-import { ClipboardCopy, Eraser, Pause, Play, Power } from "lucide-react";
+import {
+  Activity,
+  Bug,
+  ClipboardCopy,
+  Eraser,
+  Pause,
+  Play,
+  Power,
+  Radio,
+  ScrollText,
+} from "lucide-react";
 import { Fragment, ReactNode, useState } from "react";
 import { toast } from "sonner";
 
@@ -33,19 +44,20 @@ const EVENTS_MODULE = "events";
 /** Most log lines rendered at once (newest first) */
 const LOG_ROWS = 500;
 
-type Tab = "values" | "log";
+type Tab = "params" | "toys" | "osc" | "app";
 
 /*
  * Live diagnostics: every value Hedon receives (e.g. each avatar
- * parameter), what each toy's settings make of it, and a log of every OSC
+ * parameter), what each toy's settings make of it, a log of every OSC
  * message, including ones no toy uses, plus the values Hedon read from
- * VRChat's OSCQuery because VRChat never sends them. Hedon keeps the OSC port open the
+ * VRChat's OSCQuery because VRChat never sends them, and the app's own log
+ * (OSC data and OSCQuery status, events, errors). Hedon keeps the OSC port open the
  * whole time, so testers never need a separate OSC tool (switching tools
  * while VRChat runs can make VRChat stop sending OSC until it restarts).
  */
 export default function Diagnostics({ toys }: { toys: FeVCToy[] }) {
   const { isEnabled, toggleIsEnabled } = useCoreEventContext();
-  const [tab, setTab] = useState<Tab>("values");
+  const [tab, setTab] = useState<Tab>("params");
   const [paused, setPaused] = useState(false);
   const [filter, setFilter] = useState("");
   const { view, clear } = useDiagnostics(paused);
@@ -57,13 +69,20 @@ export default function Diagnostics({ toys }: { toys: FeVCToy[] }) {
   const values = view.values
     .filter((v) => matches(v.port))
     .sort((a, b) => a.port.localeCompare(b.port));
-  const log = view.log.filter((e) => matches(`${e.label} ${e.value}`));
+  // What VRChat sent; everything else (toys' sent levels, other inputs)
+  // goes with the toys' own values
+  const paramValues = values.filter((v) => v.module === OSC_MODULE);
+  const toyValues = values.filter((v) => v.module !== OSC_MODULE);
+  const oscLog = view.oscLog.filter((e) => matches(`${e.label} ${e.value}`));
+  const appLog = view.appLog.filter((e) => matches(`${e.label} ${e.value}`));
 
   async function copy() {
     const text =
-      tab === "values"
-        ? valuesText(values, view.toys, toys)
-        : log.map(logLine).join("\n");
+      tab === "params"
+        ? valuesText(paramValues, [], toys)
+        : tab === "toys"
+          ? valuesText(toyValues, view.toys, toys)
+          : (tab === "osc" ? oscLog : appLog).map(logLine).join("\n");
     try {
       await copyText(text);
       toast.info("Copied to clipboard");
@@ -78,7 +97,7 @@ export default function Diagnostics({ toys }: { toys: FeVCToy[] }) {
         className="px-2 pb-2"
         icon={<DiagnosticsIcon className="h-5 w-5" />}
         title="Diagnostics"
-        subtitle="Live values from VRChat and what your toys make of them"
+        subtitle="Live values from VRChat, what your toys make of them, and what Hedon notices"
       />
 
       {!isEnabled ? (
@@ -100,27 +119,29 @@ export default function Diagnostics({ toys }: { toys: FeVCToy[] }) {
       ) : (
         <>
           <div className="flex shrink-0 flex-wrap items-center gap-2 px-2 pb-2">
-            <TabButton
-              active={tab === "values"}
-              onClick={() => setTab("values")}
-            >
-              Values
-            </TabButton>
-            <TabButton active={tab === "log"} onClick={() => setTab("log")}>
-              OSC log
-            </TabButton>
+            <Segments
+              label="Show"
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: "params", label: "Avatar parameters", Icon: Activity },
+                { value: "toys", label: "Toy debug", Icon: Bug },
+                { value: "osc", label: "OSC messages", Icon: Radio },
+                { value: "app", label: "App log", Icon: ScrollText },
+              ]}
+            />
             <input
               type="search"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="Filter, e.g. OGB/ or Boop"
               aria-label="Filter"
-              className="min-w-[8rem] flex-1 rounded-full border border-theme-border bg-theme-surface px-3 py-1 text-sm text-theme-text placeholder:text-theme-muted focus:border-theme-primary focus:outline-none"
+              className="min-w-[8rem] flex-1 rounded-md border border-theme-border bg-theme-surface px-3 py-1 text-sm text-theme-text placeholder:text-theme-muted focus:border-theme-primary focus:outline-none"
             />
             <IconButton
-              tooltip={paused ? "Resume live updates" : "Pause live updates"}
+              tip={paused ? "Resume live updates" : "Pause live updates"}
               onClick={() => setPaused((p) => !p)}
-              active={paused}
+              pressed={paused}
             >
               {paused ? (
                 <Play className="h-4 w-4" />
@@ -129,13 +150,13 @@ export default function Diagnostics({ toys }: { toys: FeVCToy[] }) {
               )}
             </IconButton>
             <IconButton
-              tooltip="Clear (values come back when they next change)"
+              tip="Clear (values come back when they next change)"
               onClick={clear}
             >
               <Eraser className="h-4 w-4" />
             </IconButton>
             <IconButton
-              tooltip="Copy what's shown, e.g. for a bug report"
+              tip="Copy what's shown, e.g. for a bug report"
               onClick={copy}
             >
               <ClipboardCopy className="h-4 w-4" />
@@ -144,15 +165,32 @@ export default function Diagnostics({ toys }: { toys: FeVCToy[] }) {
 
           <div className="scrollbar min-h-0 w-full flex-1 overflow-y-auto">
             <div className="flex flex-col gap-4 px-2 pb-4 pt-1">
-              {tab === "values" ? (
+              {tab === "params" ? (
                 <ValuesTab
-                  values={values}
+                  values={paramValues}
+                  toys={[]}
+                  toyNames={toys}
+                  matches={matches}
+                  empty={{
+                    title: "Avatar parameters",
+                    text: "Nothing yet. Values show up here as VRChat sends them: move, or change a parameter on your avatar.",
+                  }}
+                />
+              ) : tab === "toys" ? (
+                <ValuesTab
+                  values={toyValues}
                   toys={view.toys}
                   toyNames={toys}
                   matches={matches}
+                  empty={{
+                    title: "Toy debug",
+                    text: "Nothing yet. Once a toy is connected, each motor shows here: what its settings make of each input, and the level last sent to it.",
+                  }}
                 />
+              ) : tab === "osc" ? (
+                <OscLogTab log={oscLog} />
               ) : (
-                <LogTab log={log} />
+                <AppLogTab log={appLog} />
               )}
             </div>
           </div>
@@ -167,11 +205,14 @@ function ValuesTab({
   toys,
   toyNames,
   matches,
+  empty,
 }: {
   values: DiagValue[];
   toys: FeDiagToy[];
   toyNames: FeVCToy[];
   matches: (text: string) => boolean;
+  /** What to say while there's nothing to show */
+  empty: { title: string; text: string };
 }) {
   // Group by module: OSC first, then other inputs and toys' sent levels in
   // name order
@@ -182,12 +223,9 @@ function ValuesTab({
 
   return (
     <>
-      {modules.length === 0 && (
-        <Section title="Avatar parameters">
-          <p className="text-theme-muted">
-            Nothing yet. Values show up here as VRChat sends them: move, or
-            change a parameter on your avatar.
-          </p>
+      {modules.length === 0 && toys.length === 0 && (
+        <Section title={empty.title}>
+          <p className="text-theme-muted">{empty.text}</p>
         </Section>
       )}
       {modules.map((module) => {
@@ -199,13 +237,15 @@ function ValuesTab({
               module === OSC_MODULE
                 ? "Avatar parameters"
                 : module.startsWith(TOY_MODULE_PREFIX)
-                  ? `Sent to ${module.slice(TOY_MODULE_PREFIX.length)}`
+                  ? `Sent to ${toyName(module.slice(TOY_MODULE_PREFIX.length).split(":")[0])}`
                   : `Input: ${module}`
             }
             hint={`${rows.length} ${rows.length === 1 ? "value" : "values"}`}
           >
             <div className="grid grid-cols-[minmax(0,1fr)_7rem_3.5rem_3.5rem] items-center gap-x-3 gap-y-1">
-              <ColumnHead>Parameter</ColumnHead>
+              <ColumnHead>
+                {module === OSC_MODULE ? "Parameter" : "Name"}
+              </ColumnHead>
               <ColumnHead>Value</ColumnHead>
               <ColumnHead right>Rate</ColumnHead>
               <ColumnHead right>Changed</ColumnHead>
@@ -256,18 +296,11 @@ function ValueRow({ value, now }: { value: DiagValue; now: number }) {
           type="button"
           onClick={() => copyParameter(short)}
           className="truncate rounded font-mono text-xs transition-colors hover:text-theme-primary"
-          title={`${value.port}\nClick to copy`}
+          {...tipAttrs(value.port, { hint: "Click to copy" })}
         >
           {short}
         </button>
-        {value.fromOscQuery && (
-          <span
-            className="shrink-0 rounded border border-theme-border px-1 text-[0.6rem] leading-4 text-theme-muted"
-            title="Read from VRChat's OSCQuery: VRChat hasn't sent it over OSC. It's set when the avatar loads and Hedon needs it, e.g. an SPS plug's length."
-          >
-            OSCQuery
-          </span>
-        )}
+        {value.fromOscQuery && <OscQueryChip />}
       </span>
       <Level value={value.value} isBool={value.isBool} />
       <span className="text-right text-xs tabular-nums text-theme-muted">
@@ -355,7 +388,10 @@ function chainPrefix(from: string): string {
 function StepRow({ step, motor }: { step: FeDiagPort; motor: string }) {
   return (
     <>
-      <span className="truncate text-xs text-theme-muted" title={step.name}>
+      <span
+        className="truncate text-xs text-theme-muted"
+        {...tipAttrs(step.name)}
+      >
         {stepLabel(step.name.slice(motor.length + 1))}
       </span>
       <Level value={step.value} />
@@ -384,54 +420,123 @@ function stepLabel(path: string): string {
     .join(" › ");
 }
 
-function LogTab({ log }: { log: FeDiagLogEntry[] }) {
+/** The newest `LOG_ROWS` entries, newest first, and the section's hint */
+function newestFirst(log: LogRow[]) {
+  return {
+    rows: log.slice(-LOG_ROWS).reverse(),
+    hint: `Newest first${log.length > LOG_ROWS ? `, last ${LOG_ROWS}` : ""}`,
+  };
+}
+
+function OscLogTab({ log }: { log: LogRow[] }) {
   if (log.length === 0) {
     return (
-      <Section title="OSC log">
+      <Section title="OSC messages">
         <p className="text-theme-muted">
           Nothing yet. Every OSC message Hedon receives shows up here, including
-          ones no toy uses. Values Hedon reads from VRChat&rsquo;s OSCQuery show
-          up here too, marked OSCQuery, and so do events such as VRChat or a toy
-          connecting, or a toy starting and stopping.
+          ones no toy uses, and values Hedon reads from VRChat&rsquo;s OSCQuery
+          (marked OSCQuery).
         </p>
       </Section>
     );
   }
-  const rows = log.slice(-LOG_ROWS).reverse();
+  const { rows, hint } = newestFirst(log);
   return (
-    <Section
-      title="OSC log"
-      hint={`Newest first${log.length > LOG_ROWS ? `, last ${LOG_ROWS}` : ""}`}
-    >
+    <Section title="OSC messages" hint={hint}>
       <div className="flex flex-col font-mono text-xs">
         {rows.map((e) => (
           <div
-            key={e.seq}
+            key={e.id}
             className={cn(
-              "grid grid-cols-[4.5rem_minmax(0,1fr)_auto] gap-x-3 py-0.5",
+              "grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-3 py-0.5",
               e.label.startsWith("/avatar/change") && "text-theme-secondary",
-              e.module === OSCQUERY_MODULE && "text-theme-primary",
-              e.module === EVENTS_MODULE && "italic text-theme-secondary",
             )}
-            title={
-              e.module === OSCQUERY_MODULE
-                ? "Read from VRChat's OSCQuery: VRChat never sent it over OSC"
-                : e.module === EVENTS_MODULE
-                  ? "An event: something Hedon noticed, not an OSC message"
-                  : undefined
-            }
           >
             <span className="text-right tabular-nums text-theme-muted">
-              {seconds(e.at_ms)}
+              {clock(e.at)}
             </span>
-            <span className="truncate" title={e.label}>
-              {e.label}
+            <span className="flex min-w-0 items-center gap-1.5">
+              <span className="truncate" {...tipAttrs(e.label)}>
+                {e.label}
+              </span>
+              {e.module === OSCQUERY_MODULE && <OscQueryChip />}
             </span>
             <span className="text-theme-muted">{e.value}</span>
           </div>
         ))}
       </div>
     </Section>
+  );
+}
+
+/** A toy's name from its module id: its name in lower case, joined by _ */
+function toyName(id: string): string {
+  return id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/** Where an app log entry came from, in words */
+function source(e: LogRow): string {
+  if (e.module === EVENTS_MODULE) {
+    // Events are labelled with what sent them, e.g. "vrchat" or "toy:lush:0"
+    const [kind, name] = e.label.split(":");
+    if (kind === "vrchat") return "VRChat";
+    if (kind === "toy") return name ? toyName(name) : "Toy";
+    return e.label;
+  }
+  return e.label;
+}
+
+function AppLogTab({ log }: { log: LogRow[] }) {
+  if (log.length === 0) {
+    return (
+      <Section title="App log">
+        <p className="text-theme-muted">
+          Nothing yet. What Hedon notices shows up here: VRChat sending or not,
+          avatar lookups over OSCQuery, a toy connecting or starting and
+          stopping, and errors.
+        </p>
+      </Section>
+    );
+  }
+  const { rows, hint } = newestFirst(log);
+  return (
+    <Section title="App log" hint={hint}>
+      <div className="flex flex-col text-xs">
+        {rows.map((e) => (
+          <div
+            key={e.id}
+            className="grid grid-cols-[5.5rem_7.5rem_minmax(0,1fr)] items-baseline gap-x-3 border-b border-theme-border/30 py-1 last:border-b-0"
+          >
+            <span className="text-right font-mono tabular-nums text-theme-muted">
+              {clock(e.at)}
+            </span>
+            <span
+              className="truncate font-semibold text-theme-secondary"
+              {...tipAttrs(source(e))}
+            >
+              {source(e)}
+            </span>
+            <span className="min-w-0 break-words text-theme-text">
+              {e.value}
+            </span>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/** Marks a value read from VRChat's OSCQuery rather than sent over OSC */
+function OscQueryChip() {
+  return (
+    <span
+      className="shrink-0 rounded bg-theme-primary/15 px-1 font-sans text-[0.6rem] leading-4 text-theme-primary"
+      {...tipAttrs(
+        "Read from VRChat's OSCQuery: VRChat hasn't sent it over OSC. It's set when the avatar loads and Hedon needs it, e.g. an SPS plug's length.",
+      )}
+    >
+      OSCQuery
+    </span>
   );
 }
 
@@ -515,63 +620,6 @@ function ColumnHead({
   );
 }
 
-function TabButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "rounded-full px-3 py-1 text-sm font-semibold transition-colors",
-        active
-          ? "bg-theme-primary/20 text-theme-primary ring-1 ring-theme-primary/60"
-          : "text-theme-muted hover:bg-theme-raised hover:text-theme-text",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
-function IconButton({
-  tooltip,
-  onClick,
-  active = false,
-  children,
-}: {
-  tooltip: string;
-  onClick: () => void;
-  active?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Tooltip text={tooltip}>
-      <button
-        type="button"
-        onClick={onClick}
-        aria-label={tooltip}
-        aria-pressed={active}
-        className={cn(
-          "rounded-full p-2 transition-colors",
-          active
-            ? "bg-theme-primary/20 text-theme-primary"
-            : "text-theme-muted hover:bg-theme-raised hover:text-theme-primary",
-        )}
-      >
-        {children}
-      </button>
-    </Tooltip>
-  );
-}
-
 /** Up to 3 decimals, without trailing zeros */
 function formatNumber(value: number): string {
   return Number(value.toFixed(3)).toString();
@@ -586,17 +634,20 @@ function age(ms: number): string {
 }
 
 /** Seconds since diagnostics started, like osc-tool's timestamps */
-function seconds(ms: number): string {
-  return `${(ms / 1000).toFixed(3)}s`;
+/** A time of day to the millisecond, e.g. 21:04:09.120 */
+function clock(at: number): string {
+  const d = new Date(at);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3, "0")}`;
 }
 
 /** A log entry the way `osc-tool listen` prints a message */
-function logLine(e: FeDiagLogEntry): string {
-  const stamp = seconds(e.at_ms).padStart(10);
+function logLine(e: LogRow): string {
+  const stamp = clock(e.at);
   return e.value ? `${stamp}  ${e.label}  ${e.value}` : `${stamp}  ${e.label}`;
 }
 
-/** The Values tab as plain text, for bug reports */
+/** A values tab as plain text, for bug reports */
 function valuesText(
   values: DiagValue[],
   toys: FeDiagToy[],

@@ -36,8 +36,6 @@ export default defineTheme({
   text: {
     scanButton: "SCAN",
     scanning: "SCANNING",
-    noToysTitle: "NO DEVICES ONLINE",
-    noToysHint: "Press SCAN to search for devices",
   },
   decorations: {
     pattern: "circuit",

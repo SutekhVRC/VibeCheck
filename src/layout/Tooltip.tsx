@@ -6,6 +6,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
+import IconButton from "./IconButton";
 
 export default function Tooltip({
   children,
@@ -74,14 +75,13 @@ export function TooltipLabel({ text, tooltip }: TooltipProps) {
       </Tooltip>
       {link && (
         <Tooltip text="Open the guide for this setting">
-          <button
-            type="button"
+          <IconButton
+            size="xs"
             onClick={openDocs}
             aria-label={`Open the guide for ${text}`}
-            className="rounded-full p-0.5 text-theme-muted transition-colors hover:bg-theme-primary/15 hover:text-theme-primary"
           >
             <BookOpen className="h-3.5 w-3.5" />
-          </button>
+          </IconButton>
         </Tooltip>
       )}
     </span>

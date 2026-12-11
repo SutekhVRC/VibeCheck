@@ -23,8 +23,6 @@ export default defineTheme({
   text: {
     scanButton: "Find toys",
     scanning: "Pinging",
-    noToysTitle: "No toys online yet!",
-    noToysHint: "Press \u201cFind toys\u201d to ping some \u2661",
   },
   decorations: {
     ears: "kitten",

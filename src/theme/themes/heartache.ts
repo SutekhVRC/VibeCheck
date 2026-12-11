@@ -39,8 +39,6 @@ export default defineTheme({
   text: {
     scanButton: "Find someone",
     scanning: "Waiting",
-    noToysTitle: "No one's here",
-    noToysHint: "Press “Find someone”. They'll come",
   },
   decorations: {
     ears: "kitten",
