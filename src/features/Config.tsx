@@ -57,6 +57,7 @@ import type { StatusLight } from "../extensions/types";
 import type { UpdateStatus } from "../hooks/useUpdate";
 import Button from "../layout/Button";
 import Switch from "../layout/Switch";
+import LicensesRow from "./LicensesRow";
 import SurfaceSettings from "./SurfaceSettings";
 import ThemePicker from "./ThemePicker";
 import ToyConnection from "./ToyConnection";
@@ -859,6 +860,7 @@ export default function Config({
               )
             )}
           </SettingsRow>
+          <LicensesRow />
           {appExtensions.About && (
             <SettingsBlock keywords="version">
               <appExtensions.About />

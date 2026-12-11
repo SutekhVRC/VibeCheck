@@ -1,8 +1,10 @@
 [package]
 name = "hedon"
-version = "0.9.4"
+version = "0.9.5"
 edition = "2021"
 authors = ["SutekhVRC"]
+license = "Apache-2.0"
+repository = "https://github.com/SutekhVRC/Hedon"
 rust-version = "1.89"
 
 [lib]
