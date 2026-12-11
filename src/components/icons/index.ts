@@ -170,6 +170,12 @@ export const LogFilesIcon = makeIcon(
   "",
   '<circle cx="15" cy="13" r="1.1"/>',
 );
+export const LicensesIcon = makeIcon(
+  "LicensesIcon",
+  '<path d="M6 2.5h12a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h3.5"/>',
+  "",
+  '<circle cx="15.5" cy="16.5" r="1.6"/>',
+);
 export const BluetoothIcon = makeIcon(
   "BluetoothIcon",
   '<path d="M7 7l10 10-5 4.5V2.5L17 7 7 17"/>',

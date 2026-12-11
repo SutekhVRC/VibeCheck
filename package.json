@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "node scripts/licenses.mjs && tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
     "lint": "eslint --fix \"./src/**/*.{ts,tsx}\"",

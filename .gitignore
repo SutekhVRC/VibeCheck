@@ -37,3 +37,6 @@ private_*
 
 # Tauri generated schema (Windows builds only)
 src-tauri/gen/schemas/windows-schema.json
+
+# Made by scripts/licenses.mjs on each build
+public/third-party-licenses.txt
