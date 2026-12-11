@@ -7,15 +7,16 @@ import {
 } from "@/components/ui/popover";
 import { TOOLTIP } from "@/data/constants";
 import useSimulate from "@/hooks/useSimulate";
+import IconButton from "@/layout/IconButton";
 import Slider from "@/layout/Slider";
 import Switch from "@/layout/Switch";
 import type { FeVCToy } from "@bindings/FeVCToy";
 import type { FeVCToyFeature } from "@bindings/FeVCToyFeature";
 import { Play } from "lucide-react";
 
-/** As the toy's other title bar buttons (Toy settings, ⋯) */
-const triggerClass =
-  "grid h-8 w-8 place-items-center rounded-md border border-transparent text-theme-muted transition-colors hover:bg-theme-raised hover:text-theme-text data-[state=open]:border-transparent data-[state=open]:bg-theme-primary/15 data-[state=open]:text-theme-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent";
+/** Open, it's held tinted, as Toy settings is while its panel is open */
+const openClass =
+  "data-[state=open]:bg-theme-primary/15 data-[state=open]:text-theme-primary";
 
 /*
  * Test, in the toy's title bar, for the selected motor. Opens a small panel to run the
@@ -42,14 +43,9 @@ export default function FeatureTest({
     return (
       // span: disabled buttons don't get the hover a tip needs
       <span {...tipAttrs(unavailableReason, { title: `Test ${label}` })}>
-        <button
-          type="button"
-          disabled
-          aria-label="Test"
-          className={triggerClass}
-        >
+        <IconButton disabled aria-label="Test">
           <Play className="h-4 w-4" />
-        </button>
+        </IconButton>
       </span>
     );
   }
@@ -57,16 +53,13 @@ export default function FeatureTest({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label={`Test ${label}`}
-          {...tipAttrs(`Test ${label}`, {
-            hint: "A short run at a power you choose",
-          })}
-          className={triggerClass}
+        <IconButton
+          tip={`Test ${label}`}
+          hint="A short run at a power you choose"
+          className={openClass}
         >
           <Play className="h-4 w-4" />
-        </button>
+        </IconButton>
       </PopoverTrigger>
       <PopoverContent
         align="end"

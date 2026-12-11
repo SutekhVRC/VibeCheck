@@ -17,7 +17,7 @@ export default function UpdateButton({ enabled }: { enabled: boolean }) {
         await update.downloadAndInstall();
         await relaunch();
       } else {
-        toast(`No update available`);
+        toast.info(`No update available`);
       }
     } catch (e) {
       toast.error(`Could not update!\n${errorText(e)}`);

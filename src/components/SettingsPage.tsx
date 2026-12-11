@@ -2,6 +2,7 @@ import { tipAttrs } from "@/components/HoverTips";
 import { SideList, SideListItem } from "@/components/SideList";
 import { INVOKE } from "@/data/constants";
 import type { StatusLight } from "@/extensions/types";
+import IconButton from "@/layout/IconButton";
 import { errorText } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { invoke } from "@tauri-apps/api/core";
@@ -396,15 +397,15 @@ function GuideButton({ label, link }: { label: string; link: string }) {
     }
   }
   return (
-    <button
-      type="button"
+    <IconButton
+      size="xs"
       onClick={open}
       aria-label={`Open the guide for ${label}`}
       {...tipAttrs("Open the guide for this setting")}
-      className="rounded p-0.5 text-theme-muted opacity-0 transition hover:text-theme-primary focus-visible:opacity-100 group-hover/row:opacity-100"
+      className="opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100"
     >
       <BookOpen className="h-3.5 w-3.5" />
-    </button>
+    </IconButton>
   );
 }
 

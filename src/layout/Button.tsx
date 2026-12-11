@@ -14,15 +14,23 @@ const variants = {
     "bg-theme-raised text-theme-danger hover:bg-theme-danger/15 disabled:hover:bg-theme-raised",
 };
 
+const sizes = {
+  md: "m-2 px-3.5 py-1",
+  // Inside a row or a field, beside what it acts on: no margin
+  sm: "px-2.5 py-1 text-[12.5px]",
+};
+
 export type ButtonVariant = keyof typeof variants;
+export type ButtonSize = keyof typeof sizes;
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
+  size?: ButtonSize;
 };
 
 // forwardRef so Radix triggers (popovers, tooltips) can anchor to it
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "primary", className, children, ...props },
+  { variant = "primary", size = "md", className, children, ...props },
   ref,
 ) {
   return (
@@ -30,7 +38,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
       ref={ref}
       {...props}
       className={cn(
-        "m-2 rounded-md px-3.5 py-1 font-semibold transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:text-theme-muted disabled:shadow-none disabled:active:scale-100",
+        "inline-flex items-center justify-center gap-1.5 rounded-md font-semibold transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:text-theme-muted disabled:shadow-none disabled:active:scale-100",
+        sizes[size],
         variants[variant],
         className,
       )}

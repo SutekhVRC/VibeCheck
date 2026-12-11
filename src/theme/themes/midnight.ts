@@ -22,8 +22,6 @@ export default defineTheme({
   text: {
     scanButton: "Scan for toys",
     scanning: "Scanning",
-    noToysTitle: "No toys online",
-    noToysHint: "Press \u201cScan for toys\u201d to search nearby",
   },
   decorations: {
     pattern: "starfield",

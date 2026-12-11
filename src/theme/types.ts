@@ -58,10 +58,6 @@ export type ThemeText = {
   scanButton: string;
   /** Shown on that button while scanning. Default: "Scanning" */
   scanning: string;
-  /** Main panel heading when no toys are online. Default: "No toys online yet" */
-  noToysTitle: string;
-  /** Hint under that heading. Default: Press "<scanButton>" to find some */
-  noToysHint: string;
 };
 
 /** What a theme file writes. Only `id`, `name` and `colors` are required. */

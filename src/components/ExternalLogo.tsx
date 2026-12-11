@@ -1,4 +1,4 @@
-import { tipAttrs } from "@/components/HoverTips";
+import IconButton from "@/layout/IconButton";
 import { errorText } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { ObjectValues } from "@/utils";
@@ -26,13 +26,7 @@ export default function ExternalLogo({
     }
   }
   return (
-    <button
-      type="button"
-      onClick={openBrowser}
-      aria-label={tooltip.text}
-      {...tipAttrs(tooltip.text)}
-      className="grid h-7 w-7 place-items-center rounded-md transition-colors hover:bg-theme-raised"
-    >
+    <IconButton tip={tooltip.text} size="sm" onClick={openBrowser}>
       <img
         alt=""
         className={cn(
@@ -41,6 +35,6 @@ export default function ExternalLogo({
         )}
         src={src}
       />
-    </button>
+    </IconButton>
   );
 }

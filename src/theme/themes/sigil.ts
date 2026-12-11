@@ -35,8 +35,6 @@ export default defineTheme({
   text: {
     scanButton: "Jack in",
     scanning: "Searching the net",
-    noToysTitle: "No signal",
-    noToysHint: "Press “Jack in” to find toys nearby",
   },
   decorations: {
     ears: "thorns",

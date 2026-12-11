@@ -34,6 +34,11 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { LISTEN, OSC } from "../data/constants";
 import { appExtensions } from "../extensions";
+import IconButton, {
+  menuItem,
+  menuItemDanger,
+  menuPanel,
+} from "../layout/IconButton";
 import { cn } from "../lib/utils";
 import FeatureForm from "./FeatureForm";
 import { featureIcons, featureLabel } from "./featureMeta";
@@ -201,43 +206,6 @@ export default function Toy({
   );
 }
 
-/** A square icon button for the title bar, with its tip */
-function IconButton({
-  tip,
-  hint,
-  pressed,
-  danger,
-  onClick,
-  children,
-}: {
-  tip: string;
-  hint?: string;
-  pressed?: boolean;
-  danger?: boolean;
-  onClick?: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={tip}
-      aria-pressed={pressed}
-      {...tipAttrs(tip, { hint })}
-      className={cn(
-        "grid h-8 w-8 place-items-center rounded-md border transition-colors",
-        pressed
-          ? "border-transparent bg-theme-primary/15 text-theme-primary"
-          : danger
-            ? "border-transparent text-theme-danger hover:bg-theme-danger/10"
-            : "border-transparent text-theme-muted hover:bg-theme-raised hover:text-theme-text",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
 /** The battery as an icon, its colour going from green to red as it drains */
 function Battery({ power }: { power: ToyPower }) {
   const { colors } = useTheme().theme;
@@ -322,8 +290,6 @@ function MoreMenu({
     setOpen(false);
   }
 
-  const item =
-    "flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50";
   return (
     <Popover
       open={open}
@@ -333,27 +299,23 @@ function MoreMenu({
       }}
     >
       <PopoverTrigger asChild>
-        <button
-          type="button"
+        <IconButton
+          tip={open ? undefined : "More"}
           aria-label="More"
-          {...(open ? {} : tipAttrs("More"))}
-          className={cn(
-            "grid h-8 w-8 place-items-center rounded-md border border-transparent text-theme-muted transition-colors hover:border-theme-border hover:bg-theme-raised hover:text-theme-text",
-            open && "border-theme-border bg-theme-raised text-theme-text",
-          )}
+          open={open}
         >
           <MoreHorizontal className="h-4 w-4" />
-        </button>
+        </IconButton>
       </PopoverTrigger>
       <PopoverContent
         align="end"
         sideOffset={6}
-        className="w-60 rounded-[10px] border-theme-border bg-theme-raised p-1 text-[13px] text-theme-text shadow-theme-pop"
+        className={cn("w-60", menuPanel)}
       >
         <button
           type="button"
           onClick={copy}
-          className={cn(item, "hover:bg-theme-surface")}
+          className={menuItem}
           {...tipAttrs(address)}
         >
           <Copy className="h-4 w-4 text-theme-muted" />
@@ -364,8 +326,8 @@ function MoreMenu({
           onClick={remove}
           disabled={toy.toy_connected || removing}
           className={cn(
-            item,
-            "text-theme-danger hover:bg-theme-danger/10",
+            menuItem,
+            menuItemDanger,
             confirming && "bg-theme-danger/15",
           )}
           {...tipAttrs(

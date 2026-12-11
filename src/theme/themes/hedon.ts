@@ -42,9 +42,6 @@ export default defineTheme({
   text: {
     scanButton: "Look for toys",
     scanning: "Searching",
-    noToysTitle: "No toys online yet",
-    noToysHint:
-      "Press \u201cLook for toys\u201d to find something to play with",
   },
   decorations: {
     pattern: "kisses",

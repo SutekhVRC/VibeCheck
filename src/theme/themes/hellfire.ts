@@ -24,8 +24,6 @@ export default defineTheme({
   text: {
     scanButton: "Summon toys",
     scanning: "Summoning",
-    noToysTitle: "Nothing has answered the summons",
-    noToysHint: "Press “Summon toys” to call some up",
   },
   decorations: {
     ears: "horns",

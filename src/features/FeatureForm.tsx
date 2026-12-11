@@ -22,6 +22,7 @@ import { useAvatarCatalog, useFeatureCheck } from "@/context/AvatarCatalog";
 import { useCoreEventContext } from "@/context/CoreEvents";
 import { ProcessingModes } from "@/data/stringArrayTypes";
 import type { LiveValues } from "@/hooks/useLiveValues";
+import IconButton from "@/layout/IconButton";
 import { Select } from "@/layout/Select";
 import Switch from "@/layout/Switch";
 import { cn } from "@/lib/utils";
@@ -622,15 +623,16 @@ function Parameters() {
                     }
                     options={ProcessingModes}
                   />
-                  <button
-                    type="button"
+                  <IconButton
+                    tone="danger"
+                    size="sm"
                     aria-label={`Remove ${name}`}
                     {...tipAttrs("Remove")}
-                    className="grid h-7 w-7 place-items-center rounded-md text-theme-muted opacity-0 transition hover:bg-theme-danger/15 hover:text-theme-danger focus-visible:opacity-100 group-hover/param:opacity-100"
+                    className="opacity-0 focus-visible:opacity-100 group-hover/param:opacity-100"
                     onClick={() => removeParam(param.parameter)}
                   >
                     <X className="h-3.5 w-3.5" />
-                  </button>
+                  </IconButton>
                 </div>
                 <div className="px-2">
                   {rowNote(param.parameter, paramIndex)}

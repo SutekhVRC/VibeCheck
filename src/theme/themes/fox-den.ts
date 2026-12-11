@@ -22,8 +22,6 @@ export default defineTheme({
   text: {
     scanButton: "Look for toys",
     scanning: "Sniffing",
-    noToysTitle: "No toys in the den yet",
-    noToysHint: "Press \u201cLook for toys\u201d to sniff some out",
   },
   decorations: {
     ears: "fox",

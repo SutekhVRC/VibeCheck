@@ -24,8 +24,6 @@ export default defineTheme({
   text: {
     scanButton: "Find playthings",
     scanning: "Searching",
-    noToysTitle: "No playthings yet",
-    noToysHint: "Press “Find playthings” to bring some in",
   },
   decorations: {
     pattern: "latex",

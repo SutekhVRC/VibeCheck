@@ -1,5 +1,6 @@
 import { useCoreEventContext } from "@/context/CoreEvents";
 import Button from "@/layout/Button";
+import IconButton from "@/layout/IconButton";
 import { AlertTriangle, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -48,20 +49,16 @@ export default function OscDataBanner({
       {onOpenSettings && (
         <Button
           variant="secondary"
+          size="sm"
           onClick={onOpenSettings}
-          className="m-0 shrink-0 whitespace-nowrap px-3 py-0.5 text-sm"
+          className="shrink-0 whitespace-nowrap"
         >
           Open Settings
         </Button>
       )}
-      <button
-        type="button"
-        aria-label="Dismiss"
-        onClick={() => setDismissed(true)}
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-theme-muted transition-colors hover:bg-theme-raised hover:text-theme-text"
-      >
+      <IconButton tip="Dismiss" size="sm" onClick={() => setDismissed(true)}>
         <X className="h-4 w-4" />
-      </button>
+      </IconButton>
     </div>
   );
 }
