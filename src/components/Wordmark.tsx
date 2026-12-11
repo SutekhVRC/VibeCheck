@@ -3,7 +3,7 @@ import { withAlpha } from "@/theme/color";
 import { LOGO_BANDS, logoColorAt } from "@/theme/logo";
 import { fontStacks } from "@/theme/styles";
 import { useTheme } from "@/theme/ThemeProvider";
-import { useId } from "react";
+import { type Ref, useId } from "react";
 
 /*
  * The "hedon" wordmark: Comfortaa Bold letters (as outlines) with the app
@@ -98,14 +98,23 @@ export default function Wordmark({
 }
 
 /** The app icon's mark in a 100-unit box (centred on 50,50) */
-function MarkShapes({
+export function MarkShapes({
   rings,
   dot,
   haloId,
+  outerRef,
+  innerRef,
+  coreClassName,
 }: {
   rings: string;
   dot: string;
   haloId: string;
+  /** Groups around the outer and inner rings, for something that turns
+   * them (LiveMark) */
+  outerRef?: Ref<SVGGElement>;
+  innerRef?: Ref<SVGGElement>;
+  /** Classes for the halo and dot's group, scaled about their centre */
+  coreClassName?: string;
 }) {
   return (
     <>
@@ -115,32 +124,41 @@ function MarkShapes({
           <stop offset="1" stopColor={dot} stopOpacity="0" />
         </radialGradient>
       </defs>
-      <circle
-        cx="50"
-        cy="50"
-        r="40"
-        fill="none"
-        stroke={rings}
-        strokeWidth="5"
-        opacity="0.35"
-        strokeDasharray="44 19"
-        strokeLinecap="round"
-        transform="rotate(-20 50 50)"
-      />
-      <circle
-        cx="50"
-        cy="50"
-        r="29"
-        fill="none"
-        stroke={rings}
-        strokeWidth="5"
-        opacity="0.7"
-        strokeDasharray="34 12.5"
-        strokeLinecap="round"
-        transform="rotate(15 50 50)"
-      />
-      <circle cx="50" cy="50" r="21" fill={`url(#${haloId})`} />
-      <circle cx="50" cy="50" r="12" fill={dot} />
+      <g ref={outerRef}>
+        <circle
+          cx="50"
+          cy="50"
+          r="40"
+          fill="none"
+          stroke={rings}
+          strokeWidth="5"
+          opacity="0.35"
+          strokeDasharray="44 19"
+          strokeLinecap="round"
+          transform="rotate(-20 50 50)"
+        />
+      </g>
+      <g ref={innerRef}>
+        <circle
+          cx="50"
+          cy="50"
+          r="29"
+          fill="none"
+          stroke={rings}
+          strokeWidth="5"
+          opacity="0.7"
+          strokeDasharray="34 12.5"
+          strokeLinecap="round"
+          transform="rotate(15 50 50)"
+        />
+      </g>
+      <g
+        className={coreClassName}
+        style={{ transformBox: "fill-box", transformOrigin: "center" }}
+      >
+        <circle cx="50" cy="50" r="21" fill={`url(#${haloId})`} />
+        <circle cx="50" cy="50" r="12" fill={dot} />
+      </g>
     </>
   );
 }
