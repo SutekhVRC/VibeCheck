@@ -17,6 +17,7 @@ import {
   ScanOnDisconnectIcon,
   SendingToIcon,
   SettingsIcon,
+  StartMinimizedIcon,
   StatusFoundIcon,
   StatusHeldIcon,
   StatusOffIcon,
@@ -102,6 +103,7 @@ const CONFIRM_TIMEOUT_MS = 4000;
 type GeneralKey =
   | "scan_on_disconnect"
   | "minimize_on_exit"
+  | "start_minimized"
   | "desktop_notifications"
   | "show_toy_advanced"
   | "show_feature_advanced";
@@ -120,6 +122,12 @@ const GENERAL_TOGGLES: {
     label: "Minimize on exit",
     Icon: MinimizeOnExitIcon,
     tooltip: TOOLTIP.MinimizeOnExit,
+  },
+  {
+    key: "start_minimized",
+    label: "Start minimized",
+    Icon: StartMinimizedIcon,
+    tooltip: TOOLTIP.StartMinimized,
   },
   {
     key: "desktop_notifications",
@@ -145,6 +153,7 @@ function pickGeneral(config: FeHedonConfig): GeneralSettings {
   return {
     scan_on_disconnect: config.scan_on_disconnect,
     minimize_on_exit: config.minimize_on_exit,
+    start_minimized: config.start_minimized,
     desktop_notifications: config.desktop_notifications,
     show_toy_advanced: config.show_toy_advanced,
     show_feature_advanced: config.show_feature_advanced,

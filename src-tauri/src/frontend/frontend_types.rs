@@ -20,6 +20,8 @@ pub struct FeHedonConfig {
     pub networking: FeOSCNetworking,
     pub scan_on_disconnect: bool,
     pub minimize_on_exit: bool,
+    /// Opens hidden in the tray
+    pub start_minimized: bool,
     pub desktop_notifications: bool,
     pub show_toy_advanced: bool,
     pub show_feature_advanced: bool,

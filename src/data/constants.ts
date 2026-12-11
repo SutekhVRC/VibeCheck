@@ -150,6 +150,10 @@ export const TOOLTIP = {
     text: "Minimize Hedon instead of exiting.",
     link: "",
   },
+  StartMinimized: {
+    text: "Hedon opens hidden in the tray. Click the tray icon, or open Hedon again, to show it.",
+    link: "",
+  },
   DesktopNotifications: {
     text: "Notifications for toy connect and disconnect.",
     link: "",

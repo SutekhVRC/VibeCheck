@@ -74,6 +74,12 @@ export const MinimizeOnExitIcon = makeIcon(
   '<path d="M12 7v6"/><path d="M9.5 10.5 12 13l2.5-2.5"/>',
   "",
 );
+export const StartMinimizedIcon = makeIcon(
+  "StartMinimizedIcon",
+  '<rect x="3" y="3" width="18" height="13" rx="2.5"/><path d="M3 20.5h18"/>',
+  '<path d="M10.5 7.2v4.6l3.8-2.3z"/>',
+  "",
+);
 export const NotificationsIcon = makeIcon(
   "NotificationsIcon",
   '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
