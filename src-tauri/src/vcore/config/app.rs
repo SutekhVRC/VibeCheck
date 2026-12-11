@@ -21,6 +21,9 @@ pub struct HedonConfig {
     pub networking: OSCNetworking,
     pub scan_on_disconnect: bool,
     pub minimize_on_exit: bool,
+    /// Opens hidden in the tray. Off in config files saved before it existed.
+    #[serde(default)]
+    pub start_minimized: bool,
     pub desktop_notifications: bool,
     pub show_toy_advanced: bool,
     pub show_feature_advanced: bool,
@@ -111,6 +114,7 @@ impl Default for HedonConfig {
             networking: OSCNetworking::default(),
             scan_on_disconnect: false,
             minimize_on_exit: false,
+            start_minimized: false,
             desktop_notifications: false,
             show_toy_advanced: false,
             show_feature_advanced: false,

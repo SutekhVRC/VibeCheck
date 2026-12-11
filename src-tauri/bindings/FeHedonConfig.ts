@@ -2,7 +2,11 @@
 import type { FeOSCNetworking } from "./FeOSCNetworking";
 import type { WindowFrame } from "./WindowFrame";
 
-export type FeHedonConfig = { networking: FeOSCNetworking, scan_on_disconnect: boolean, minimize_on_exit: boolean, desktop_notifications: boolean, show_toy_advanced: boolean, show_feature_advanced: boolean, 
+export type FeHedonConfig = { networking: FeOSCNetworking, scan_on_disconnect: boolean, minimize_on_exit: boolean, 
+/**
+ * Opens hidden in the tray
+ */
+start_minimized: boolean, desktop_notifications: boolean, show_toy_advanced: boolean, show_feature_advanced: boolean, 
 /**
  * Master intensity, 0.0 to 1.0.
  */

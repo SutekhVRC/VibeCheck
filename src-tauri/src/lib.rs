@@ -264,9 +264,14 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
 
     // The main window (tauri.conf.json, "create": false), made here with
     // the frame from the config: on Wayland a window's frame can't be
-    // swapped once it's made (tao gives a frameless one an empty title bar)
-    let frame = hedon_state_pointer.lock().config.window_frame;
-    open_main_window(app.app_handle(), frame);
+    // swapped once it's made (tao gives a frameless one an empty title bar).
+    // Start minimized makes it hidden: the tray icon, or opening Hedon
+    // again (single instance, above), shows it.
+    let (frame, start_minimized) = {
+        let config = &hedon_state_pointer.lock().config;
+        (config.window_frame, config.start_minimized)
+    };
+    open_main_window(app.app_handle(), frame, !start_minimized);
 
     register_panic_hotkey(app.app_handle());
 
@@ -313,10 +318,11 @@ pub fn run(context: tauri::Context<tauri::Wry>, extensions: Extensions) {
     });
 }
 
-/// Makes the main window from the app's window config, with `frame`. The
-/// page reads `window.__HEDON_FRAME__` to know which frame it's in
+/// Makes the main window from the app's window config, with `frame`, shown
+/// or (`visible` false) hidden in the tray. The page reads
+/// `window.__HEDON_FRAME__` to know which frame it's in
 /// (src/lib/windowFrame.ts).
-fn open_main_window(app: &tauri::AppHandle, frame: WindowFrame) {
+fn open_main_window(app: &tauri::AppHandle, frame: WindowFrame, visible: bool) {
     let Some(config) = app
         .config()
         .app
@@ -331,6 +337,7 @@ fn open_main_window(app: &tauri::AppHandle, frame: WindowFrame) {
     let system = frame == WindowFrame::System;
     let built = tauri::WebviewWindowBuilder::from_config(app, &config).and_then(|b| {
         b.decorations(system)
+            .visible(visible)
             .initialization_script(format!(
                 "window.__HEDON_FRAME__ = {};",
                 if system { "\"system\"" } else { "\"hedon\"" }

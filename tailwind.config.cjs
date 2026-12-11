@@ -46,28 +46,29 @@ module.exports = {
 					'0%, 100%': { transform: 'rotate(-8deg)' },
 					'50%': { transform: 'rotate(8deg)' }
 				},
-				float: {
-					'0%, 100%': { transform: 'translateY(0)' },
-					'50%': { transform: 'translateY(-4px)' }
-				},
 				// Scan progress bar emptying; duration is set inline from SCAN_LENGTH
 				'scan-progress': {
 					from: { width: '100%' },
 					to: { width: '0%' }
 				},
-				// Rings rippling out from the empty-screen icon while scanning
-				radar: {
-					'0%': { transform: 'scale(1)', opacity: '0.55' },
-					'100%': { transform: 'scale(2.3)', opacity: '0' }
-				}
+				// LiveMark while scanning: a wave out from the mark per beat
+				// (three staggered, 2.4 s each), and the dot's beat (0.8 s)
+				'mark-wave': {
+					'0%': { transform: 'scale(0.35)', opacity: '0.8' },
+					'100%': { transform: 'scale(1.9)', opacity: '0' }
+				},
+				'mark-pulse': {
+					'0%': { transform: 'scale(1.22)' },
+					'45%, 100%': { transform: 'scale(1)' }
+				},
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
 				wiggle: 'wiggle 0.5s ease-in-out infinite',
-				float: 'float 3s ease-in-out infinite',
 				'scan-progress': 'scan-progress linear forwards',
-				radar: 'radar 2.4s ease-out infinite'
+				'mark-wave': 'mark-wave 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite',
+				'mark-pulse': 'mark-pulse 0.8s ease-out infinite'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
