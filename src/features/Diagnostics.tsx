@@ -94,10 +94,10 @@ export default function Diagnostics({ toys }: { toys: FeVCToy[] }) {
   return (
     <div className="flex h-full w-full flex-col">
       <PageHeader
-        className="px-2 pb-2"
+        className="mb-3"
         icon={<DiagnosticsIcon className="h-5 w-5" />}
         title="Diagnostics"
-        subtitle="Live values from VRChat, what your toys make of them, and what Hedon notices"
+        subtitle="What VRChat sends, what your toys make of it, and what Hedon notices"
       />
 
       {!isEnabled ? (
@@ -589,11 +589,9 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-theme-border/60 bg-theme-raised p-4 text-left text-sm">
+    <section className="rounded-xl bg-theme-raised p-4 text-left text-sm">
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-base font-semibold text-theme-secondary">
-          {title}
-        </h2>
+        <h2 className="text-base font-semibold text-theme-text">{title}</h2>
         {hint && <span className="text-xs text-theme-muted">{hint}</span>}
       </div>
       {children}

@@ -60,6 +60,7 @@ export default function ToySettings({ toy }: { toy: FeVCToy }) {
             handleToyAlter({ ...toy, toy_anatomy: anatomy })
           }
           options={ToyAnatomyArray}
+          labelOf={(a) => (a === "NA" ? "Not set" : a)}
         />
       </SettingsRow>
       <SettingsRow
@@ -74,7 +75,7 @@ export default function ToySettings({ toy }: { toy: FeVCToy }) {
           min={BT_UPDATE_MIN}
           max={BT_UPDATE_MAX}
           step={1}
-          suffix=" hz"
+          suffix=" Hz"
           onCommit={handleBtUpdateRateCommit}
         />
       </SettingsRow>

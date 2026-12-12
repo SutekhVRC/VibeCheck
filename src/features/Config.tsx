@@ -137,13 +137,13 @@ const GENERAL_TOGGLES: {
   },
   {
     key: "show_toy_advanced",
-    label: "Toy settings open",
+    label: "Open toy settings",
     Icon: OpenToySettingsIcon,
     tooltip: TOOLTIP.AdvancedToy,
   },
   {
     key: "show_feature_advanced",
-    label: "Advanced",
+    label: "Open More",
     Icon: ExpandAdvancedIcon,
     tooltip: TOOLTIP.AdvancedFeature,
   },
@@ -681,6 +681,9 @@ export default function Config({
             tip={TOOLTIP.OscMode}
             light={osc.light}
             lightTip={osc.text}
+            // The data's state in words too: it's what tells you it works
+            sub={osc.text}
+            subTone={osc.light === "problem" ? "danger" : undefined}
             keywords="osc oscquery automatic manual"
           >
             <Segments
