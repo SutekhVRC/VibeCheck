@@ -125,7 +125,12 @@ html[data-corners="sharp"] *::after,
 html[data-corners="sharp"] .scrollbar::-webkit-scrollbar-thumb {
   border-radius: 0 !important;
 }
-/* ...but not the wordmark's badge, part of the logo */
+/* ...but not sticky headings: square, WebKitGTK paints them black after the
+   page changes width (collapsing the sidebar). 1px still looks square */
+html[data-corners="sharp"] .theme-panel-heading {
+  border-radius: 1px !important;
+}
+/* ...nor the wordmark's badge, part of the logo */
 html[data-corners="sharp"] .wordmark-badge {
   border-radius: 4px !important;
 }
