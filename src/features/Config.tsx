@@ -137,13 +137,13 @@ const GENERAL_TOGGLES: {
   },
   {
     key: "show_toy_advanced",
-    label: "Toy settings open",
+    label: "Open toy settings",
     Icon: OpenToySettingsIcon,
     tooltip: TOOLTIP.AdvancedToy,
   },
   {
     key: "show_feature_advanced",
-    label: "Advanced",
+    label: "Open More",
     Icon: ExpandAdvancedIcon,
     tooltip: TOOLTIP.AdvancedFeature,
   },
@@ -613,7 +613,6 @@ export default function Config({
             icon={MasterIntensityIcon}
             label="Intensity"
             tip={TOOLTIP.MasterIntensity}
-            sub="every toy, before it's sent"
             keywords="master strength power"
           >
             <LevelSlider
@@ -681,6 +680,9 @@ export default function Config({
             tip={TOOLTIP.OscMode}
             light={osc.light}
             lightTip={osc.text}
+            // The data's state in words too: it's what tells you it works
+            sub={osc.text}
+            subTone={osc.light === "problem" ? "danger" : undefined}
             keywords="osc oscquery automatic manual"
           >
             <Segments
@@ -804,8 +806,7 @@ export default function Config({
           <SettingsRow
             icon={ResetIcon}
             label="Reset VRChat OSC configs"
-            tip="Deletes VRChat's saved avatar OSC files so they get regenerated."
-            sub="if avatar parameters stop working"
+            tip="Deletes VRChat's saved avatar OSC files so they get regenerated. Try it if avatar parameters stop working."
           >
             <Button variant="danger" className="m-0" onClick={resetOsc}>
               {confirmReset ? "Click again" : "Reset"}
@@ -814,8 +815,7 @@ export default function Config({
           <SettingsRow
             icon={ResetIcon}
             label="Reset Hedon settings"
-            tip="Puts every setting on this page back to its default and turns Hedon off."
-            sub="your toys' settings are kept"
+            tip="Puts every setting on this page back to its default and turns Hedon off. Your toys' settings are kept."
             keywords="defaults"
           >
             <Button

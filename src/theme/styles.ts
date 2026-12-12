@@ -38,7 +38,8 @@ export const shadowStyles: Record<ShadowStyle, ShadowSet> = {
     panel:
       "0 0 0 1px rgb(var(--theme-primary) / 0.35), 0 0 28px -6px rgb(var(--theme-primary) / 0.55)",
     button: "0 0 18px -2px rgb(var(--theme-primary) / 0.85)",
-    pop: "0 0 0 1px rgb(var(--theme-secondary) / 0.5), 0 0 26px -4px rgb(var(--theme-secondary) / 0.6)",
+    // A glow but no ring: popups sit on the theme's own border, like keys
+    pop: "0 10px 30px -8px rgb(var(--theme-secondary) / 0.55)",
     tooltip: "0 0 16px -2px rgb(var(--theme-secondary) / 0.7)",
     drop: "0 0 18px rgb(var(--theme-primary) / 0.6)",
   },

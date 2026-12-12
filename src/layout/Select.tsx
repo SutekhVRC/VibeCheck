@@ -14,6 +14,7 @@ export function Select<T extends string>({
   options,
   name,
   className,
+  labelOf,
 }: {
   value: T;
   onValueChange: (value: T) => void;
@@ -21,6 +22,8 @@ export function Select<T extends string>({
   name?: string;
   /** e.g. "w-auto", to size it to its options instead of its parent */
   className?: string;
+  /** What an option shows as, when its saved value isn't words */
+  labelOf?: (value: T) => string;
 }) {
   return (
     <SelectPrimitive.Root
@@ -66,7 +69,9 @@ export function Select<T extends string>({
                 <SelectPrimitive.ItemIndicator className="absolute left-2.5 flex items-center">
                   <ThemeIcon className="h-3.5 w-3.5 text-theme-primary" />
                 </SelectPrimitive.ItemIndicator>
-                <SelectPrimitive.ItemText>{option}</SelectPrimitive.ItemText>
+                <SelectPrimitive.ItemText>
+                  {labelOf ? labelOf(option) : option}
+                </SelectPrimitive.ItemText>
               </SelectPrimitive.Item>
             ))}
           </SelectPrimitive.Viewport>

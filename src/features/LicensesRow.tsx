@@ -29,7 +29,6 @@ export default function LicensesRow() {
     <SettingsRow
       icon={LicensesIcon}
       label="Open-source licenses"
-      sub="the software Hedon is built with"
       keywords="licenses legal credits third party open source"
       below={
         open &&

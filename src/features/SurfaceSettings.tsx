@@ -77,7 +77,6 @@ export default function SurfaceSettings() {
         icon={SeeThroughIcon}
         label="See-through"
         tip="How much of the background shows through the panels. Menus and pop-ups stay solid."
-        sub="the panels"
         keywords="transparency transparent opacity glass background"
       >
         <LevelSlider

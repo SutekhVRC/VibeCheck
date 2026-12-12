@@ -371,7 +371,8 @@ export function SettingsRow({
           {sub && (
             <div
               className={cn(
-                "truncate text-xs",
+                // Starts with a capital, whatever wrote it
+                "truncate text-xs first-letter:uppercase",
                 subTone === "danger" ? "text-theme-danger" : "text-theme-muted",
               )}
             >

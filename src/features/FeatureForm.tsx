@@ -231,11 +231,6 @@ export default function FeatureForm({
                 )}
               />
               More
-              {!advancedOpen && (
-                <span className="truncate text-xs text-theme-muted/70">
-                  idle speed, flip input, smoothing
-                </span>
-              )}
             </button>
             {advancedOpen && (
               <>
